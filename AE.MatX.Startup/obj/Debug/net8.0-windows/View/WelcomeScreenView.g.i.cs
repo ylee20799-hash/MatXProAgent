@@ -53,7 +53,7 @@ namespace AE.MatX.Startup.VIewModel {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/welcomescreenview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/welcomescreenview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\View\WelcomeScreenView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

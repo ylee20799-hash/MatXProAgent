@@ -73,7 +73,7 @@ namespace AE.MatX.Startup.View.LabWareView {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/labwareview/ninesixwellplateview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/labwareview/ninesixwellplateview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\View\LabWareView\NineSixWellPlateView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

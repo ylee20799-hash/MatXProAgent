@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="AE.MatX.Startup.Library.InputField"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -12,7 +12,7 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding LabelColumnWidth, ElementName=root, UpdateSourceTrigger=PropertyChanged}" />
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <!--<Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
@@ -22,8 +22,8 @@
 
         <Border
             Grid.ColumnSpan="2"
-            Background="{StaticResource CanvasBackgroundColor}"
-            BorderBrush="{StaticResource DefaultBorderBrush}"
+            Background="#F7F9FD"
+            BorderBrush="#DFE5EF"
             BorderThickness="{StaticResource BorderWidth}"
             CornerRadius="{StaticResource RegularCornerRadius}" />
 

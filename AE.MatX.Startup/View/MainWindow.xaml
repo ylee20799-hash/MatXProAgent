@@ -1,4 +1,4 @@
-﻿<Window
+<Window
     x:Class="AE.MatX.Startup.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -199,85 +199,97 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="If"
                                             DataContext="{StaticResource IfViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="◇" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Else"
                                             DataContext="{StaticResource ElseViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="↳" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Group"
                                             DataContext="{StaticResource GroupViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="▣" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Loop"
                                             DataContext="{StaticResource LoopViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="↻" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="User Input"
                                             DataContext="{StaticResource UserInputViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="▤" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Set Variable"
                                             DataContext="{StaticResource SetVariableViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="ƒ" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Start Timer"
                                             DataContext="{StaticResource StartTimerViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="◷" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Wait For Timer"
                                             DataContext="{StaticResource WaitForTimerViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="◴" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Wait"
                                             DataContext="{StaticResource WaitViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="⌛" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Start Application"
                                             DataContext="{StaticResource StartApplicationViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="▶" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Subroutine"
                                             DataContext="{StaticResource SubroutineViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="▤" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="SubroutineExecute"
                                             DataContext="{StaticResource SubroutineExecuteViewModel}"
+                                            Foreground="#527CC6"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/1.png" />
+                                            Tag="▣" />
                                     </StackPanel>
                                 </Expander>
 
@@ -292,29 +304,33 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Transfer"
                                             DataContext="{StaticResource TransferViewModel}"
+                                            Foreground="#168D7D"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/2.png" />
+                                            Tag="⇄" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Move Arm"
                                             DataContext="{StaticResource GRAMoveArmViewModel}"
+                                            Foreground="#168D7D"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/2.png" />
+                                            Tag="↔" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Get Fingers"
                                             DataContext="{StaticResource GetFingersViewModel}"
+                                            Foreground="#168D7D"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/2.png" />
+                                            Tag="▥" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Drop Fingers"
                                             DataContext="{StaticResource DropFingersViewModel}"
+                                            Foreground="#168D7D"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/2.png" />
+                                            Tag="⊖" />
                                     </StackPanel>
                                 </Expander>
 
@@ -329,43 +345,49 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Get Tips"
                                             DataContext="{StaticResource GetTipsViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="△" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Drop Tips"
                                             DataContext="{StaticResource DropTipsViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="▽" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Aspirate"
                                             DataContext="{StaticResource AspirateViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="↑" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Dispense"
                                             DataContext="{StaticResource DispenseViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="↓" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Mix"
                                             DataContext="{StaticResource MixViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="↻" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Move Arm"
                                             DataContext="{StaticResource PGAMoveArmViewModel}"
+                                            Foreground="#B8791F"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/3.png" />
+                                            Tag="↔" />
                                     </StackPanel>
                                 </Expander>
 
@@ -380,64 +402,73 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="SpinCoatStart"
                                             DataContext="{StaticResource SpinCoatStartViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="▣" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Light"
                                             DataContext="{StaticResource AmbientLightViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="☼" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Camera"
                                             DataContext="{StaticResource CameraViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="▣" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Shaker"
                                             DataContext="{StaticResource ShakerViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="↔" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Sealing film"
                                             DataContext="{StaticResource SealingFilmSettingViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="▰" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Air Blow"
                                             DataContext="{StaticResource AirBlowingViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="≋" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Side Blow"
                                             DataContext="{StaticResource SideBlowningViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="↤" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Vacuum_pump"
                                             DataContext="{StaticResource VacuumPumpViewModel}"
+                                            Foreground="#7861C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Tag="▣" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="VCD"
                                             DataContext="{StaticResource VacuumFlashViewModel}"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/4.png" />
+                                            Foreground="#7861C7"
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon8}" />
                                     </StackPanel>
                                 </Expander>
                             </StackPanel>
@@ -454,8 +485,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Wait Area"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon1}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -468,8 +499,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Preparation Area"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon6}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -482,8 +513,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Transit Area"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon4}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -496,8 +527,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Heat Stage"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon0}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -510,8 +541,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Spin Coat"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon7}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -524,8 +555,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="VCD"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon8}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -538,8 +569,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Take Photo"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon11}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -552,8 +583,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="HOTEL"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon3}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -566,8 +597,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Tip Boxes"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon2}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -580,8 +611,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="96-well Microplate"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/5.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon12}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -602,8 +633,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Tip Boxes"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/6.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon2}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -616,8 +647,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Orifice Plate"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/6.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon14}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -630,8 +661,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Spin Coat"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/6.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon7}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -644,8 +675,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Drop Coating Hot Plate"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/6.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon13}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -658,8 +689,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="GarbageBox"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/6.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon10}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -680,8 +711,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="New"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/7.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon5}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />
@@ -694,8 +725,8 @@
                                         <Button
                                             Command="{Binding DataContext.DeviceSetCommand, ElementName=WindowMatX}"
                                             Content="Edit"
-                                            Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="/Resources/Images/7.png">
+                                            Style="{StaticResource DeviceNavigationButtonStyle}"
+                                            Tag="{StaticResource DeviceSettingsIcon9}">
                                             <Button.CommandParameter>
                                                 <MultiBinding Converter="{StaticResource DeviceSetParams}">
                                                     <Binding Path="Content" RelativeSource="{RelativeSource Self}" />

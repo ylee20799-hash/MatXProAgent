@@ -196,6 +196,13 @@ public partial class App : PrismApplication
     /// <param name="e">事件的附加数据</param>
     protected override void OnStartup(StartupEventArgs e)
     {
+        // 离线样式预览使用实际界面控件，不初始化数据库与设备服务
+        if (e.Args.Contains("--style-preview"))
+        {
+            MainWindow = new ScriptStylePreviewWindow();
+            MainWindow.Show();
+            return;
+        }
         base.OnStartup(e);
         // UI线程未处理异常
         DispatcherUnhandledException += App_DispatcherUnhandledException;
@@ -257,6 +264,7 @@ public partial class App : PrismApplication
     {
         try
         {
+            LogWrite(e.Exception);
             MessageBox.Show($"{e.Exception.Message},For details, please refer to the log.", "Error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             MyLogHelper.Error(e.Exception.ToString());
@@ -277,6 +285,7 @@ public partial class App : PrismApplication
     {
         if (e.ExceptionObject is Exception exception)
         {
+            LogWrite(exception);
             MessageBox.Show($"{exception.Message},For details, please refer to the log.", "Error",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             MyLogHelper.Error(exception.ToString());
@@ -304,7 +313,8 @@ public partial class App : PrismApplication
     /// <param name="e">事件的附加数据</param>
     void TaskScheduler_UnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
     {
-        MessageBox.Show($"{e.Exception.Message},For details, please refer to the log.", "Error",
+        LogWrite(e.Exception);
+            MessageBox.Show($"{e.Exception.Message},For details, please refer to the log.", "Error",
             MessageBoxButton.OK, MessageBoxImage.Error);
         MyLogHelper.Error(e.Exception.ToString());
         e.SetObserved();//设置该异常已察觉（这样处理后就不会引起程序崩溃）

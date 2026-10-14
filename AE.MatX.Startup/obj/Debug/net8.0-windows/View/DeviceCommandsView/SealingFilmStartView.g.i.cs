@@ -78,7 +78,8 @@ namespace AE.MatX.Startup.View.DeviceCommandsView {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/devicecommandsview/sealingfilmstartview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/devicecommandsview/sealingfilmstartview." +
+                    "xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\View\DeviceCommandsView\SealingFilmStartView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -60,7 +60,8 @@ namespace AE.MatX.Startup.View.PersonalCenterView {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/personalcenterview/personalinformationview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/personalcenterview/personalinformationvi" +
+                    "ew.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\View\PersonalCenterView\PersonalInformationView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

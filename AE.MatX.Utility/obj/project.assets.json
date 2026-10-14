@@ -61,11 +61,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj",
+      "projectUniqueName": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj",
       "projectName": "AE.MatX.Utility",
-      "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj",
+      "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj",
       "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
-      "outputPath": "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\obj\\",
+      "outputPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

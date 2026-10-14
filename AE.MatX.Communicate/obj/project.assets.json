@@ -7604,11 +7604,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Matx最新\\MatX1\\AE.MatX.Communicate\\AE.MatX.Communicate.csproj",
+      "projectUniqueName": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Communicate\\AE.MatX.Communicate.csproj",
       "projectName": "AE.MatX.Communicate",
-      "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Communicate\\AE.MatX.Communicate.csproj",
+      "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Communicate\\AE.MatX.Communicate.csproj",
       "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
-      "outputPath": "E:\\Matx最新\\MatX1\\AE.MatX.Communicate\\obj\\",
+      "outputPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Communicate\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -7630,17 +7630,17 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "E:\\Matx最新\\MatX1\\AE.MatX.Common\\AE.MatX.Common.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Common\\AE.MatX.Common.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Common\\AE.MatX.Common.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Common\\AE.MatX.Common.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.Model\\AE.MatX.Model.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Model\\AE.MatX.Model.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Model\\AE.MatX.Model.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Model\\AE.MatX.Model.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj"
             }
           }
         }

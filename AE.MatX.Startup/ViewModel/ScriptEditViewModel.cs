@@ -19,6 +19,7 @@ using WindowBusiness.Interfaces;
 using GongSolutions.Wpf.DragDrop;
 using WindowBusiness.CodeGenerator;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using AE.MatX.Startup.View.LogicCommandsView;
 using WindowBusiness.Model.LogicCommandsModel;
 using AE.MatX.Startup.ViewModel.GRACommandsViewModel;
@@ -69,6 +70,7 @@ namespace AE.MatX.Startup.ViewModel
         {
 
             this.registerService = registerService;
+            RefreshNodeNumbers();
             this.dialogService = dialogService;
             dragDropManager = _dragDropManager;
             BorderList = new List<Border>();
@@ -183,7 +185,8 @@ namespace AE.MatX.Startup.ViewModel
             get => treeNodes;
             set
             {
-                SetProperty(ref treeNodes, value);
+                if (SetProperty(ref treeNodes, value))
+                    RefreshNodeNumbers();
             }
         }
         /// <summary>
@@ -573,6 +576,7 @@ namespace AE.MatX.Startup.ViewModel
         private void Loaded(UserControl control)
         {
             thisUserControl = control;
+            RefreshNodeNumbers();
             DelegateInit();
             registerService.StartExecutionCallback += StartExecutionCallback;
             registerService.StopExecutionCallback += StopExecutionCallback;
@@ -934,15 +938,48 @@ namespace AE.MatX.Startup.ViewModel
             }
         }
         /// <summary>
+        /// 记录已订阅的节点集合，避免重复注册变化事件
+        /// </summary>
+        private readonly HashSet<ObservableCollection<TreeNodeBase>> numberedCollections = new();
+
+        /// <summary>
+        /// 节点新增、删除、移动或重置后同步显示序号
+        /// </summary>
+        private void NodeCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            RefreshNodeNumbers();
+        }
+
+        /// <summary>
+        /// 按父节点及其子节点的显示顺序连续编号，并维护集合订阅
+        /// </summary>
+        private void RefreshNodeNumbers()
+        {
+            var currentCollections = new HashSet<ObservableCollection<TreeNodeBase>>();
+            int index = 1;
+            void Visit(ObservableCollection<TreeNodeBase> nodes)
+            {
+                if (nodes == null || !currentCollections.Add(nodes)) return;
+                foreach (var node in nodes)
+                {
+                    node.Number = index++;
+                    Visit(node.Children);
+                }
+            }
+            Visit(TreeNodes);
+            foreach (var nodes in numberedCollections.Except(currentCollections).ToList())
+                nodes.CollectionChanged -= NodeCollectionChanged;
+            foreach (var nodes in currentCollections.Except(numberedCollections))
+                nodes.CollectionChanged += NodeCollectionChanged;
+            numberedCollections.Clear();
+            numberedCollections.UnionWith(currentCollections);
+        }
+        /// <summary>
         /// 重新加载编号
         /// </summary>
         private void ReLoadNumber()
         {
-            int index = 1;
-            foreach (var node in TreeNodes)
-            {
-                SortTreeNode(node, ref index);
-            }
+            RefreshNodeNumbers();
 
             CheckSave();
         }

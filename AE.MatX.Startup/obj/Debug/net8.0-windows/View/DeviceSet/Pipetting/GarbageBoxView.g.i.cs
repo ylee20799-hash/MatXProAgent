@@ -74,7 +74,7 @@ namespace AE.MatX.Startup.View.DeviceSet {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/deviceset/pipetting/garbageboxview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/deviceset/pipetting/garbageboxview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\..\View\DeviceSet\Pipetting\GarbageBoxView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

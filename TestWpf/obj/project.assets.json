@@ -7794,11 +7794,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Matx最新\\MatX1\\TestWpf\\TestWpf.csproj",
+      "projectUniqueName": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\TestWpf\\TestWpf.csproj",
       "projectName": "TestWpf",
-      "projectPath": "E:\\Matx最新\\MatX1\\TestWpf\\TestWpf.csproj",
+      "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\TestWpf\\TestWpf.csproj",
       "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
-      "outputPath": "E:\\Matx最新\\MatX1\\TestWpf\\obj\\",
+      "outputPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\TestWpf\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -7820,20 +7820,20 @@
         "net8.0-windows7.0": {
           "targetAlias": "net8.0-windows",
           "projectReferences": {
-            "E:\\Matx最新\\MatX1\\AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.HardWare\\AE.MatX.HardWare.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.HardWare\\AE.MatX.HardWare.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.HardWare\\AE.MatX.HardWare.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.HardWare\\AE.MatX.HardWare.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.Model\\AE.MatX.Model.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Model\\AE.MatX.Model.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Model\\AE.MatX.Model.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Model\\AE.MatX.Model.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.Service\\AE.MatX.Service.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Service\\AE.MatX.Service.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Service\\AE.MatX.Service.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Service\\AE.MatX.Service.csproj"
             },
-            "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj": {
-              "projectPath": "E:\\Matx最新\\MatX1\\AE.MatX.Utility\\AE.MatX.Utility.csproj"
+            "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj": {
+              "projectPath": "E:\\服务器代码\\MatX_Pro\\MatX-Pro\\AE.MatX.Utility\\AE.MatX.Utility.csproj"
             }
           }
         }

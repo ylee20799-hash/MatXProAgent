@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AE.MatX.Communicate")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e372efbf7a33f08f55103929be796f99aa018276")]
 [assembly: System.Reflection.AssemblyProductAttribute("AE.MatX.Communicate")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AE.MatX.Communicate")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -61,7 +61,7 @@ namespace AE.MatX.WpfLibrary {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.WpfLibrary;component/logpartview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.WpfLibrary;V1.0.0.0;component/logpartview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\LogPartView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

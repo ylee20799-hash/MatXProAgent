@@ -60,7 +60,7 @@ namespace AE.MatX.Startup.View.LogicCommandsView {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/logiccommandsview/waitdialogview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/logiccommandsview/waitdialogview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\View\LogicCommandsView\WaitDialogView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -66,7 +66,8 @@ namespace AE.MatX.Startup.View.LogicCommandsView {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/view/logiccommandsview/userinputdialogview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/view/logiccommandsview/userinputdialogview.xa" +
+                    "ml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\View\LogicCommandsView\UserInputDialogView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

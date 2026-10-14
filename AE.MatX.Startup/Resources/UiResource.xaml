@@ -1,9 +1,10 @@
-﻿<ResourceDictionary
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="clr-namespace:AE.MatX.Startup.Converter"
     xmlns:labware="clr-namespace:AE.MatX.Startup.View.LabWareView"
     xmlns:library="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:model="clr-namespace:WindowBusiness.Model;assembly=WindowBusiness"
     xmlns:system="clr-namespace:System;assembly=System.Runtime">
     <converter:BorderBackgroundKey x:Key="BoolToVisibilityConverter" />
     <converter:CheckForegroundKey x:Key="CheckForegroundKey" />
@@ -997,110 +998,93 @@
     </Style>
 
     <!--  指令Expander 样式  -->
-    <Style x:Key="ExpanderStyle" TargetType="Expander">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="IsExpanded" Value="True"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Expander">
+    <Style x:Key="ScriptNodeActionStyle" TargetType="Button">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="MinWidth" Value="28" />
+    <Setter Property="Margin" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#526581" />
+    <Setter Property="Background" Value="#F7F9FD" />
+    <Setter Property="BorderBrush" Value="#DFE5EF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="Button">
+                <Border x:Name="ActionBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ActionBorder" Property="Background" Value="#EAF1FF" /><Setter TargetName="ActionBorder" Property="BorderBrush" Value="#A9BFE6" /></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="ActionBorder" Property="Background" Value="#DCE8FC" /></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ActionBorder" Property="BorderBrush" Value="#527CC6" /></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+<!-- 脚本节点采用浅色卡片、分类标识和紧凑操作栏 -->
+<Style x:Key="ExpanderStyle" TargetType="Expander">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="IsExpanded" Value="True" />
+    <Setter Property="Margin" Value="0,3,0,7" />
+    <Setter Property="Foreground" Value="#29364D" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="Expander">
+                <Border x:Name="NodeCard" Background="White" BorderBrush="#DFE5EF" BorderThickness="1" CornerRadius="7" SnapsToDevicePixels="True">
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="20" />
-                            <RowDefinition Height="20" />
-                            <RowDefinition Height="auto" />
-                        </Grid.RowDefinitions>
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.ColumnSpan="2"
-                            Background="{Binding IsVerification, Mode=TwoWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                            CornerRadius="{StaticResource UpCornerRadius}"
-                            ToolTip="{Binding ErrorMsg, Mode=TwoWay}" />
-
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontSize="{StaticResource SuperscriptFontSize}"
-                            Foreground="{Binding IsVerification, Mode=TwoWay, Converter={StaticResource CheckForegroundKey}}"
-                            Text="{Binding Number, StringFormat={}{0:D4}, Mode=TwoWay}"
-                            ToolTip="{Binding ErrorMsg, Mode=TwoWay}" />
-
-                        <ToggleButton
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                            Style="{StaticResource ExpanderToggleButtonStyle}" />
-
-                        <Border
-                            x:Name="TopBorder"
-                            Grid.Row="0"
-                            Grid.RowSpan="2"
-                            Grid.Column="1"
-                            Height="40"
-                            Background="{StaticResource TitleBarGradient1}"
-                            BorderBrush="{StaticResource DefaultBorderBrush}"
-                            BorderThickness="{StaticResource BorderWidth}"
-                            CornerRadius="{StaticResource UpCornerRadius}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="340" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <!--<StackPanel Orientation="Horizontal" Margin="8" Height="24">
-                                    <Image Height="24" Width="24" Source="/Resources/Images/1.png" />
-                                    <TextBlock HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               FontWeight="Bold"
-                                               Margin="8 0 0 0"
-                                               Text="{TemplateBinding Header}" />
-                                </StackPanel>-->
-                                <ContentControl
-                                    x:Name="HeaderContent"
-                                    Margin="8,0"
-                                    Content="{TemplateBinding Header}"
-                                    ContentTemplate="{TemplateBinding HeaderTemplate}" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{Binding ExpanderTag, Mode=TwoWay}" />
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="5" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border x:Name="NodeAccent" Background="#527CC6" CornerRadius="7,0,0,7" />
+                        <Grid Grid.Column="1" Margin="0,0,8,8">
+                            <Grid.RowDefinitions><RowDefinition Height="42" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid Margin="8,0,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Number, StringFormat={}{0:D4}}" FontSize="10" Foreground="{Binding IsVerification, Converter={StaticResource CheckForegroundKey}}" ToolTip="{Binding ErrorMsg}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <Border Grid.Column="1" Background="#527CC6" CornerRadius="4" Padding="7,3" VerticalAlignment="Center">
+                                    <ContentControl Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" Foreground="White" FontSize="12" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Margin="12,0" Text="{Binding ExpanderTag, Mode=TwoWay}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding ExpanderTag}" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ToggleButton Width="26" Height="26" Margin="3,0,0,0" Content="▾" ToolTip="展开或收起" Cursor="Hand" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Background="#F7F9FD" BorderBrush="#DFE5EF" Foreground="#526581">
+    <ToggleButton.Template>
+        <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="ToggleBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3">
+                <TextBlock x:Name="ToggleGlyph" Text="▾" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="False"><Setter TargetName="ToggleGlyph" Property="Text" Value="▸" /></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ToggleBorder" Property="Background" Value="#EAF1FF" /></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#527CC6" /></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </ToggleButton.Template>
+</ToggleButton>
+                                    <Button Style="{StaticResource ScriptNodeActionStyle}" Content="↑" ToolTip="上移（Ctrl+↑）" Command="{Binding MenuCommand}" CommandParameter="{x:Static model:MenuType.UpMove}" />
+                                    <Button Style="{StaticResource ScriptNodeActionStyle}" Content="↓" ToolTip="下移（Ctrl+↓）" Command="{Binding MenuCommand}" CommandParameter="{x:Static model:MenuType.DownMove}" />
+                                    <Button Style="{StaticResource ScriptNodeActionStyle}" Content="复制" Foreground="#527CC6" ToolTip="复制（Ctrl+C）" Command="{Binding MenuCommand}" CommandParameter="{x:Static model:MenuType.Copy}" />
+                                    <Button Style="{StaticResource ScriptNodeActionStyle}" Content="粘贴" Foreground="#168D7D" ToolTip="粘贴（Ctrl+V）" Command="{Binding MenuCommand}" CommandParameter="{x:Static model:MenuType.Paste}" />
+                                    <Button Style="{StaticResource ScriptNodeActionStyle}" Content="删除" Foreground="#BE5961" ToolTip="删除（Delete）" Command="{Binding MenuCommand}" CommandParameter="{x:Static model:MenuType.Delete}" />
+                                </StackPanel>
                             </Grid>
-                        </Border>
-
-                        <ContentPresenter
-                            x:Name="ExpandSite"
-                            Grid.Row="2"
-                            Grid.ColumnSpan="2"
-                            Margin="{TemplateBinding Padding}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            Content="{TemplateBinding Content}"
-                            ContentStringFormat="{TemplateBinding ContentStringFormat}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Focusable="False"
-                            Visibility="Collapsed" />
+                            <ContentPresenter x:Name="ExpandSite" Grid.Row="1" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentStringFormat="{TemplateBinding ContentStringFormat}" Visibility="Collapsed" />
+                        </Grid>
                     </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsExpanded" Value="True">
-                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
-                        </Trigger>
-                        <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                            <!--<Setter Property="Background"  TargetName="TopBorder" Value="Red"/>-->
-                        </DataTrigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsVerification}" Value="False"><Setter TargetName="NodeCard" Property="BorderBrush" Value="#D97B72" /><Setter TargetName="NodeAccent" Property="Background" Value="#D97B72" /></DataTrigger>
+                    <Trigger Property="IsExpanded" Value="True"><Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" /></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NodeCard" Property="BorderBrush" Value="#B5C8EA" /></Trigger>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="NodeCard" Property="BorderBrush" Value="#527CC6" /></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+</Style>
+
 
     <!--  大模块标题栏样式  -->
     <ControlTemplate x:Key="TitleBarTemplate" TargetType="ContentControl">

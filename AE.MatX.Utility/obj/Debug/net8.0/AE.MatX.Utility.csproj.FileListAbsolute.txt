@@ -10,3 +10,15 @@ E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.dll
 E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\refint\AE.MatX.Utility.dll
 E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.pdb
 E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\ref\AE.MatX.Utility.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.deps.json
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.pdb
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.csproj.AssemblyReference.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.GeneratedMSBuildEditorConfig.editorconfig
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.AssemblyInfoInputs.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.AssemblyInfo.cs
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.csproj.CoreCompileInputs.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\refint\AE.MatX.Utility.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.pdb
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Utility\obj\Debug\net8.0\ref\AE.MatX.Utility.dll

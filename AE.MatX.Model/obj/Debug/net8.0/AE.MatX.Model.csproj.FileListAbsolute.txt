@@ -12,3 +12,17 @@ E:\Matx最新\MatX1\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.dll
 E:\Matx最新\MatX1\AE.MatX.Model\obj\Debug\net8.0\refint\AE.MatX.Model.dll
 E:\Matx最新\MatX1\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.pdb
 E:\Matx最新\MatX1\AE.MatX.Model\obj\Debug\net8.0\ref\AE.MatX.Model.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\bin\Debug\net8.0\AE.MatX.Model.deps.json
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\bin\Debug\net8.0\AE.MatX.Model.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\bin\Debug\net8.0\AE.MatX.Model.pdb
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.csproj.AssemblyReference.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.GeneratedMSBuildEditorConfig.editorconfig
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.AssemblyInfoInputs.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.AssemblyInfo.cs
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.csproj.CoreCompileInputs.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.csproj.Fody.CopyLocal.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.csproj.Fody.RuntimeCopyLocal.cache
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\refint\AE.MatX.Model.dll
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\AE.MatX.Model.pdb
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.Model\obj\Debug\net8.0\ref\AE.MatX.Model.dll

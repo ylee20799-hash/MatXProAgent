@@ -4,7 +4,7 @@
 library
 C#
 .cs
-E:\Matx最新\MatX1\AE.MatX.WpfLibrary\obj\Debug\net8.0-windows\
+E:\服务器代码\MatX_Pro\MatX-Pro\AE.MatX.WpfLibrary\obj\Debug\net8.0-windows\
 AE.MatX.WpfLibrary
 none
 false
@@ -13,7 +13,7 @@ TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR
 2417101066
 
 7-63103426
-2882030760630
+288181709592
 LogPartView.xaml;MessageBoxExt\CustomMessageBoxWindow.xaml;
 
 True

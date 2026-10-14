@@ -54,7 +54,7 @@ namespace AE.MatX.Startup.Library {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;component/library/coefficientselectview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AE.MatX.Startup;V1.0.0.0;component/library/coefficientselectview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Library\CoefficientSelectView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
