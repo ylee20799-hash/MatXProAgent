@@ -1,0 +1,29 @@
+﻿<UserControl
+    x:Class="AE.MatX.WpfLibrary.LogPartView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AE.MatX.WpfLibrary"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    Background="{StaticResource CanvasBackgroundColor}"
+    mc:Ignorable="d">
+
+    <Border
+        Background="{StaticResource CanvasBackgroundColor}"
+        BorderBrush="{StaticResource HighlightBorderColor}"
+        BorderThickness="1"
+        CornerRadius="{StaticResource UpCornerRadius}"
+        Effect="{StaticResource NavigationShadow}">
+        <TabControl
+            x:Name="TabControl_"
+            Grid.Row="0"
+            Background="{StaticResource CanvasBackgroundColor}"
+            BorderThickness="0"
+            FontSize="16"
+            FontWeight="Bold"
+            FontFamily="{StaticResource BoldFontFamily}"
+            Style="{StaticResource LogStyle}" />
+    </Border>
+</UserControl>

@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HandyControl" Version="3.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AE.MatX.Model\AE.MatX.Model.csproj" />
+    <ProjectReference Include="..\WindowBusiness\WindowBusiness.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="MessageBoxExt\Images\Error.png" />
+    <Resource Include="MessageBoxExt\Images\None.png" />
+    <Resource Include="MessageBoxExt\Images\question.png" />
+    <Resource Include="MessageBoxExt\Images\Success.png" />
+    <Resource Include="MessageBoxExt\Images\Warning.png" />
+  </ItemGroup>	
+	
+</Project>

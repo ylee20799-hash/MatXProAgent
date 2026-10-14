@@ -1,0 +1,291 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:utility="clr-namespace:AE.MatX.Startup.Utility"
+    xmlns:logicCommandsViewModel="clr-namespace:AE.MatX.Startup.ViewModel.LogicCommandsViewModel"
+    xmlns:deviceCommandsViewModel="clr-namespace:AE.MatX.Startup.ViewModel.DeviceCommandsViewModel" 
+    xmlns:GRACommandsViewModel="clr-namespace:AE.MatX.Startup.ViewModel.GRACommandsViewModel" 
+    xmlns:PGACommandsViewModel="clr-namespace:AE.MatX.Startup.ViewModel.PGACommandsViewModel">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Resources/UiResource.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <logicCommandsViewModel:IfViewModel x:Key="IfViewModel" IsSource="True"/>
+    <logicCommandsViewModel:ElseViewModel x:Key="ElseViewModel" IsSource="True"/>
+    <logicCommandsViewModel:GroupViewModel x:Key="GroupViewModel" IsSource="True"/>
+    <logicCommandsViewModel:LoopViewModel x:Key="LoopViewModel" IsSource="True"/>
+    <logicCommandsViewModel:UserInputViewModel x:Key="UserInputViewModel" IsSource="True"/>
+    <logicCommandsViewModel:SetVariableViewModel x:Key="SetVariableViewModel" IsSource="True"/>
+    <logicCommandsViewModel:StartTimerViewModel x:Key="StartTimerViewModel" IsSource="True"/>
+    <logicCommandsViewModel:WaitForTimerViewModel x:Key="WaitForTimerViewModel" IsSource="True"/>
+    <logicCommandsViewModel:WaitViewModel x:Key="WaitViewModel" IsSource="True"/>
+    <logicCommandsViewModel:StartApplicationViewModel x:Key="StartApplicationViewModel" IsSource="True"/>
+    <logicCommandsViewModel:SubroutineViewModel x:Key="SubroutineViewModel" IsSource="True"/>
+    <logicCommandsViewModel:SubroutineExecuteViewModel x:Key="SubroutineExecuteViewModel" IsSource="True"/>
+    
+    <GRACommandsViewModel:TransferViewModel x:Key="TransferViewModel" IsSource="True"/>
+    <GRACommandsViewModel:GRAMoveArmViewModel x:Key="GRAMoveArmViewModel" IsSource="True"/>
+    <GRACommandsViewModel:GetFingersViewModel x:Key="GetFingersViewModel" IsSource="True"/>
+    <GRACommandsViewModel:DropFingersViewModel x:Key="DropFingersViewModel" IsSource="True"/>
+
+    <PGACommandsViewModel:GetTipsViewModel x:Key="GetTipsViewModel" IsSource="True"/>
+    <PGACommandsViewModel:DropTipsViewModel x:Key="DropTipsViewModel" IsSource="True"/>
+    <PGACommandsViewModel:AspirateViewModel x:Key="AspirateViewModel" IsSource="True"/>
+    <PGACommandsViewModel:DispenseViewModel x:Key="DispenseViewModel" IsSource="True"/>
+    <PGACommandsViewModel:MixViewModel x:Key="MixViewModel" IsSource="True"/>
+    <PGACommandsViewModel:PGAMoveArmViewModel x:Key="PGAMoveArmViewModel" IsSource="True"/>
+
+    <deviceCommandsViewModel:SpinCoatStartViewModel x:Key="SpinCoatStartViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:AmbientLightViewModel x:Key="AmbientLightViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:CameraViewModel x:Key="CameraViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:ShakerViewModel x:Key="ShakerViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:SealingFilmSettingViewModel x:Key="SealingFilmSettingViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:AirBlowingViewModel x:Key="AirBlowingViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:SideBlowViewModel x:Key="SideBlowningViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:VacuumPumpViewModel x:Key="VacuumPumpViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:VacuumFlashViewModel x:Key="VacuumFlashViewModel" IsSource="True"/>
+    <deviceCommandsViewModel:HotPlateDeviceViewModel x:Key="HotPlateDeviceViewModel" IsSource="True"/>
+    <!-- 侧边菜单栏选中切换样式 -->
+    <Style x:Key="NavigationMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="#010429"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bd"
+                        Margin="5 2"
+                        CornerRadius="{StaticResource UpCornerRadius}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{StaticResource DefaultWhiteColor}"
+                        BorderThickness="0 0 0 2"
+                        SnapsToDevicePixels="True">
+                        <Grid Margin="5 5 5 0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+                            <Ellipse x:Name="E1" Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{StaticResource DefaultWhiteColor}" />
+                            <Ellipse x:Name="E2" Width="4" Height="4" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{StaticResource DefaultWhiteColor}" />
+                            <TextBlock  
+                            Foreground="{TemplateBinding Foreground}"
+                            FontSize="{TemplateBinding FontSize}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Text="{TemplateBinding Tag}"/>
+                            <TextBlock        
+                            Grid.Row="1"
+                            Foreground="{TemplateBinding Foreground}"
+                            FontSize="{TemplateBinding FontSize}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="{TemplateBinding Header}"/>
+                        </Grid>
+
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="Transparent"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="0"/>
+                            <Setter TargetName="Bd" Property="Effect" Value="{x:Null}"/>
+                            <Setter TargetName="E1" Property="Fill" Value="Transparent" />
+                            <Setter TargetName="E2" Property="Fill" Value="Transparent" />
+                        </Trigger>
+
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect ShadowDepth="3" BlurRadius="6" Opacity="0.5"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 侧边导航栏Expander样式 -->
+    <Style x:Key="UserCommandsExpanderStyle" TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource NavigationSelectedColor}"/>
+        <Setter Property="Margin" Value="5 3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <Border>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="48"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" x:Name="Title" Panel.ZIndex="2"  Effect="{StaticResource NavigationShadow}" Background="{StaticResource NavigationUserCommandsColor}"  CornerRadius="{StaticResource UpCornerRadius}">
+                                <ToggleButton x:Name="HeaderSite"
+                                 Grid.Row="0" 
+                                 FontWeight="Bold" 
+                                 Foreground="{TemplateBinding Foreground}"
+                                 IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                 Template="{DynamicResource NavigationExpanderTemplate}" />
+                            </Border>
+
+                            <ContentPresenter x:Name="ExpandSite"
+                                Grid.Row="1"
+                                Visibility="Visible" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="HeaderSite" Property="Foreground" Value="{StaticResource NavigationUnselectedColor}"/>
+                            <Setter TargetName="Title" Property="Background" Value="{StaticResource NavigationUCCollapseColor}"/>
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DeviceSettingExpanderStyle" TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource NavigationSelectedColor}"/>
+        <Setter Property="Margin" Value="5 3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <Border>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="48"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" x:Name="Title" Panel.ZIndex="2"  Effect="{StaticResource NavigationShadow}" Background="{StaticResource NavigationDeviceSettingColor}"  CornerRadius="{StaticResource UpCornerRadius}">
+                                <ToggleButton x:Name="HeaderSite"
+                             Grid.Row="0" 
+                             FontWeight="Bold" 
+                             Foreground="{TemplateBinding Foreground}"
+                             IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                             Template="{DynamicResource NavigationExpanderTemplate}" />
+                            </Border>
+
+                            <ContentPresenter x:Name="ExpandSite"
+                            Grid.Row="1"
+                            Visibility="Visible" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="HeaderSite" Property="Foreground" Value="{StaticResource NavigationUnselectedColor}"/>
+                            <Setter TargetName="Title" Property="Background" Value="{StaticResource NavigationDSCollapseColor}"/>
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="NavigationExpanderTemplate" TargetType="ToggleButton">
+        <Grid Cursor="Hand" >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="47"/>
+            </Grid.ColumnDefinitions>
+
+            <Image x:Name="Icon" Grid.Column="0" Width="36" Height="36" Margin="10 0" HorizontalAlignment="Right"  Source="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}}" />
+
+            <ContentPresenter x:Name="Category"
+                Grid.Column="1"
+                Margin="10 0"
+                VerticalAlignment="Center"
+                Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}" />
+
+            <Path x:Name="Arrow"
+                  Grid.Column="2"
+                  Width="12" 
+                  Height="12"
+                  Margin="0,0,8,0"
+                  Fill="{StaticResource NavigationSelectedColor}"
+                  Stretch="Uniform"
+                  Data="M 0 0 L 6 6 L 12 0 Z"/>
+
+            <Ellipse Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" Fill="{StaticResource DefaultWhiteColor}" />
+            <Ellipse Width="4" Height="4" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" Fill="{StaticResource DefaultWhiteColor}" />
+            <Ellipse Width="4" Height="4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Fill="{StaticResource DefaultWhiteColor}" Grid.Column="2" />
+            <Ellipse Width="4" Height="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4" Fill="{StaticResource DefaultWhiteColor}" Grid.Column="2" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Arrow" Property="Fill" Value="{StaticResource NavigationUnselectedColor}"/>
+                <Setter TargetName="Arrow" Property="Data" Value="M 0 6 L 6 0 L 12 6 Z"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 侧边导航栏Button样式 -->
+    <Style x:Key="NavigationButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource NavigationButtonBackgroundColor}"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="BorderBrush" Value="{StaticResource DefaultWhiteColor}"/>
+        <Setter Property="BorderThickness" Value="0 1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{Binding Tag,RelativeSource={RelativeSource AncestorType=Button}}" 
+                            Width="16" 
+                            Height="16"
+                            Margin="35 0 0 0"/>
+                            <TextBlock Text="{TemplateBinding Content}"
+                                          Margin="15 2 15 0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#BCE7FF"/>
+                            <Setter Property="BorderBrush" Value="#468CC0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 侧边导航栏Button样式 -->
+    <Style x:Key="NavigationLabelStyle" TargetType="Label">
+        <Setter Property="Background" Value="{StaticResource NavigationButtonBackgroundColor}"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="BorderBrush" Value="{StaticResource DefaultWhiteColor}"/>
+        <Setter Property="BorderThickness" Value="0 1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Label">
+                    <Border Background="{TemplateBinding Background}"
+                     BorderBrush="{TemplateBinding BorderBrush}"
+                     BorderThickness="{TemplateBinding BorderThickness}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{Binding Tag,RelativeSource={RelativeSource AncestorType=Label}}" 
+                         Width="16" 
+                         Height="16"
+                         Margin="35 0 0 0"/>
+                            <TextBlock Text="{TemplateBinding Content}"
+                                       Margin="15 2 15 0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#BCE7FF"/>
+                            <Setter Property="BorderBrush" Value="#468CC0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

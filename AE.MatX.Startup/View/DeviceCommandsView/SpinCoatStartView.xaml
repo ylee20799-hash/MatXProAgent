@@ -1,0 +1,263 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.DeviceCommandsView.SpinCoatStartView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:AE.MatX.Startup.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enum="clr-namespace:WindowBusiness.Model;assembly=WindowBusiness"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:ig="http://schemas.infragistics.com/xaml"
+    xmlns:library="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View"
+    xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:utility="clr-namespace:AE.MatX.Startup.Utility"
+    xmlns:viewModel="clr-namespace:AE.MatX.Startup.ViewModel.DeviceCommandsViewModel"
+    d:DataContext="{d:DesignInstance viewModel:SpinCoatStartViewModel}"
+    d:DesignHeight="300"
+    d:DesignWidth="1086"
+    prism:ViewModelLocator.AutoWireViewModel="False"
+    Background="{StaticResource CanvasBackgroundColor}"
+    Focusable="True"
+    MouseDown="UserControl_MouseDown"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <utility:BindingProxy x:Key="MainVMProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <hc:Interaction.Behaviors>
+        <behaviors:SetFocusBehavior ShouldFocus="{Binding ShouldFocus, Mode=TwoWay}" />
+    </hc:Interaction.Behaviors>
+    <hc:Interaction.Triggers>
+        <hc:EventTrigger EventName="LostFocus">
+            <hc:EventToCommand Command="{Binding IsCheckCommand}" />
+        </hc:EventTrigger>
+        <hc:EventTrigger EventName="KeyDown">
+            <hc:EventToCommand Command="{Binding HandleKeyDownCommand}" PassEventArgsToCommand="True" />
+        </hc:EventTrigger>
+    </hc:Interaction.Triggers>
+
+    <Expander
+        x:Name="SpinCoatStartExpander"
+        ExpandDirection="Down"
+        SnapsToDevicePixels="True"
+        Style="{StaticResource ExpanderStyle}">
+        <Expander.ContextMenu>
+            <ContextMenu>
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.UpMove}"
+                    Header="Up Move(Ctrl+↑)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.DownMove}"
+                    Header="Down Move(Ctrl+↓)" />
+                <Separator />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Copy}"
+                    Header="Copy(Ctrl+C)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Paste}"
+                    Header="Paste(Ctrl+V)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Delete}"
+                    Header="Delete(Del)" />
+            </ContextMenu>
+        </Expander.ContextMenu>
+        <Expander.HeaderTemplate>
+            <DataTemplate>
+                <StackPanel Orientation="Horizontal">
+                    <Image
+                        Width="24"
+                        Height="24"
+                        Source="/Resources/Images/4.png" />
+                    <TextBlock
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        FontWeight="Bold"
+                        Text="{Binding Converter={StaticResource Localization}, ConverterParameter='SpinCoatStartTitle'}" />
+                </StackPanel>
+            </DataTemplate>
+        </Expander.HeaderTemplate>
+
+        <Border Background="Transparent">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="1"
+                    Background="{StaticResource DefaultWhiteColor}"
+                    BorderBrush="{StaticResource DefaultBorderBrush}"
+                    BorderThickness="{StaticResource UnfoldBorderWidth}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="154" />
+                            <RowDefinition Height="8" />
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="480" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+
+                        <StackPanel
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <CheckBox
+                                Margin="0,0,40,0"
+                                Content="SpinCoat1"
+                                IsChecked="{Binding SelectSpinCoatId, Converter={StaticResource IntEqualsConverter}, ConverterParameter=1, Mode=TwoWay}" />
+                            <CheckBox Content="SpinCoat2" IsChecked="{Binding SelectSpinCoatId, Converter={StaticResource IntEqualsConverter}, ConverterParameter=2, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <DataGrid
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Width="460"
+                            HorizontalAlignment="Left"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            CanUserDeleteRows="False"
+                            CellStyle="{StaticResource EditorDataGridCell}"
+                            ColumnHeaderHeight="28"
+                            GridLinesVisibility="All"
+                            HeadersVisibility="Column"
+                            ItemsSource="{Binding SpinCoterParams, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            RowHeight="24"
+                            SelectionUnit="Cell">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="LostFocus">
+                                    <hc:EventToCommand Command="{Binding CurveCommand, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <DataGrid.Columns>
+                                <!--  步骤列  -->
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Binding="{Binding Stage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Header="Step"
+                                    IsReadOnly="True" />
+                                <!--  Speed列  -->
+                                <DataGridTemplateColumn Width="*" Header="Speed(rpm/s)">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Speed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!--  Time列  -->
+                                <DataGridTemplateColumn Width="*" Header="Time(s)">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!--  ACC列  -->
+                                <DataGridTemplateColumn Width="*" Header="ACC(rpm/s²)">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Acc, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border
+                            Grid.Row="3"
+                            Grid.Column="2"
+                            Width="400"
+                            HorizontalAlignment="Left"
+                            Background="White"
+                            BorderBrush="#FFDDDDDD"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource DefaultCornerRadius}">
+                            <StackPanel Orientation="Vertical">
+                                <lvc:CartesianChart
+                                    Name="velocityChart"
+                                    Width="398"
+                                    Height="138"
+                                    DataTooltip="{x:Null}"
+                                    Hoverable="False"
+                                    LegendLocation="None">
+                                    <lvc:CartesianChart.Series>
+                                        <lvc:LineSeries
+                                            LineSmoothness="0"
+                                            PointGeometrySize="5"
+                                            Stroke="Blue"
+                                            StrokeThickness="2"
+                                            Values="{Binding VelocityValues}">
+                                            <lvc:LineSeries.Fill>
+                                                <SolidColorBrush Opacity="0.1" Color="Blue" />
+                                            </lvc:LineSeries.Fill>
+                                        </lvc:LineSeries>
+                                    </lvc:CartesianChart.Series>
+                                    <lvc:CartesianChart.AxisX>
+                                        <lvc:Axis Title="">
+                                            <lvc:Axis.Separator>
+                                                <lvc:Separator Step="2" />
+                                            </lvc:Axis.Separator>
+                                        </lvc:Axis>
+                                    </lvc:CartesianChart.AxisX>
+                                    <lvc:CartesianChart.AxisY>
+                                        <lvc:Axis
+                                            Title="Velocity (m/s)"
+                                            Foreground="Black"
+                                            MinValue="0">
+                                            <lvc:Axis.Separator>
+                                                <lvc:Separator Step="500" />
+                                            </lvc:Axis.Separator>
+                                        </lvc:Axis>
+                                    </lvc:CartesianChart.AxisY>
+                                </lvc:CartesianChart>
+                                <TextBlock
+                                    Margin="0,0,10,0"
+                                    HorizontalAlignment="Center"
+                                    FontSize="10"
+                                    Foreground="Black"
+                                    Text="Time(s)" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+        <ig:DragDropManager.DragSource>
+            <ig:DragSource DragChannels="ChannelA,ChannelB" IsDraggable="True">
+                <hc:Interaction.Triggers>
+                    <hc:EventTrigger EventName="Drop">
+                        <hc:EventToCommand Command="{Binding Data.RightDragDropCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                    </hc:EventTrigger>
+                    <hc:EventTrigger EventName="DragOver">
+                        <hc:EventToCommand Command="{Binding Data.RightDragOverCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                    </hc:EventTrigger>
+                </hc:Interaction.Triggers>
+            </ig:DragSource>
+        </ig:DragDropManager.DragSource>
+    </Expander>
+</UserControl>
+

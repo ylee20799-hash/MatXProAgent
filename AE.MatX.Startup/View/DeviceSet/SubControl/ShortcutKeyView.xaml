@@ -1,0 +1,99 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.DeviceSet.ShortcutKeyView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View.DeviceSet"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:Background="White"
+    d:DesignHeight="450"
+    d:DesignWidth="300"
+    mc:Ignorable="d">
+    <Border BorderBrush="{StaticResource DefaultBorderBrush}" BorderThickness="0,0,1,1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" />
+                <RowDefinition Height="8*" />
+                <RowDefinition Height="3*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="8*" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                    Margin="20,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource TitleFontSize}"
+                    FontWeight="Bold"
+                    Text="Tips:" />
+                <UniformGrid
+                    Grid.Row="1"
+                    Margin="20,0"
+                    Columns="2"
+                    Rows="5">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+4: X-" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+6: X+" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+2: Y-" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+8: Y+" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+3: Z-" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+9: Z+" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+1: R-" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+7: R+" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl++: G-" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource TitleFontSize}"
+                        FontWeight="Bold"
+                        Text="Ctrl+-: G+" />
+                </UniformGrid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

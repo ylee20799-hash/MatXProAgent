@@ -1,0 +1,12 @@
+E:\Matx最新\MatX1\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.deps.json
+E:\Matx最新\MatX1\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.dll
+E:\Matx最新\MatX1\AE.MatX.Utility\bin\Debug\net8.0\AE.MatX.Utility.pdb
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.csproj.AssemblyReference.cache
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.GeneratedMSBuildEditorConfig.editorconfig
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.AssemblyInfoInputs.cache
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.AssemblyInfo.cs
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.csproj.CoreCompileInputs.cache
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.dll
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\refint\AE.MatX.Utility.dll
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\AE.MatX.Utility.pdb
+E:\Matx最新\MatX1\AE.MatX.Utility\obj\Debug\net8.0\ref\AE.MatX.Utility.dll

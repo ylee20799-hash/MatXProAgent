@@ -1,0 +1,1683 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converter="clr-namespace:AE.MatX.Startup.Converter"
+    xmlns:labware="clr-namespace:AE.MatX.Startup.View.LabWareView"
+    xmlns:library="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    <converter:BorderBackgroundKey x:Key="BoolToVisibilityConverter" />
+    <converter:CheckForegroundKey x:Key="CheckForegroundKey" />
+
+    <!--  字体  -->
+    <FontFamily x:Key="DefaultFontFamily">/AE.MatX.Startup;Component/Resources/Fonts/#Lato Medium</FontFamily>
+    <FontFamily x:Key="BoldFontFamily">/AE.MatX.Startup;Component/Resources/Fonts/#Lato</FontFamily>
+    <FontFamily x:Key="LogoFontFamily">/AE.MatX.Startup;Component/Resources/Fonts/#Shrikhand</FontFamily>
+    <FontFamily x:Key="LogoChineseFontFamily">/AE.MatX.Startup;Component/Resources/Fonts/#得意黑</FontFamily>
+    <FontFamily x:Key="SpecialFontFamily">/AE.MatX.Startup;Component/Resources/Fonts/#BAR SADY Regular</FontFamily>
+    <system:Double x:Key="DefaultFontSize">14</system:Double>
+
+    <CornerRadius x:Key="DefaultCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="UpCornerRadius">4 4 0 0</CornerRadius>
+
+    <!--  颜色  -->
+    <Color x:Key="HighlightButtonHover">#06D9FB</Color>
+    <Color x:Key="HighlightButtonPressed">#74d4e6</Color>
+    <Color x:Key="OpenButtonHover">#F1F6FF</Color>
+    <Color x:Key="OpenButtonPressed">#F5F7FB</Color>
+    <Color x:Key="BackgroundBlueLight">#AADEFD</Color>
+    <SolidColorBrush x:Key="DefaultWhiteColor" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DefaultBorderBrush" Color="#BBBBBB" />
+    <SolidColorBrush x:Key="NormalSelectBrush" Color="#D6DBE3" />
+    <SolidColorBrush x:Key="HoverSelectBrush" Color="#BCC4D0" />
+    <SolidColorBrush x:Key="HighlightColor" Color="#26C2DB" />
+    <SolidColorBrush x:Key="TranslucentHighlight" Color="#4FCCE1" />
+    <SolidColorBrush x:Key="CanvasBackgroundColor" Color="#F5F7FB" />
+    <SolidColorBrush x:Key="NavigationBackgroundColor" Color="#E4EAF6" />
+    <SolidColorBrush x:Key="NavigationSelectedColor" Color="#010429" />
+    <SolidColorBrush x:Key="NavigationUnselectedColor" Color="#5E614C" />
+    <SolidColorBrush x:Key="NavigationUserCommandsColor" Color="#FEC558" />
+    <SolidColorBrush x:Key="NavigationUCCollapseColor" Color="#FFE379" />
+    <SolidColorBrush x:Key="NavigationDeviceSettingColor" Color="#2DB0FA" />
+    <SolidColorBrush x:Key="NavigationDSCollapseColor" Color="#AADEFD" />
+    <SolidColorBrush x:Key="TextBlueDark" Color="#003154" />
+    <SolidColorBrush x:Key="TextBlueLight" Color="#3B82F6" />
+
+    <!--  阴影  -->
+    <DropShadowEffect
+        x:Key="DefaultShadow"
+        BlurRadius="6"
+        Opacity="0.4"
+        ShadowDepth="2"
+        Color="#000000" />
+    <DropShadowEffect
+        x:Key="HighlightShadow"
+        BlurRadius="6"
+        Opacity="0.4"
+        ShadowDepth="2"
+        Color="#26C2DB" />
+    <DropShadowEffect
+        x:Key="HighlightShadowHover"
+        BlurRadius="6"
+        ShadowDepth="2"
+        Color="#58e3fa" />
+    <DropShadowEffect
+        x:Key="HighlightShadowPressed"
+        BlurRadius="2"
+        Opacity="0.2"
+        ShadowDepth="1"
+        Color="#26C2DB" />
+
+    <DropShadowEffect
+        x:Key="NavigationShadow"
+        BlurRadius="6"
+        Direction="270"
+        Opacity="0.4"
+        ShadowDepth="2"
+        Color="#000000" />
+
+
+    <!--  登录界面样式  -->
+    <!--  登录框阴影  -->
+    <Style x:Key="LoginCardStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="#91FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect
+                    BlurRadius="5"
+                    Direction="302"
+                    ShadowDepth="5"
+                    Color="Black" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  登录标题  -->
+    <Style x:Key="LoginTitleStyle" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{StaticResource LogoFontFamily}" />
+        <Setter Property="FontSize" Value="40" />
+    </Style>
+
+    <!--  提示字  -->
+    <Style x:Key="LoginTextStyle" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Foreground" Value="{StaticResource NavigationSelectedColor}" />
+    </Style>
+
+    <!--  输入框  -->
+    <Style x:Key="InputBorderStyle" TargetType="Border">
+        <Setter Property="Height" Value="60" />
+        <Setter Property="Background" Value="#52525252" />
+        <Setter Property="BorderBrush" Value="#FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CaretBrush" Value="#FFFFFF" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+    </Style>
+
+    <!--  密码输入框  -->
+    <Style x:Key="PasswordBoxStyle" TargetType="PasswordBox">
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CaretBrush" Value="#FFFFFF" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!--  眼睛按钮  -->
+    <Style x:Key="EyeToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Width" Value="35" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4">
+                        <ContentPresenter
+                            Margin="5"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#33000000" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#33000000" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  登录按钮  -->
+    <Style x:Key="SignInButtonStyle" TargetType="Button">
+        <Setter Property="Height" Value="60" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="FontFamily" Value="{StaticResource BoldFontFamily}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="root"
+                        Background="#33898989"
+                        BorderThickness="0"
+                        CornerRadius="10">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="root" Property="Background" Value="#bee6fd" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!--  切换模式界面样式  -->
+    <Color x:Key="NormalColor">#D6DBE3</Color>
+    <Color x:Key="HoverColor">#BCC4D0</Color>
+
+    <Style x:Key="ModeButtonStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource NormalSelectBrush}" />
+        <Setter Property="CornerRadius" Value="0 50 50 0" />
+        <Setter Property="Height" Value="200" />
+        <Setter Property="Width" Value="700" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="MouseEnter">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <ColorAnimation
+                            AccelerationRatio="0.3"
+                            DecelerationRatio="0.7"
+                            Storyboard.TargetProperty="Background.Color"
+                            To="{StaticResource HoverColor}"
+                            Duration="0:0:0.5" />
+                        <DoubleAnimation AccelerationRatio="0.3"
+                             DecelerationRatio="0.7"
+                             Storyboard.TargetProperty="Width"
+                             To="950"
+                             Duration="0:0:0.5" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="MouseLeave">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <ColorAnimation
+                            AccelerationRatio="0.3"
+                            DecelerationRatio="0.7"
+                            Storyboard.TargetProperty="Background.Color"
+                            To="{StaticResource NormalColor}"
+                            Duration="0:0:0.5" />
+                        <DoubleAnimation AccelerationRatio="0.3"
+                             DecelerationRatio="0.7"
+                             Storyboard.TargetProperty="Width"
+                             To="700"
+                             Duration="0:0:0.5" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+        <!--<Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource HoverSelectBrush}" />
+            </Trigger>
+        </Style.Triggers>-->
+    </Style>
+
+    <Style x:Key="ModeContentStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,15,0,0" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontFamily" Value="{StaticResource BoldFontFamily}" />
+    </Style>
+
+
+    <!--  新建主界面样式  -->
+    <!--  New按钮模板  -->
+    <ControlTemplate x:Key="NewScriptTemplate" TargetType="Button">
+        <Border
+            x:Name="NewScriptBorder"
+            Width="150"
+            Height="50"
+            Background="{StaticResource TranslucentHighlight}"
+            BorderBrush="{StaticResource HighlightColor}"
+            BorderThickness="1"
+            CornerRadius="25"
+            Effect="{StaticResource DefaultShadow}"
+            RenderTransformOrigin="0.5 0.5">
+            <Border.RenderTransform>
+                <ScaleTransform />
+            </Border.RenderTransform>
+
+            <ContentPresenter
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                TextElement.FontFamily="{StaticResource DefaultFontFamily}"
+                TextElement.FontSize="20" />
+
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+
+                    <!--  鼠标悬停  -->
+                    <VisualState x:Name="MouseOver">
+                        <Storyboard>
+                            <ColorAnimation
+                                Storyboard.TargetName="NewScriptBorder"
+                                Storyboard.TargetProperty="Background.Color"
+                                To="{StaticResource HighlightButtonHover}" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="NewScriptBorder" Storyboard.TargetProperty="Effect">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource HighlightShadowHover}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                To="1.05"
+                                Duration="0:0:0.15" />
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                To="1.05"
+                                Duration="0:0:0.15" />
+                        </Storyboard>
+                    </VisualState>
+
+                    <!--  鼠标按下  -->
+                    <VisualState x:Name="Pressed">
+                        <Storyboard>
+                            <ColorAnimation
+                                Storyboard.TargetName="NewScriptBorder"
+                                Storyboard.TargetProperty="Background.Color"
+                                To="{StaticResource HighlightButtonPressed}"
+                                Duration="0:0:0.1" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="NewScriptBorder" Storyboard.TargetProperty="Effect">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource HighlightShadowPressed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                To="0.95"
+                                Duration="0:0:0.1" />
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                To="0.95"
+                                Duration="0:0:0.1" />
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Border>
+    </ControlTemplate>
+
+    <!--  Open按钮模板  -->
+    <ControlTemplate x:Key="OpenScriptTemplate" TargetType="Button">
+        <Border
+            x:Name="OpenScriptBorder"
+            Width="150"
+            Height="50"
+            Background="{StaticResource CanvasBackgroundColor}"
+            BorderBrush="{StaticResource HighlightColor}"
+            BorderThickness="1"
+            CornerRadius="25"
+            Effect="{StaticResource HighlightShadow}"
+            RenderTransformOrigin="0.5 0.5">
+            <Border.RenderTransform>
+                <ScaleTransform />
+            </Border.RenderTransform>
+
+            <ContentPresenter
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                TextElement.FontFamily="{StaticResource DefaultFontFamily}"
+                TextElement.FontSize="20" />
+
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+
+                    <!--  鼠标悬停  -->
+                    <VisualState x:Name="MouseOver">
+                        <Storyboard>
+                            <ColorAnimation
+                                Storyboard.TargetName="OpenScriptBorder"
+                                Storyboard.TargetProperty="Background.Color"
+                                To="{StaticResource OpenButtonHover}"
+                                Duration="0:0:0.15" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OpenScriptBorder" Storyboard.TargetProperty="Effect">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource HighlightShadowHover}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                To="1.05"
+                                Duration="0:0:0.15" />
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                To="1.05"
+                                Duration="0:0:0.15" />
+                        </Storyboard>
+                    </VisualState>
+
+
+                    <!--  鼠标按下  -->
+                    <VisualState x:Name="Pressed">
+                        <Storyboard>
+                            <ColorAnimation
+                                Storyboard.TargetName="OpenScriptBorder"
+                                Storyboard.TargetProperty="Background.Color"
+                                To="{StaticResource OpenButtonPressed}"
+                                Duration="0:0:0.1" />
+                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OpenScriptBorder" Storyboard.TargetProperty="Effect">
+                                <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource HighlightShadowPressed}" />
+                            </ObjectAnimationUsingKeyFrames>
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                To="0.95"
+                                Duration="0:0:0.1" />
+                            <DoubleAnimation
+                                Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                To="0.95"
+                                Duration="0:0:0.1" />
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Border>
+    </ControlTemplate>
+
+
+
+    <system:Double x:Key="SuperscriptFontSize">8</system:Double>
+    <Thickness x:Key="BorderWidth">1</Thickness>
+    <Thickness x:Key="UnfoldBorderWidth">1 0 1 1</Thickness>
+    <Brush x:Key="BorderColor1">#BBBBBB</Brush>
+    <Brush x:Key="BorderBackgroundColor">#FFFFFF</Brush>
+    <Brush x:Key="StandardFontColor">#101010</Brush>
+    <CornerRadius x:Key="BorderRadius">5</CornerRadius>
+
+    <system:Double x:Key="TitleFontSize">16</system:Double>
+    <system:Double x:Key="TitleBigFontSize">18</system:Double>
+    <system:Double x:Key="StandardFontSize">14</system:Double>
+    <FontWeight x:Key="DefaultFontWeight">Normal</FontWeight>
+    <CornerRadius x:Key="RegularCornerRadius">4</CornerRadius>
+
+
+    <!--  颜色  -->
+    <SolidColorBrush x:Key="RedSuperscript" Color="#E4571B" />
+    <SolidColorBrush x:Key="BlueSuperscript" Color="#3867C0" />
+
+
+
+
+    <SolidColorBrush x:Key="NavigationButtonBackgroundColor" Color="#99E0E7F9" />
+    <SolidColorBrush x:Key="NavigationCanvaBackgroundColor" Color="#EAEEF3" />
+
+    <SolidColorBrush x:Key="HighlightBorderColor" Color="#26C2DB" />
+    <SolidColorBrush x:Key="PerNavPressedColor" Color="#737373" />
+    <SolidColorBrush x:Key="AvatarBgColor" Color="#4D4D4D" />
+    <SolidColorBrush x:Key="PerNavHoverColor" Color="#CAD7E1" />
+    <SolidColorBrush x:Key="LightGreenFillColor" Color="#F3FFE3" />
+    <SolidColorBrush x:Key="DarkGreenStrokeColor" Color="#789F43" />
+    <SolidColorBrush x:Key="CommonBlue" Color="#409CEC" />
+    <SolidColorBrush x:Key="SearchOrange" Color="#E99D42" />
+    <SolidColorBrush x:Key="EditBlue" Color="#1A66A4" />
+    <SolidColorBrush x:Key="DeleteRed" Color="#C65255" />
+
+
+
+    <!--  渐变背景色  -->
+    <LinearGradientBrush x:Key="RedGradient" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.0" Color="#FFFFDFCC" />
+        <GradientStop Offset="0.25" Color="#EDFFE1D0" />
+        <GradientStop Offset="1.0" Color="#00FFFFFF" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BlueGradient" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.0" Color="#FFB8CDF9" />
+        <GradientStop Offset="0.25" Color="#EDD0E0FF" />
+        <GradientStop Offset="1.0" Color="#00FFFFFF" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TitleBarGradient" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.0" Color="#FFFFFF" />
+        <GradientStop Offset="0.5" Color="#FFFFFF" />
+        <GradientStop Offset="1.0" Color="#E0F2F7" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="TitleBarGradient1" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Offset="0.0" Color="#D0E0F2F7" />
+        <GradientStop Offset="0.5" Color="#FFFFFF" />
+        <GradientStop Offset="1.0" Color="#FFFFFF" />
+    </LinearGradientBrush>
+
+
+
+
+    <Geometry x:Key="IconEdit">M1003.8 145.1c-24 26.5-50.9 50.9-76.2 75.7l-0.1 0.3-120.6-120.8c25.1-25.6 49.2-52.7 76.2-76.9C899.2 9.9 918.8 3.2 938.4 3.2c24.5 0 48.8 10.4 65.8 30.6 27.1 32.2 26.9 79.3-0.4 111.3zM1010.7 365.7l-31.6 31.6c-12 12-18.8 28.3-18.8 45.3V928c0 17.7-14.3 32-32 32H180.5c15.6-9.2 30-20.4 42.7-33.4 219.4-219.4 438.8-438.8 658.4-658.2 3.1-2.6 6.6-4.7 10.3-6.4L767.2 136.6c-2.8 3-5.5 7-8.7 10.3-213.1 213.8-426.6 427.2-640.5 640-21.2 20.9-39.3 44.7-53.6 70.7L64 176c0-17.7 14.3-32 32-32h389.9c17 0 33.3-6.7 45.3-18.8l31.6-31.6c5-5 1.5-13.7-5.7-13.7H96c-53 0-96 43-96 96L0.4 1024h928c53 0 96-43 96-96V371.3c0-7.1-8.6-10.7-13.7-5.6zM108.2 913.9c12.6-30.7 31-58.1 54.7-81.4l0.1-0.1 15.4-14.8 31.6 31.8-32.3 32.2-0.2 0.2c-13 13.2-28.1 23.6-45.1 31-9.5 4.1-19.1 8.1-28.7 12 1.5-3.6 3-7.3 4.5-10.9z</Geometry>
+    <Geometry x:Key="IconDelete">M966.55561 153.385021c-5.799434-5.799434-13.798652-9.399082-22.597793-9.399082H795.572307c-28.097256 0-52.894834-18.298213-61.194024-45.195586l-2.599746-8.49917C715.280148 36.596426 665.684992 0 609.490479 0h-194.980958c-56.194512 0-105.789669 36.596426-122.288058 90.391173l-2.599746 8.49917c-8.29919 26.897373-33.096768 45.195586-61.194024 45.195586H80.042183c-17.698272 0-31.996875 14.298604-31.996875 31.996875 0 8.799141 3.599648 16.79836 9.399082 22.597794 5.799434 5.799434 13.798652 9.399082 22.597793 9.399082h47.995313c8.799141 0 15.998438 7.199297 15.998438 15.998437v735.928132c0 35.296553 28.697198 63.993751 63.993751 63.993751h607.94063c35.296553 0 63.993751-28.697198 63.993751-63.993751V223.978127c0-8.799141 7.199297-15.998438 15.998438-15.998438h47.995313c17.698272 0 31.996875-14.298604 31.996875-31.996875 0-8.799141-3.599648-16.79836-9.399082-22.597793zM320.018748 815.92032V367.964066c0-8.799141 3.599648-16.79836 9.399082-22.597793 5.799434-5.799434 13.798652-9.399082 22.597793-9.399082 17.698272 0 31.996875 14.298604 31.996876 31.996875v447.956254c0 8.799141-3.599648 16.79836-9.399082 22.597793-5.799434 5.799434-13.798652 9.399082-22.597794 9.399083-17.698272 0-31.996875-14.298604-31.996875-31.996876z m159.984377 0V367.964066c0-8.799141 3.599648-16.79836 9.399082-22.597793 5.799434-5.799434 13.798652-9.399082 22.597793-9.399082 17.698272 0 31.996875 14.298604 31.996875 31.996875v447.956254c0 8.799141-3.599648 16.79836-9.399082 22.597793-5.799434 5.799434-13.798652 9.399082-22.597793 9.399083-17.698272 0-31.996875-14.298604-31.996875-31.996876z m223.978127 0c0 8.799141-3.599648 16.79836-9.399082 22.597793-5.799434 5.799434-13.798652 9.399082-22.597793 9.399083-17.698272 0-31.996875-14.298604-31.996876-31.996876V367.964066c0-8.799141 3.599648-16.79836 9.399082-22.597793 5.799434-5.799434 13.798652-9.399082 22.597794-9.399082 17.698272 0 31.996875 14.298604 31.996875 31.996875v447.956254zM353.415487 109.189337c8.29919-26.897373 33.096768-45.195586 61.194024-45.195586h194.880968c28.097256 0 52.894834 18.298213 61.194024 45.195586l10.698956 34.796602H342.716532l10.698955-34.796602z</Geometry>
+
+    <Style x:Key="DefaultBorder" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource BorderColor1}" />
+        <Setter Property="Background" Value="{StaticResource BorderBackgroundColor}" />
+        <Setter Property="BorderThickness" Value="{StaticResource BorderWidth}" />
+        <Setter Property="CornerRadius" Value="{StaticResource BorderRadius}" />
+    </Style>
+
+    <Style x:Key="TopcolorBorder" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource HighlightColor}" />
+        <Setter Property="Background" Value="{StaticResource CanvasBackgroundColor}" />
+        <Setter Property="BorderThickness" Value="0 2 0 0" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style x:Key="UserControlFont" TargetType="UserControl">
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource StandardFontSize}" />
+        <Setter Property="FontWeight" Value="{StaticResource DefaultFontWeight}" />
+    </Style>
+
+    <Style x:Key="DarkRoundButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource StandardFontColor}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4">
+                        <Grid>
+                            <TextBlock
+                                x:Name="contentText"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                FontSize="{TemplateBinding FontSize}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{TemplateBinding Content}" />
+                            <Border
+                                x:Name="darken"
+                                Background="#0D000000"
+                                CornerRadius="4"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Cursor" Value="Hand" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="darken" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="IconButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid
+                        x:Name="root"
+                        Background="Transparent"
+                        Cursor="Hand">
+                        <ContentPresenter
+                            x:Name="content"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="content" Property="Opacity" Value="0.8" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="content" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  带图标圆角图标按钮  -->
+    <Style x:Key="IconRoundButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="#409CEC" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Width" Value="100" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4">
+                        <Grid>
+                            <StackPanel
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                                <Viewbox
+                                    Width="15"
+                                    Height="15"
+                                    Margin="0,0,8,0">
+                                    <ContentPresenter x:Name="iconContent" Content="{TemplateBinding Tag}" />
+                                </Viewbox>
+                                <ContentPresenter
+                                    x:Name="textContent"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding Content}" />
+                            </StackPanel>
+                            <!--  按下时盖一层 15% 黑色  -->
+                            <Border
+                                x:Name="darken"
+                                Background="#26000000"
+                                CornerRadius="4"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="darken" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="RoundButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4">
+                        <TextBlock
+                            x:Name="contentText"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}"
+                            Text="{TemplateBinding Content}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#FFD6E6FF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#FFB6D6FF" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="#FF0066CC" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Background" Value="#FFF4F4F4" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="#FFADADAD" />
+                            <Setter TargetName="contentText" Property="Foreground" Value="#FF808080" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  圆形图片按钮模板  -->
+    <ControlTemplate x:Key="CircleImgToggleTemplate" TargetType="ToggleButton">
+        <Grid>
+            <Image
+                x:Name="img"
+                Width="60"
+                Height="60"
+                Margin="-2,-2.5,-15,-10"
+                Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Border
+                x:Name="mask"
+                Background="#80000000"
+                CornerRadius="20"
+                Opacity="0" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="mask" Property="Opacity" Value="1" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  DataGrad样式  -->
+    <!--  列表表头居中  -->
+    <Style x:Key="CenterHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Height" Value="40" />
+    </Style>
+
+    <Style x:Key="CenteredCellStyle" TargetType="DataGridCell">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        SnapsToDevicePixels="True">
+                        <ContentPresenter
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  TODO:UI 高度8行放不下  -->
+    <Style x:Key="ArrayDataGridRow" TargetType="DataGridRow">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Style.Triggers>
+            <!--  选中行的背景颜色  -->
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="FontWeight" Value="Bold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="ArrayDataGridCell" TargetType="DataGridCell">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Grid Background=" Transparent">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Content.Text}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="Black" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="EditorDataGridCell" TargetType="DataGridCell">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Grid Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ToggleButtonStyle" TargetType="CheckBox">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border
+                        x:Name="border"
+                        Width="40"
+                        Height="40"
+                        Background="#F0F0F0"
+                        BorderBrush="#CCCCCC"
+                        BorderThickness="1"
+                        CornerRadius="5">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#FFC0D8" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="#4F94CD" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#E0E0E0" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="1" />
+    </Style>
+
+    <!--  列标题样式  -->
+    <Style x:Key="ArrayDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="#F2F2F2" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style x:Key="CustomCheckBoxStyle" TargetType="CheckBox">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid>
+                        <!--  外层圆形边框  -->
+                        <Ellipse
+                            x:Name="OuterCircle"
+                            Width="24"
+                            Height="24"
+                            Fill="Transparent"
+                            Stroke="#E6EBF5"
+                            StrokeThickness="1" />
+
+                        <!--  内层圆角正方形  -->
+                        <Border
+                            x:Name="InnerSquare"
+                            Width="18"
+                            Height="18"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="1"
+                            CornerRadius="5">
+
+                            <!--  中间文本  -->
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource StandardFontSize}"
+                                FontWeight="Bold"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{TemplateBinding Content}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--  选中状态  -->
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="InnerSquare" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect
+                                        BlurRadius="2"
+                                        Direction="270"
+                                        Opacity="1"
+                                        ShadowDepth="2"
+                                        Color="#4FCCE1" />
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="OuterCircle" Property="Stroke" Value="#ffffff" />
+                            <Setter TargetName="OuterCircle" Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect
+                                        BlurRadius="2"
+                                        Direction="270"
+                                        Opacity="1"
+                                        ShadowDepth="2"
+                                        Color="#4FCCE1" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+
+                        <!--  鼠标悬停效果  -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="OuterCircle" Property="Stroke" Value="#0066CC" />
+                        </Trigger>
+
+                        <!--  按下效果  -->
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="InnerSquare" Property="Background" Value="#aaaaaa" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  输入字段容器样式  -->
+    <Style x:Key="InputFieldContainerStyle" TargetType="Border">
+        <Setter Property="BorderThickness" Value="{StaticResource BorderWidth}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DefaultBorderBrush}" />
+        <Setter Property="Background" Value="{StaticResource DefaultWhiteColor}" />
+        <Setter Property="CornerRadius" Value="0 4 4 0" />
+    </Style>
+
+    <!--  输入字段标签样式  -->
+    <Style x:Key="InputFieldLabelStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#888888" />
+        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}" />
+    </Style>
+
+    <!--  文本框基础样式  -->
+    <Style x:Key="BaseTextBoxStyle" TargetType="TextBox">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#101010" />
+        <Setter Property="CaretBrush" Value="#101010" />
+    </Style>
+
+    <!--  指令Expander 切换按钮样式  -->
+    <Style x:Key="ExpanderToggleButtonStyle" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontFamily" Value="宋体" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="toggle"
+                        Width="{TemplateBinding Width}"
+                        Height="{TemplateBinding Height}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="auto" />
+                            </Grid.ColumnDefinitions>
+                            <Canvas Margin="5" SnapsToDevicePixels="True">
+                                <Canvas
+                                    x:Name="normal"
+                                    Canvas.Right="0"
+                                    Background="{TemplateBinding Background}"
+                                    SnapsToDevicePixels="True"
+                                    Visibility="Visible">
+                                    <Path
+                                        Canvas.Top="3"
+                                        Canvas.Right="5"
+                                        Data="M 0 0 L 4 4 8 0"
+                                        Stroke="LightSteelBlue"
+                                        StrokeThickness="2" />
+                                    <Path
+                                        Canvas.Top="7"
+                                        Canvas.Right="5"
+                                        Data="M 0 0 L 4 4 8 0"
+                                        Stroke="LightSteelBlue"
+                                        StrokeThickness="2" />
+                                </Canvas>
+                                <Canvas
+                                    x:Name="checked"
+                                    Canvas.Right="0"
+                                    Background="{TemplateBinding Background}"
+                                    SnapsToDevicePixels="True"
+                                    Visibility="Hidden">
+                                    <Path
+                                        Canvas.Top="3"
+                                        Canvas.Right="5"
+                                        Data="M 0 0 L 4 -4 8 0"
+                                        Stroke="LightSteelBlue"
+                                        StrokeThickness="2" />
+                                    <Path
+                                        Canvas.Top="7"
+                                        Canvas.Right="5"
+                                        Data="M 0 0 L 4 -4 8 0"
+                                        Stroke="LightSteelBlue"
+                                        StrokeThickness="2" />
+                                </Canvas>
+                            </Canvas>
+                            <ContentPresenter
+                                Grid.Column="0"
+                                HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                Content="{TemplateBinding Content}"
+                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="checked" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="normal" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  指令Expander 样式  -->
+    <Style x:Key="ExpanderStyle" TargetType="Expander">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="IsExpanded" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="20" />
+                            <RowDefinition Height="20" />
+                            <RowDefinition Height="auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            Background="{Binding IsVerification, Mode=TwoWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                            CornerRadius="{StaticResource UpCornerRadius}"
+                            ToolTip="{Binding ErrorMsg, Mode=TwoWay}" />
+
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource SuperscriptFontSize}"
+                            Foreground="{Binding IsVerification, Mode=TwoWay, Converter={StaticResource CheckForegroundKey}}"
+                            Text="{Binding Number, StringFormat={}{0:D4}, Mode=TwoWay}"
+                            ToolTip="{Binding ErrorMsg, Mode=TwoWay}" />
+
+                        <ToggleButton
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                            Style="{StaticResource ExpanderToggleButtonStyle}" />
+
+                        <Border
+                            x:Name="TopBorder"
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            Grid.Column="1"
+                            Height="40"
+                            Background="{StaticResource TitleBarGradient1}"
+                            BorderBrush="{StaticResource DefaultBorderBrush}"
+                            BorderThickness="{StaticResource BorderWidth}"
+                            CornerRadius="{StaticResource UpCornerRadius}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="340" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <!--<StackPanel Orientation="Horizontal" Margin="8" Height="24">
+                                    <Image Height="24" Width="24" Source="/Resources/Images/1.png" />
+                                    <TextBlock HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontWeight="Bold"
+                                               Margin="8 0 0 0"
+                                               Text="{TemplateBinding Header}" />
+                                </StackPanel>-->
+                                <ContentControl
+                                    x:Name="HeaderContent"
+                                    Margin="8,0"
+                                    Content="{TemplateBinding Header}"
+                                    ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Text="{Binding ExpanderTag, Mode=TwoWay}" />
+                            </Grid>
+                        </Border>
+
+                        <ContentPresenter
+                            x:Name="ExpandSite"
+                            Grid.Row="2"
+                            Grid.ColumnSpan="2"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Focusable="False"
+                            Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <!--<Setter Property="Background"  TargetName="TopBorder" Value="Red"/>-->
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  大模块标题栏样式  -->
+    <ControlTemplate x:Key="TitleBarTemplate" TargetType="ContentControl">
+        <Border
+            Panel.ZIndex="2"
+            Background="{StaticResource TitleBarGradient}"
+            CornerRadius="{StaticResource UpCornerRadius}"
+            Effect="{StaticResource NavigationShadow}">
+            <TextBlock
+                Margin="5,0"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource BoldFontFamily}"
+                FontSize="16"
+                FontWeight="Bold"
+                Text="{TemplateBinding Content}" />
+        </Border>
+    </ControlTemplate>
+
+    <Style x:Key="LogTabItemStyle" TargetType="TabItem">
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Grid>
+                        <Border
+                            x:Name="TabBorder"
+                            Background="{StaticResource TitleBarGradient}"
+                            BorderBrush="{StaticResource BorderColor1}"
+                            BorderThickness="1,0,1,0"
+                            CornerRadius="{StaticResource UpCornerRadius}"
+                            SnapsToDevicePixels="True">
+                            <TextBlock
+                                Margin="5,0"
+                                VerticalAlignment="Center"
+                                FontWeight="Bold"
+                                Text="{TemplateBinding Header}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--  选中状态  -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="TabBorder" Property="Background" Value="#FFE5F1FB" />
+                        </Trigger>
+
+                        <!--  鼠标悬停状态  -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="TabBorder" Property="Background" Value="#FFE5F1FB" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LogStyle" TargetType="{x:Type TabControl}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="30" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  标题行背景  -->
+                        <Border
+                            Panel.ZIndex="2"
+                            Background="{StaticResource TitleBarGradient}"
+                            CornerRadius="{StaticResource UpCornerRadius}"
+                            Effect="{StaticResource NavigationShadow}" />
+                        <!--  标签面板  -->
+                        <TabPanel
+                            Name="HeaderPanel"
+                            Grid.Row="0"
+                            Margin="0,0,10,0"
+                            Panel.ZIndex="3"
+                            IsItemsHost="True" />
+
+                        <!--  内容区域  -->
+                        <Border Grid.Row="1" Background="{TemplateBinding Background}">
+                            <ContentPresenter ContentSource="SelectedContent" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+
+
+
+
+
+    <Style x:Key="ParameterLabel" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="Width" Value="150" />
+    </Style>
+
+
+
+    <Style x:Key="UnitLabel" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#FFA0A0A0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="40" />
+    </Style>
+
+    <!--  个人中心界面样式  -->
+    <Style x:Key="NavToggleButtonStyle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Height" Value="50" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="30,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="back"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}">
+                        <ContentPresenter
+                            x:Name="content"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="back" Property="Background" Value="{StaticResource PerNavHoverColor}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="back" Property="Background" Value="{StaticResource PerNavPressedColor}" />
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource DefaultWhiteColor}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  脚本管理界面样式  -->
+    <!--  搜索按钮  -->
+    <Style
+        x:Key="SearchButtonStyle"
+        BasedOn="{StaticResource IconRoundButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="#409CEC" />
+        <Setter Property="Content" Value="Search" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Tag">
+            <Setter.Value>
+                <!--  Reset 图标  -->
+                <Canvas Width="20" Height="20">
+                    <Path
+                        Fill="{x:Null}"
+                        Stroke="White"
+                        StrokeMiterLimit="10"
+                        StrokeThickness="2">
+                        <Path.Data>
+                            <GeometryGroup>
+                                <EllipseGeometry
+                                    Center="9.25,9.25"
+                                    RadiusX="8.5"
+                                    RadiusY="8.5" />
+                            </GeometryGroup>
+                        </Path.Data>
+                    </Path>
+                    <Path
+                        Data="M 15.25,15.25 L 19.25,19.25"
+                        Fill="{x:Null}"
+                        Stroke="White"
+                        StrokeMiterLimit="10"
+                        StrokeThickness="2" />
+                </Canvas>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  重置按钮  -->
+    <Style
+        x:Key="ResetButtonStyle"
+        BasedOn="{StaticResource IconRoundButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="#E99D42" />
+        <Setter Property="Content" Value="Reset" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Tag">
+            <Setter.Value>
+                <Canvas Width="20" Height="20">
+                    <Path
+                        Data="M 2.51,4.42 C 4.2,2.62 6.59,1.5 9.25,1.5 14.36,1.5 18.5,5.64 18.5,10.75"
+                        Stroke="White"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeMiterLimit="10"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                    <Path
+                        Data="M 18.5,10.75 L 18.5,3.75"
+                        Stroke="White"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeMiterLimit="10"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                    <Path
+                        Data="M 17.49,15.58 C 15.8,17.38 13.41,18.5 10.75,18.5 5.64,18.5 1.5,14.36 1.5,9.25"
+                        Stroke="White"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeMiterLimit="10"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                    <Path
+                        Data="M 1.5,9.25 L 1.5,16.25"
+                        Stroke="White"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeMiterLimit="10"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="2" />
+                </Canvas>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style
+        x:Key="GreenButtonStyle"
+        BasedOn="{StaticResource DarkRoundButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource LightGreenFillColor}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DarkGreenStrokeColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Content" Value="Save" />
+    </Style>
+
+    <Style
+        x:Key="CancelButtonStyle"
+        BasedOn="{StaticResource DarkRoundButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource DefaultBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Content" Value="Cancel" />
+    </Style>
+
+    <Style x:Key="ParameterSlider" TargetType="Slider">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="10,0" />
+        <Setter Property="AutoToolTipPlacement" Value="TopLeft" />
+        <Setter Property="AutoToolTipPrecision" Value="2" />
+    </Style>
+    <Style x:Key="ParameterInput" TargetType="TextBox">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="80" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <!--  LbaWare  -->
+    <!--<Style x:Key="LabWareContentControlStyle" TargetType="ContentControl">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                --><!--  默认模板  --><!--
+                <DataTemplate>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="请选择LabWare类型" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding LabWare}" Value="96WellPlate">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <labware:NineSixWellPlateView
+                                MouseLeftDownCommand="{Binding MouseLeftCommand}"
+                                MouseRightDownCommand="{Binding MouseRightCommand}"
+                                Wells="{Binding Wells}" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding LabWare}" Value="24WellPlate">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <labware:TwelveWellPlateView
+                                MouseLeftDownCommand="{Binding MouseLeftCommand}"
+                                MouseRightDownCommand="{Binding MouseRightCommand}"
+                                Wells="{Binding Wells}" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding LabWare}" Value="OtherLabWare">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <labware:SixWellPlateView
+                                MouseLeftDownCommand="{Binding MouseLeftCommand}"
+                                MouseRightDownCommand="{Binding MouseRightCommand}"
+                                Wells="{Binding Wells}" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>-->
+
+    <!--  ScrollViewer 滚动条  -->
+    <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="IsTabStop" Value="false" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Grid>
+                        <!--  滚动条颜色  -->
+                        <Border Background="#646465" CornerRadius="3" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="HorizontalScrollBarPageButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="false" />
+        <Setter Property="IsTabStop" Value="false" />
+        <Setter Property="Opacity" Value="0.2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Rectangle
+                    Width="{TemplateBinding Width}"
+                    Height="{TemplateBinding Height}"
+                    Fill="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="VerticalScrollBarPageButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="false" />
+        <Setter Property="IsTabStop" Value="false" />
+        <Setter Property="Opacity" Value="0.2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Rectangle
+                    Width="{TemplateBinding Width}"
+                    Height="{TemplateBinding Height}"
+                    Fill="{TemplateBinding Background}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  滚动条上下按钮  -->
+    <Style x:Key="VerticalScrollBarPageButton2" TargetType="{x:Type RepeatButton}">
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="false" />
+        <Setter Property="IsTabStop" Value="false" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Rectangle
+                    Width="0"
+                    Height="0"
+                    Fill="#90000000" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="for_scrollbar" TargetType="{x:Type ScrollBar}">
+        <Setter Property="Stylus.IsPressAndHoldEnabled" Value="false" />
+        <Setter Property="Stylus.IsFlicksEnabled" Value="false" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Margin" Value="0,1,1,6" />
+        <Setter Property="Width" Value="4" />
+        <Setter Property="MinWidth" Value="4" />
+        <Setter Property="Opacity" Value="0.2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollBar}">
+                    <Grid x:Name="Bg" SnapsToDevicePixels="true">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="auto" />
+                        </Grid.RowDefinitions>
+                        <RepeatButton
+                        Grid.Row="0"
+                        Command="{x:Static ScrollBar.PageUpCommand}"
+                        Style="{StaticResource VerticalScrollBarPageButton2}" />
+                        <Track
+                        x:Name="PART_Track"
+                        Grid.Row="1"
+                        IsDirectionReversed="true"
+                        IsEnabled="{TemplateBinding IsMouseOver}">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource VerticalScrollBarPageButton}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource VerticalScrollBarPageButton}" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource ScrollBarThumb}" />
+                            </Track.Thumb>
+                        </Track>
+                        <RepeatButton
+                        Grid.Row="2"
+                        Command="{x:Static ScrollBar.PageDownCommand}"
+                        Style="{StaticResource VerticalScrollBarPageButton2}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Margin" Value="1,0,6,1" />
+                <Setter Property="Height" Value="5" />
+                <Setter Property="MinHeight" Value="5" />
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="Opacity" Value="0.2" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ScrollBar}">
+                            <Grid x:Name="Bg" SnapsToDevicePixels="true">
+                                <Track x:Name="PART_Track" IsEnabled="{TemplateBinding IsMouseOver}">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource HorizontalScrollBarPageButton}" />
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource HorizontalScrollBarPageButton}" />
+                                    </Track.IncreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Style="{StaticResource ScrollBarThumb}" />
+                                    </Track.Thumb>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="for_scrollviewer" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="BorderBrush" Value="LightGray" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Border
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    SnapsToDevicePixels="True">
+                        <Grid Background="{TemplateBinding Background}">
+                            <ScrollContentPresenter
+                            Margin="{TemplateBinding Padding}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Cursor="{TemplateBinding Cursor}" />
+                            <ScrollBar
+                            x:Name="PART_VerticalScrollBar"
+                            HorizontalAlignment="Right"
+                            Maximum="{TemplateBinding ScrollableHeight}"
+                            Orientation="Vertical"
+                            Style="{StaticResource for_scrollbar}"
+                            ViewportSize="{TemplateBinding ViewportHeight}"
+                            Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                            Value="{TemplateBinding VerticalOffset}" />
+                            <ScrollBar
+                            x:Name="PART_HorizontalScrollBar"
+                            VerticalAlignment="Bottom"
+                            Maximum="{TemplateBinding ScrollableWidth}"
+                            Orientation="Horizontal"
+                            Style="{StaticResource for_scrollbar}"
+                            ViewportSize="{TemplateBinding ViewportWidth}"
+                            Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+                            Value="{TemplateBinding HorizontalOffset}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <EventTrigger RoutedEvent="ScrollChanged">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_VerticalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.8"
+                                    Duration="0:0:0.5" />
+                                    <DoubleAnimation
+                                    BeginTime="0:0:0.7"
+                                    Storyboard.TargetName="PART_VerticalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.2"
+                                    Duration="0:0:0.5" />
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_HorizontalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.8"
+                                    Duration="0:0:0.5" />
+                                    <DoubleAnimation
+                                    BeginTime="0:0:0.7"
+                                    Storyboard.TargetName="PART_HorizontalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.2"
+                                    Duration="0:0:0.5" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseEnter" SourceName="PART_VerticalScrollBar">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_VerticalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.8"
+                                    Duration="0:0:0.7" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseLeave" SourceName="PART_VerticalScrollBar">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_VerticalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.2"
+                                    Duration="0:0:0.7" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseEnter" SourceName="PART_HorizontalScrollBar">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_HorizontalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.8"
+                                    Duration="0:0:0.7" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseLeave" SourceName="PART_HorizontalScrollBar">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation
+                                    Storyboard.TargetName="PART_HorizontalScrollBar"
+                                    Storyboard.TargetProperty="Opacity"
+                                    To="0.2"
+                                    Duration="0:0:0.7" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  默认ScrollBar  -->
+    <Style BasedOn="{StaticResource for_scrollbar}" TargetType="ScrollBar" />
+    <!--  默认ScrollView  -->
+    <Style BasedOn="{StaticResource for_scrollviewer}" TargetType="ScrollViewer" />
+</ResourceDictionary>

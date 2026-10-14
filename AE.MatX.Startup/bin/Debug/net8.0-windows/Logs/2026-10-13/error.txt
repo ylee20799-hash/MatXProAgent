@@ -1,0 +1,56 @@
+[2026-10-13 11:03:03.0374][ERROR] [拍照灯|COM11]:连接失败System.AggregateException: One or more errors occurred. (Could not find file 'COM11'.)
+ ---> System.IO.FileNotFoundException: Could not find file 'COM11'.
+File name: 'COM11'
+   at System.IO.Ports.SerialStream..ctor(String portName, Int32 baudRate, Parity parity, Int32 dataBits, StopBits stopBits, Int32 readTimeout, Int32 writeTimeout, Handshake handshake, Boolean dtrEnable, Boolean rtsEnable, Boolean discardNull, Byte parityReplace)
+   at System.IO.Ports.SerialPort.Open()
+   at TouchSocket.SerialPorts.SerialPortClientBase.ConnectAsync(Int32 millisecondsTimeout, CancellationToken token) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket.SerialPorts\Components\SerialPortClientBase.cs:line 252
+   at TouchSocket.Sockets.ClientExtension.ConnectAsync(IConnectableClient client, Int32 millisecondsTimeout) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket\Extensions\ClientExtension.cs:line 266
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.WaitAllCore(Task[] tasks, Int32 millisecondsTimeout, CancellationToken cancellationToken)
+   at System.Threading.Tasks.Task.WaitAll(Task[] tasks)
+   at AE.MatX.Communicate.Serial.SerialService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\Serial\SerialService.cs:line 162 | 
+[2026-10-13 11:03:03.1976][ERROR] [COM11]:连接失败 | 
+[2026-10-13 11:03:03.2280][ERROR] [拍照灯|COM1]:连接失败System.AggregateException: One or more errors occurred. (Could not find file 'COM1'.)
+ ---> System.IO.FileNotFoundException: Could not find file 'COM1'.
+File name: 'COM1'
+   at System.IO.Ports.SerialStream..ctor(String portName, Int32 baudRate, Parity parity, Int32 dataBits, StopBits stopBits, Int32 readTimeout, Int32 writeTimeout, Handshake handshake, Boolean dtrEnable, Boolean rtsEnable, Boolean discardNull, Byte parityReplace)
+   at System.IO.Ports.SerialPort.Open()
+   at TouchSocket.SerialPorts.SerialPortClientBase.ConnectAsync(Int32 millisecondsTimeout, CancellationToken token) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket.SerialPorts\Components\SerialPortClientBase.cs:line 252
+   at TouchSocket.Sockets.ClientExtension.ConnectAsync(IConnectableClient client, Int32 millisecondsTimeout) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket\Extensions\ClientExtension.cs:line 266
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.WaitAllCore(Task[] tasks, Int32 millisecondsTimeout, CancellationToken cancellationToken)
+   at System.Threading.Tasks.Task.WaitAll(Task[] tasks)
+   at AE.MatX.Communicate.Serial.SerialService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\Serial\SerialService.cs:line 162 | 
+[2026-10-13 11:03:03.2280][ERROR] [COM1]:连接失败 | 
+[2026-10-13 11:03:13.5890][ERROR] [CAN|ZCAN_USBCAN2_0_0]:连接失败System.Exception: 设备打开失败
+   at AE.MatX.Common.DeviceHelper.ZlgCanHelper.OpenAndConnect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Common\DeviceHelper\zlgcan.cs:line 243
+   at AE.MatX.Communicate.CAN.ZLG.ZlgCanService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\CAN\ZLG\ZlgCanService.cs:line 59 | 
+[2026-10-13 11:03:13.5923][ERROR] [ZCAN_USBCAN2_0_0]:连接失败 | 
+[2026-10-13 11:53:47.9490][ERROR] [拍照灯|COM11]:连接失败System.AggregateException: One or more errors occurred. (Could not find file 'COM11'.)
+ ---> System.IO.FileNotFoundException: Could not find file 'COM11'.
+File name: 'COM11'
+   at System.IO.Ports.SerialStream..ctor(String portName, Int32 baudRate, Parity parity, Int32 dataBits, StopBits stopBits, Int32 readTimeout, Int32 writeTimeout, Handshake handshake, Boolean dtrEnable, Boolean rtsEnable, Boolean discardNull, Byte parityReplace)
+   at System.IO.Ports.SerialPort.Open()
+   at TouchSocket.SerialPorts.SerialPortClientBase.ConnectAsync(Int32 millisecondsTimeout, CancellationToken token) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket.SerialPorts\Components\SerialPortClientBase.cs:line 252
+   at TouchSocket.Sockets.ClientExtension.ConnectAsync(IConnectableClient client, Int32 millisecondsTimeout) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket\Extensions\ClientExtension.cs:line 266
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.WaitAllCore(Task[] tasks, Int32 millisecondsTimeout, CancellationToken cancellationToken)
+   at System.Threading.Tasks.Task.WaitAll(Task[] tasks)
+   at AE.MatX.Communicate.Serial.SerialService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\Serial\SerialService.cs:line 162 | 
+[2026-10-13 11:53:48.0953][ERROR] [COM11]:连接失败 | 
+[2026-10-13 11:53:48.1274][ERROR] [拍照灯|COM1]:连接失败System.AggregateException: One or more errors occurred. (Could not find file 'COM1'.)
+ ---> System.IO.FileNotFoundException: Could not find file 'COM1'.
+File name: 'COM1'
+   at System.IO.Ports.SerialStream..ctor(String portName, Int32 baudRate, Parity parity, Int32 dataBits, StopBits stopBits, Int32 readTimeout, Int32 writeTimeout, Handshake handshake, Boolean dtrEnable, Boolean rtsEnable, Boolean discardNull, Byte parityReplace)
+   at System.IO.Ports.SerialPort.Open()
+   at TouchSocket.SerialPorts.SerialPortClientBase.ConnectAsync(Int32 millisecondsTimeout, CancellationToken token) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket.SerialPorts\Components\SerialPortClientBase.cs:line 252
+   at TouchSocket.Sockets.ClientExtension.ConnectAsync(IConnectableClient client, Int32 millisecondsTimeout) in D:\CodeOpen\TouchSocketPro\Src\TouchSocket\Extensions\ClientExtension.cs:line 266
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.Task.WaitAllCore(Task[] tasks, Int32 millisecondsTimeout, CancellationToken cancellationToken)
+   at System.Threading.Tasks.Task.WaitAll(Task[] tasks)
+   at AE.MatX.Communicate.Serial.SerialService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\Serial\SerialService.cs:line 162 | 
+[2026-10-13 11:53:48.1274][ERROR] [COM1]:连接失败 | 
+[2026-10-13 11:53:58.4382][ERROR] [CAN|ZCAN_USBCAN2_0_0]:连接失败System.Exception: 设备打开失败
+   at AE.MatX.Common.DeviceHelper.ZlgCanHelper.OpenAndConnect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Common\DeviceHelper\zlgcan.cs:line 243
+   at AE.MatX.Communicate.CAN.ZLG.ZlgCanService.Connect() in D:\code\公司\Matx落地式\MatX1\AE.MatX.Communicate\CAN\ZLG\ZlgCanService.cs:line 59 | 
+[2026-10-13 11:53:58.4382][ERROR] [ZCAN_USBCAN2_0_0]:连接失败 | 

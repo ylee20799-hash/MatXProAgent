@@ -1,0 +1,291 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.DeviceSet.LiquidClass.DispenseConfigView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View.DeviceSet.LiquidClass"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    Background="{StaticResource CanvasBackgroundColor }"
+    d:DesignHeight="590"
+    d:DesignWidth="1580"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <UserControl.Resources />
+
+    <Border BorderBrush="{StaticResource HighlightBorderColor}" BorderThickness="0,2,0,0" CornerRadius="{StaticResource DefaultCornerRadius}">
+        <Grid Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  左侧吸液参数  -->
+            <Border
+            Grid.Column="0"
+            Padding="15"
+            Background="#FFFFFF"
+            CornerRadius="8"
+                Effect="{StaticResource DefaultShadow}">
+                <StackPanel>
+                    <TextBlock
+                    Margin="0,0,0,15"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Foreground="#FF3E8EDE"
+                    Text="Aspirate Parameters" />
+
+                    <!--  参数输入区域  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Pipetting Speed  -->
+                        <Grid Grid.Row="0" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Pipetting Speed" />
+
+                            <Slider
+                            x:Name="speedSlider"
+                            Grid.Column="1"
+                            Maximum="1000"
+                            Minimum="10"
+                            Style="{StaticResource ParameterSlider}"
+                            Value="{Binding DispenseSpeed, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding DispenseSpeed, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="ul/s" />
+                        </Grid>
+
+                        <!--  Delay  -->
+                        <Grid Grid.Row="1" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Delay" />
+
+                            <Slider
+                            Grid.Column="1"
+                            Maximum="2000"
+                            Minimum="0"
+                            Style="{StaticResource ParameterSlider}"
+                            Value="{Binding Delay, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding Delay, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="ms" />
+                        </Grid>
+
+                        <!--  Leading Airgap  -->
+                        <Grid Grid.Row="2" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Trailing Airgap" />
+
+                            <Slider
+                            Grid.Column="1"
+                            Maximum="1000"
+                            Minimum="0"
+                            Style="{StaticResource ParameterSlider}"
+                            Value="{Binding TrailingAirgap, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding TrailingAirgap, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="ul" />
+                        </Grid>
+
+                        <!--  Retract Offset  -->
+                        <Grid Grid.Row="6" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Retract Offset" />
+
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding RetractOffset, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="mm" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+
+            <!--  右侧液面检测参数  -->
+            <Border
+            Grid.Column="2"
+            Padding="15"
+            Background="#FFFFFF"
+            CornerRadius="8"
+                Effect="{StaticResource DefaultShadow}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                        Grid.Column="0"
+                        Width="180"
+                        FontWeight="Bold"
+                        Style="{StaticResource ParameterLabel}"
+                        Text="Liquid Level Detection" />
+
+                        <!--  检测类型选择  -->
+
+                        <ComboBox
+                        Grid.Column="1"
+                        Margin="20,0,0,15"
+                        DisplayMemberPath="Content"
+                        Foreground="White"
+                        SelectedValue="{Binding IsLiquidLevelDetection, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        SelectedValuePath="Tag">
+                            <ComboBoxItem Content="None" Tag="False" />
+                            <ComboBoxItem Content="clld" Tag="True" />
+                        </ComboBox>
+
+                    </Grid>
+
+                    <!--  检测参数  -->
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Detection Position  -->
+                        <Grid Grid.Row="0" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Detection Position" />
+                            <ComboBox
+                            Grid.Column="1"
+                            Margin="20,0,0,15"
+                            DisplayMemberPath="Content"
+                            Foreground="White"
+                            SelectedValue="{Binding DetectionPosition, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            SelectedValuePath="Tag">
+                                <ComboBoxItem Content="Z-Move" Tag="Z-Move" />
+                                <ComboBoxItem Content="Z-Statr" Tag="Z-Statr" />
+                                <ComboBoxItem Content="Z-Dispense" Tag="Z-Dispense" />
+                                <ComboBoxItem Content="Z-Bottom" Tag="Z-Bottom" />
+                            </ComboBox>
+
+                        </Grid>
+
+                        <!--  Detection Speed  -->
+                        <Grid Grid.Row="1" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Detection Speed" />
+
+                            <Slider
+                            Grid.Column="1"
+                            Maximum="100"
+                            Minimum="1"
+                            Style="{StaticResource ParameterSlider}"
+                            Value="{Binding DetectionSpeed, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding DetectionSpeed, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="mm/s" />
+                        </Grid>
+
+                        <!--  Detection Threshold  -->
+                        <Grid Grid.Row="2" Margin="0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Style="{StaticResource ParameterLabel}" Text="Detection Threshold" />
+
+                            <Slider
+                            Grid.Column="1"
+                            Maximum="10"
+                            Minimum="0.1"
+                            Style="{StaticResource ParameterSlider}"
+                            Value="{Binding DetectionThreshold, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBox
+                            Grid.Column="2"
+                            Style="{StaticResource ParameterInput}"
+                            Text="{Binding DetectionThreshold, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                            Grid.Column="3"
+                            Style="{StaticResource UnitLabel}"
+                            Text="mm/s" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

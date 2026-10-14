@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="5.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AE.MatX.DeviceFactory\AE.MatX.DeviceFactory.csproj" />
+    <ProjectReference Include="..\AE.MatX.HardWare\AE.MatX.HardWare.csproj" />
+    <ProjectReference Include="..\AE.MatX.Model\AE.MatX.Model.csproj" />
+    <ProjectReference Include="..\AE.MatX.Service\AE.MatX.Service.csproj" />
+    <ProjectReference Include="..\AE.MatX.Utility\AE.MatX.Utility.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Config.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Nlog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

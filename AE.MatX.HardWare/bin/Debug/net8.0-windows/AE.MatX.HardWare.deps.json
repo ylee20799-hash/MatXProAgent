@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "AE.MatX.HardWare/1.0.0": {
+        "runtime": {
+          "AE.MatX.HardWare.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "AE.MatX.HardWare/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

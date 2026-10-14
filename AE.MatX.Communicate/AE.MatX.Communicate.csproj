@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="9.0.5" />
+    <PackageReference Include="TouchSocket" Version="3.1.4" />
+    <PackageReference Include="TouchSocket.SerialPorts" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AE.MatX.Common\AE.MatX.Common.csproj" />
+    <ProjectReference Include="..\AE.MatX.DataAccess\AE.MatX.DataAccess.csproj" />
+    <ProjectReference Include="..\AE.MatX.Model\AE.MatX.Model.csproj" />
+    <ProjectReference Include="..\AE.MatX.Utility\AE.MatX.Utility.csproj" />
+  </ItemGroup>
+
+</Project>

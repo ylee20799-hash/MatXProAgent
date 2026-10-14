@@ -1,0 +1,17 @@
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Common.deps.json
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Common.dll
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Common.pdb
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Model.dll
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Utility.dll
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Model.pdb
+E:\Matx最新\MatX1\AE.MatX.Common\bin\Debug\net8.0\AE.MatX.Utility.pdb
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.csproj.AssemblyReference.cache
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.GeneratedMSBuildEditorConfig.editorconfig
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.AssemblyInfoInputs.cache
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.AssemblyInfo.cs
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.csproj.CoreCompileInputs.cache
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX..BBA3D556.Up2Date
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.dll
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\refint\AE.MatX.Common.dll
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\AE.MatX.Common.pdb
+E:\Matx最新\MatX1\AE.MatX.Common\obj\Debug\net8.0\ref\AE.MatX.Common.dll

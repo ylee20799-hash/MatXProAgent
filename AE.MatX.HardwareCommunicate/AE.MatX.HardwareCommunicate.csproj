@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HslCommunication" Version="12.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AE.MatX.Communicate\AE.MatX.Communicate.csproj" />
+    <ProjectReference Include="..\AE.MatX.Model\AE.MatX.Model.csproj" />
+    <ProjectReference Include="..\AE.MatX.Utility\AE.MatX.Utility.csproj" />
+  </ItemGroup>
+
+</Project>

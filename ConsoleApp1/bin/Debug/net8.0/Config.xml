@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<configuration>
+	<appSettings>
+		<!--指定数据库类型-->
+		<add key="DbType" value="mysql"/>
+	</appSettings>
+	<connectionStrings>
+		<!--MySQL数据库的连接字符串-->
+		<add name="mysql" providerName="MySql.Data.MySqlClient" connectionString="rrdzGRI5DpIhZiOm1flJ03Gnc861ZHQM7bhjDMSnsLHHcI6HClF2/FPUqSTKDxk8bfiouGipzbuvkr1wbZXpg5SpKTwgeX4+z+628LtqCIXh4bJhX7REPvtrJb4ZLi58iU/KK0N2eR9cZOBu5l5lyQ=="/>
+		<!--Sqlserver数据库的连接字符串-->
+		<add name="sqlserver" providerName="System.Data.SqlClient" connectionString="Server=127.0.0.1;Database=rainbow;User Id=sa;Password=123qwe;"/>
+		<!--sqlite数据库字符串，路径符号代表当前运行目录-->
+		<add name="sqlite" providerName="System.Data.SQLite" connectionString="scan.db;"/>
+	</connectionStrings>
+</configuration>
+

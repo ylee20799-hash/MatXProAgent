@@ -1,0 +1,84 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.GRACommandsView.DropFingerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:AE.MatX.Startup.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enum="clr-namespace:WindowBusiness.Model;assembly=WindowBusiness"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:ig="http://schemas.infragistics.com/xaml"
+    xmlns:library="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View.GRACommandsView"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:utility="clr-namespace:AE.MatX.Startup.Utility"
+    d:DesignHeight="50"
+    d:DesignWidth="500"
+    prism:ViewModelLocator.AutoWireViewModel="False"
+    Background="{StaticResource CanvasBackgroundColor}"
+    Focusable="True"
+    MouseDown="UserControl_MouseDown"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <utility:BindingProxy x:Key="MainVMProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <hc:Interaction.Behaviors>
+        <behaviors:SetFocusBehavior ShouldFocus="{Binding ShouldFocus, Mode=TwoWay}" />
+    </hc:Interaction.Behaviors>
+    <hc:Interaction.Triggers>
+        <hc:EventTrigger EventName="LostFocus">
+            <hc:EventToCommand Command="{Binding IsCheckCommand}" />
+        </hc:EventTrigger>
+        <hc:EventTrigger EventName="KeyDown">
+            <hc:EventToCommand Command="{Binding HandleKeyDownCommand}" PassEventArgsToCommand="True" />
+        </hc:EventTrigger>
+    </hc:Interaction.Triggers>
+
+    <Expander
+        x:Name="DropFingersExpander"
+        ExpandDirection="Down"
+        SnapsToDevicePixels="True"
+        Style="{StaticResource ExpanderStyle}">
+        <Expander.ContextMenu>
+            <ContextMenu>
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.UpMove}"
+                    Header="Up Move(Ctrl+↑)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.DownMove}"
+                    Header="Down Move(Ctrl+↓)" />
+                <Separator />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Copy}"
+                    Header="Copy(Ctrl+C)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Paste}"
+                    Header="Paste(Ctrl+V)" />
+                <MenuItem
+                    Command="{Binding MenuCommand}"
+                    CommandParameter="{x:Static enum:MenuType.Delete}"
+                    Header="Delete(Del)" />
+            </ContextMenu>
+        </Expander.ContextMenu>
+        <Expander.HeaderTemplate>
+            <DataTemplate>
+                <StackPanel Orientation="Horizontal">
+                    <Image
+                        Width="24"
+                        Height="24"
+                        Source="/Resources/Images/2.png" />
+                    <TextBlock
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        FontWeight="Bold"
+                        Text="{Binding Converter={StaticResource Localization}, ConverterParameter='DropFingersTitle'}" />
+                </StackPanel>
+            </DataTemplate>
+        </Expander.HeaderTemplate>
+
+    </Expander>
+</UserControl>

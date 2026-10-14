@@ -1,0 +1,750 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{1024AF8B-BB8E-453A-B9A6-73E509873735}|AE.MatX.Service\\AE.MatX.Service.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.service\\register\\registerservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1024AF8B-BB8E-453A-B9A6-73E509873735}|AE.MatX.Service\\AE.MatX.Service.csproj|solutionrelative:ae.matx.service\\register\\registerservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\aimodelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\aimodelviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\services\\intelligentschedulingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\services\\intelligentschedulingservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\services\\schedulerfileservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\services\\schedulerfileservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\services\\schedulerparameterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\services\\schedulerparameterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\gripperdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\gripperdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\scripteditviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\scripteditviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\logiccommandsviewmodel\\ifviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\logiccommandsviewmodel\\ifviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\codegenerator\\codeblock\\logiccodeblock\\ifcodeblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\codegenerator\\codeblock\\logiccodeblock\\ifcodeblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\codegenerator\\codeblock\\gracodeblock\\transferblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\codegenerator\\codeblock\\gracodeblock\\transferblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\gracommandsviewmodel\\transferviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\gracommandsviewmodel\\transferviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\gracommandsviewmodel\\gramovearmviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\gracommandsviewmodel\\gramovearmviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DAD6228E-18CB-4CD2-9201-381D3B794F95}|ConsoleApp1\\ConsoleApp1.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\consoleapp1\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{DAD6228E-18CB-4CD2-9201-381D3B794F95}|ConsoleApp1\\ConsoleApp1.csproj|solutionrelative:consoleapp1\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8C8AE794-8005-4B2D-AC0F-9E38519AC9A7}|AE.MatX.Utility\\AE.MatX.Utility.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.utility\\crchelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8C8AE794-8005-4B2D-AC0F-9E38519AC9A7}|AE.MatX.Utility\\AE.MatX.Utility.csproj|solutionrelative:ae.matx.utility\\crchelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1024AF8B-BB8E-453A-B9A6-73E509873735}|AE.MatX.Service\\AE.MatX.Service.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.service\\deviceservice\\liquidservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1024AF8B-BB8E-453A-B9A6-73E509873735}|AE.MatX.Service\\AE.MatX.Service.csproj|solutionrelative:ae.matx.service\\deviceservice\\liquidservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\liquiddevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\liquiddevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\cameradevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\cameradevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\airblowingmotorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\airblowingmotorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\candevice\\airblowingmotorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\candevice\\airblowingmotorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\viewmodel\\devicesetviewmodel\\hotplateviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\viewmodel\\devicesetviewmodel\\hotplateviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardwarecommunicate\\plc\\service\\siemensplcs7communicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|solutionrelative:ae.matx.hardwarecommunicate\\plc\\service\\siemensplcs7communicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\services\\exceldataparserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\services\\exceldataparserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\aicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\aicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\model\\aimodel\\scheduler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\model\\aimodel\\scheduler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\view\\scripteditview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\view\\scripteditview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\view\\developerhome.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\view\\developerhome.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{811C70B3-0622-40A2-A8D2-5BEF9E4B1E8A}|AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.dataaccess\\dal\\dbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{811C70B3-0622-40A2-A8D2-5BEF9E4B1E8A}|AE.MatX.DataAccess\\AE.MatX.DataAccess.csproj|solutionrelative:ae.matx.dataaccess\\dal\\dbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.startup\\view\\deviceset\\subcontrol\\locationsetview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{6E9FF95D-B52E-4745-90A4-198BCF953603}|AE.MatX.Startup\\AE.MatX.Startup.csproj|solutionrelative:ae.matx.startup\\view\\deviceset\\subcontrol\\locationsetview.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardwarecommunicate\\plc\\service\\plcserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|solutionrelative:ae.matx.hardwarecommunicate\\plc\\service\\plcserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\windowbusiness\\codegenerator\\codeblock\\logiccodeblock\\starttimercodeblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{347A2168-7774-4333-8F70-A74EA93C1E27}|WindowBusiness\\WindowBusiness.csproj|solutionrelative:windowbusiness\\codegenerator\\codeblock\\logiccodeblock\\starttimercodeblock.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\spincoaterdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\spincoaterdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\linemotorbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\linemotorbase.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\spincoaterdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\spincoaterdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.model\\interface\\iliquiddevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|solutionrelative:ae.matx.model\\interface\\iliquiddevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\airblowingdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\airblowingdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\plcdevice\\vacuumflashdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\plcdevice\\vacuumflashdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardware\\vacuumflashdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9D16EEF-49D0-41BC-B395-63FB91BCCFB6}|AE.MatX.HardWare\\AE.MatX.HardWare.csproj|solutionrelative:ae.matx.hardware\\vacuumflashdevice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10A2A98F-61D3-474E-86F1-92F21D7BC2B1}|AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.devicefactory\\factorys\\devicefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10A2A98F-61D3-474E-86F1-92F21D7BC2B1}|AE.MatX.DeviceFactory\\AE.MatX.DeviceFactory.csproj|solutionrelative:ae.matx.devicefactory\\factorys\\devicefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.model\\entities\\devicefactoryentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|solutionrelative:ae.matx.model\\entities\\devicefactoryentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BA39526C-B029-442E-A4AC-AD27F27338E0}|AE.MatX.Communicate\\AE.MatX.Communicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.communicate\\network\\tcpclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BA39526C-B029-442E-A4AC-AD27F27338E0}|AE.MatX.Communicate\\AE.MatX.Communicate.csproj|solutionrelative:ae.matx.communicate\\network\\tcpclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BA39526C-B029-442E-A4AC-AD27F27338E0}|AE.MatX.Communicate\\AE.MatX.Communicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.communicate\\network\\tcpserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BA39526C-B029-442E-A4AC-AD27F27338E0}|AE.MatX.Communicate\\AE.MatX.Communicate.csproj|solutionrelative:ae.matx.communicate\\network\\tcpserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardwarecommunicate\\plc\\service\\siemensplccommunicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|solutionrelative:ae.matx.hardwarecommunicate\\plc\\service\\siemensplccommunicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.hardwarecommunicate\\plc\\service\\siemensmodbuscommunicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A9DDD162-8B79-4692-A143-71E604A841D8}|AE.MatX.HardwareCommunicate\\AE.MatX.HardwareCommunicate.csproj|solutionrelative:ae.matx.hardwarecommunicate\\plc\\service\\siemensmodbuscommunicate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.model\\entities\\plc\\modbusparamentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|solutionrelative:ae.matx.model\\entities\\plc\\modbusparamentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|d:\\code\\\u516C\u53F8\\matx\u843D\u5730\u5F0F\\matx1\\ae.matx.model\\entities\\plc\\s7senddbparamentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3BBCDF25-64EB-4137-8B07-412101DE1A2A}|AE.MatX.Model\\AE.MatX.Model.csproj|solutionrelative:ae.matx.model\\entities\\plc\\s7senddbparamentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:132:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:134:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "RegisterService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Service\\Register\\RegisterService.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Service\\Register\\RegisterService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Service\\Register\\RegisterService.cs",
+              "RelativeToolTip": "AE.MatX.Service\\Register\\RegisterService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAALMFAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-09T03:13:40.12Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AIModelViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\AIModelViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\AIModelViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\AIModelViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\AIModelViewModel.cs",
+              "ViewState": "AgIAAG4AAAAAAAAAAAAAAIMAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.224Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "IntelligentSchedulingService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\IntelligentSchedulingService.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\Services\\IntelligentSchedulingService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\IntelligentSchedulingService.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\Services\\IntelligentSchedulingService.cs",
+              "ViewState": "AgIAACkAAAAAAAAAAAAmwFkAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-31T13:44:48.498Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "SchedulerParameterService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\SchedulerParameterService.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\Services\\SchedulerParameterService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\SchedulerParameterService.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\Services\\SchedulerParameterService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACoAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-02T01:58:16.11Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "SchedulerFileService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\SchedulerFileService.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\Services\\SchedulerFileService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\SchedulerFileService.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\Services\\SchedulerFileService.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAA4wCwAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-01T08:09:51.178Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "GripperDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\GripperDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\GripperDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\GripperDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\GripperDevice.cs",
+              "ViewState": "AgIAAKgAAAAAAAAAAADgv7kAAAA4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.243Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ScriptEditViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\ScriptEditViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\ScriptEditViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\ScriptEditViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\ScriptEditViewModel.cs",
+              "ViewState": "AgIAAKYBAAAAAAAAAAAAwMkBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-26T06:36:49.244Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "CrcHelper.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Utility\\CrcHelper.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Utility\\CrcHelper.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Utility\\CrcHelper.cs",
+              "RelativeToolTip": "AE.MatX.Utility\\CrcHelper.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-10T01:49:23.094Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "TransferViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\TransferViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\TransferViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\TransferViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\TransferViewModel.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAgAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-08T05:40:56.261Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "GRAMoveArmViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\GRAMoveArmViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\GRAMoveArmViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\GRAMoveArmViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\GRACommandsViewModel\\GRAMoveArmViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-08T05:41:16.433Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "IfCodeBlock.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\IfCodeBlock.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\IfCodeBlock.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\IfCodeBlock.cs",
+              "RelativeToolTip": "WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\IfCodeBlock.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-08T05:47:50.016Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IfViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\LogicCommandsViewModel\\IfViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\LogicCommandsViewModel\\IfViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\LogicCommandsViewModel\\IfViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\LogicCommandsViewModel\\IfViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-10-08T05:47:55.344Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\ConsoleApp1\\Program.cs",
+              "RelativeDocumentMoniker": "ConsoleApp1\\Program.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\ConsoleApp1\\Program.cs",
+              "RelativeToolTip": "ConsoleApp1\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAMgAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-28T03:23:39.384Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "TransferBlock.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\GRACodeBlock\\TransferBlock.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\CodeGenerator\\CodeBlock\\GRACodeBlock\\TransferBlock.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\GRACodeBlock\\TransferBlock.cs",
+              "RelativeToolTip": "WindowBusiness\\CodeGenerator\\CodeBlock\\GRACodeBlock\\TransferBlock.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-23T06:30:23.401Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "AirBlowingMotorController.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\AirBlowingMotorController.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\AirBlowingMotorController.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\AirBlowingMotorController.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\AirBlowingMotorController.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAADwvx8AAAA5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.25Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "AirBlowingMotorController.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\CanDevice\\AirBlowingMotorController.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\CanDevice\\AirBlowingMotorController.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\CanDevice\\AirBlowingMotorController.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\CanDevice\\AirBlowingMotorController.cs",
+              "ViewState": "AgIAAEcAAAAAAAAAAAAIwDsAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-09T10:12:45.803Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "LiquidService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Service\\DeviceService\\LiquidService.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Service\\DeviceService\\LiquidService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Service\\DeviceService\\LiquidService.cs",
+              "RelativeToolTip": "AE.MatX.Service\\DeviceService\\LiquidService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAIIBAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-03T02:14:28.862Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "HotPlateViewModel.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\DeviceSetViewModel\\HotPlateViewModel.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\ViewModel\\DeviceSetViewModel\\HotPlateViewModel.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\ViewModel\\DeviceSetViewModel\\HotPlateViewModel.cs",
+              "RelativeToolTip": "AE.MatX.Startup\\ViewModel\\DeviceSetViewModel\\HotPlateViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-03T06:23:04.206Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "CameraDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\CameraDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\CameraDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\CameraDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\CameraDevice.cs",
+              "ViewState": "AgIAACsAAAAAAAAAAAAuwDYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-11T03:28:57.986Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "LiquidDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\LiquidDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\LiquidDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\LiquidDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\LiquidDevice.cs",
+              "ViewState": "AgIAAKEAAAAAAAAAAAAWwK4AAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-03T02:14:28.833Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "SiemensPlCS7Communicate.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlCS7Communicate.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlCS7Communicate.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlCS7Communicate.cs",
+              "RelativeToolTip": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlCS7Communicate.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAgwCAAAABBAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.233Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "ExcelDataParserService.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\ExcelDataParserService.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\Services\\ExcelDataParserService.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Services\\ExcelDataParserService.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\Services\\ExcelDataParserService.cs",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAawGwAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-02T02:12:38.163Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "AiController.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\AiController.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\AiController.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\AiController.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\AiController.cs",
+              "ViewState": "AgIAAD8AAAAAAAAAAAASwEsAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:45.499Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "Scheduler.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Scheduler.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\Model\\AIModel\\Scheduler.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\Model\\AIModel\\Scheduler.cs",
+              "RelativeToolTip": "WindowBusiness\\Model\\AIModel\\Scheduler.cs",
+              "ViewState": "AgIAABcAAAAAAAAAAAAMwDgAAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-01T08:05:21.215Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "DeveloperHome.xaml",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\DeveloperHome.xaml",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\View\\DeveloperHome.xaml",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\DeveloperHome.xaml",
+              "RelativeToolTip": "AE.MatX.Startup\\View\\DeveloperHome.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-03-26T07:16:18.511Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "LocationSetView.xaml",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\DeviceSet\\SubControl\\LocationSetView.xaml",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\View\\DeviceSet\\SubControl\\LocationSetView.xaml",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\DeviceSet\\SubControl\\LocationSetView.xaml",
+              "RelativeToolTip": "AE.MatX.Startup\\View\\DeviceSet\\SubControl\\LocationSetView.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-03-26T05:53:02.42Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "DbContext.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.DataAccess\\Dal\\DbContext.cs",
+              "RelativeDocumentMoniker": "AE.MatX.DataAccess\\Dal\\DbContext.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.DataAccess\\Dal\\DbContext.cs",
+              "RelativeToolTip": "AE.MatX.DataAccess\\Dal\\DbContext.cs",
+              "ViewState": "AgIAAJEAAAAAAAAAAAA7wKMAAADIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-26T07:13:59.857Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "ScriptEditView.xaml",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\ScriptEditView.xaml",
+              "RelativeDocumentMoniker": "AE.MatX.Startup\\View\\ScriptEditView.xaml",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Startup\\View\\ScriptEditView.xaml",
+              "RelativeToolTip": "AE.MatX.Startup\\View\\ScriptEditView.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-03-26T06:34:54.776Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "LineMotorBase.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\LineMotorBase.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\LineMotorBase.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\LineMotorBase.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\LineMotorBase.cs",
+              "ViewState": "AgIAAMIAAAAAAAAAAAAjwNwAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.226Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "SpinCoaterDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\SpinCoaterDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\SpinCoaterDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\SpinCoaterDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\SpinCoaterDevice.cs",
+              "ViewState": "AgIAAEEAAAAAAAAAAAAAAG8AAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.219Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "PlcServer.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\PlcServer.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardwareCommunicate\\PLC\\Service\\PlcServer.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\PlcServer.cs",
+              "RelativeToolTip": "AE.MatX.HardwareCommunicate\\PLC\\Service\\PlcServer.cs",
+              "ViewState": "AgIAACkAAAAAAAAAAAAEwBwAAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.245Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "StartTimerCodeBlock.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\StartTimerCodeBlock.cs",
+              "RelativeDocumentMoniker": "WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\StartTimerCodeBlock.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\StartTimerCodeBlock.cs",
+              "RelativeToolTip": "WindowBusiness\\CodeGenerator\\CodeBlock\\LogicCodeBlock\\StartTimerCodeBlock.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAB0AAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-23T07:07:05.956Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 34,
+              "Title": "AirBlowingDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\AirBlowingDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\AirBlowingDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\AirBlowingDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\AirBlowingDevice.cs",
+              "ViewState": "AgIAAFEAAAAAAAAAAADwv2sAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.246Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "SpinCoaterDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\SpinCoaterDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\SpinCoaterDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\SpinCoaterDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\SpinCoaterDevice.cs",
+              "ViewState": "AgIAACgAAAAAAAAAAAAmwEoAAABGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.249Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
+              "Title": "ILiquidDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Interface\\ILiquidDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Model\\Interface\\ILiquidDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Interface\\ILiquidDevice.cs",
+              "RelativeToolTip": "AE.MatX.Model\\Interface\\ILiquidDevice.cs",
+              "ViewState": "AgIAAG8AAAAAAAAAAAAowIoAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.258Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "VacuumFlashDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\VacuumFlashDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\PlcDevice\\VacuumFlashDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\PlcDevice\\VacuumFlashDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\PlcDevice\\VacuumFlashDevice.cs",
+              "ViewState": "AgIAALwAAAAAAAAAAADwv78AAABdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.26Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 36,
+              "Title": "VacuumFlashDevice.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\VacuumFlashDevice.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardWare\\VacuumFlashDevice.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardWare\\VacuumFlashDevice.cs",
+              "RelativeToolTip": "AE.MatX.HardWare\\VacuumFlashDevice.cs",
+              "ViewState": "AgIAAFsAAAAAAAAAAAAnwPYAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.261Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 38,
+              "Title": "DeviceFactoryEntity.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\DeviceFactoryEntity.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Model\\Entities\\DeviceFactoryEntity.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\DeviceFactoryEntity.cs",
+              "RelativeToolTip": "AE.MatX.Model\\Entities\\DeviceFactoryEntity.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvw8AAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.265Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 37,
+              "Title": "DeviceFactory.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.DeviceFactory\\Factorys\\DeviceFactory.cs",
+              "RelativeDocumentMoniker": "AE.MatX.DeviceFactory\\Factorys\\DeviceFactory.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.DeviceFactory\\Factorys\\DeviceFactory.cs",
+              "RelativeToolTip": "AE.MatX.DeviceFactory\\Factorys\\DeviceFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAxAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.267Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 44,
+              "Title": "S7SendDBParamEntity.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\PLC\\S7SendDBParamEntity.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Model\\Entities\\PLC\\S7SendDBParamEntity.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\PLC\\S7SendDBParamEntity.cs",
+              "RelativeToolTip": "AE.MatX.Model\\Entities\\PLC\\S7SendDBParamEntity.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAowCYAAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.268Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 41,
+              "Title": "SiemensPlcCommunicate.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlcCommunicate.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlcCommunicate.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlcCommunicate.cs",
+              "RelativeToolTip": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensPlcCommunicate.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAAiwC8AAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.278Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 39,
+              "Title": "TcpClient.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Communicate\\Network\\TcpClient.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Communicate\\Network\\TcpClient.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Communicate\\Network\\TcpClient.cs",
+              "RelativeToolTip": "AE.MatX.Communicate\\Network\\TcpClient.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAswJEAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.281Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 40,
+              "Title": "TcpServer.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Communicate\\Network\\TcpServer.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Communicate\\Network\\TcpServer.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Communicate\\Network\\TcpServer.cs",
+              "RelativeToolTip": "AE.MatX.Communicate\\Network\\TcpServer.cs",
+              "ViewState": "AgIAAL0AAAAAAAAAAAAcwNAAAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.285Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 42,
+              "Title": "SiemensModbusCommunicate.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensModbusCommunicate.cs",
+              "RelativeDocumentMoniker": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensModbusCommunicate.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensModbusCommunicate.cs",
+              "RelativeToolTip": "AE.MatX.HardwareCommunicate\\PLC\\Service\\SiemensModbusCommunicate.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAA9wCAAAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.289Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 43,
+              "Title": "ModbusParamEntity.cs",
+              "DocumentMoniker": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\PLC\\ModbusParamEntity.cs",
+              "RelativeDocumentMoniker": "AE.MatX.Model\\Entities\\PLC\\ModbusParamEntity.cs",
+              "ToolTip": "D:\\code\\\u516C\u53F8\\Matx\u843D\u5730\u5F0F\\MatX1\\AE.MatX.Model\\Entities\\PLC\\ModbusParamEntity.cs",
+              "RelativeToolTip": "AE.MatX.Model\\Entities\\PLC\\ModbusParamEntity.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-22T15:37:12.292Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

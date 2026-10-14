@@ -1,0 +1,1756 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View._3DWorktableView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:helix="http://helix-toolkit.org/wpf"
+    xmlns:ig="http://schemas.infragistics.com/xaml"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:utility="clr-namespace:AE.MatX.Startup.Utility"
+    d:DesignHeight="400"
+    d:DesignWidth="1150"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    Background="{StaticResource CanvasBackgroundColor}"
+    Unloaded="_3DWorktableView_OnUnloaded"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+        <utility:BindingProxy x:Key="MainVMProxy" Data="{Binding}" />
+        <!--  通用枪头盒样式  -->
+        <Style x:Key="PlateBoxStyle" TargetType="Border">
+            <Setter Property="Width" Value="65" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,0,0,26" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource CommonBlue}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="{StaticResource DefaultCornerRadius}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <SolidColorBrush Opacity="0.5" Color="{StaticResource BackgroundBlueLight}" />
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PlateBoxStyle1" TargetType="Border">
+            <Setter Property="Width" Value="65" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Margin" Value="0,0,0,26" />
+            <Setter Property="Background" Value="#40AADEFD" />
+            <Setter Property="BorderBrush" Value="{StaticResource CommonBlue}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="{StaticResource DefaultCornerRadius}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <SolidColorBrush Opacity="0.5" Color="{StaticResource BackgroundBlueLight}" />
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  通用枪头盒文字样式  -->
+        <Style x:Key="PlateTextStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="FontFamily" Value="{StaticResource BoldFontFamily}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource TextBlueDark}" />
+            <Setter Property="Margin" Value="0,0,0,15" />
+        </Style>
+
+        <DataTemplate x:Key="SixteenSquaresTemplate">
+            <ItemsControl ItemsSource="{x:Static local:_3DWorktableView.Square16}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid
+                            Margin="10"
+                            Columns="4"
+                            Rows="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle
+                            Width="12.5"
+                            Height="12.5"
+                            Fill="{StaticResource TextBlueLight}"
+                            Stroke="{StaticResource TextBlueDark}"
+                            StrokeThickness="1" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate x:Key="EightSquaresTemplate">
+            <ItemsControl ItemsSource="{x:Static local:_3DWorktableView.Square8}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid
+                            Margin="3"
+                            Columns="4"
+                            Rows="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle
+                            Width="10"
+                            Height="10"
+                            Fill="{StaticResource TextBlueLight}"
+                            Stroke="{StaticResource TextBlueDark}"
+                            StrokeThickness="1" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate x:Key="WaitAreaTemplate">
+            <ItemsControl ItemsSource="{x:Static local:_3DWorktableView.Square8}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid
+                            Margin="3"
+                            Columns="4"
+                            Rows="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle
+                            Width="10"
+                            Height="10"
+                            Fill="#C9C2E6"
+                            Stroke="#62549F"
+                            StrokeThickness="1" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TransitAreaTemplate">
+            <ItemsControl ItemsSource="{x:Static local:_3DWorktableView.Square8}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid
+                            Margin="3"
+                            Columns="4"
+                            Rows="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle
+                            Width="10"
+                            Height="10"
+                            Fill="#F8E4C8"
+                            Stroke="#f48d45"
+                            StrokeThickness="1" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PrepAreaTemplate">
+            <ItemsControl ItemsSource="{x:Static local:_3DWorktableView.Square8}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid
+                            Margin="3"
+                            Columns="4"
+                            Rows="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Rectangle
+                            Width="10"
+                            Height="10"
+                            Fill="#CDECFE"
+                            Stroke="#42ABF4"
+                            StrokeThickness="1" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <!--  96 孔 ItemTemplate  -->
+        <DataTemplate x:Key="Well96Template">
+            <Ellipse
+                Width="4"
+                Height="4"
+                Stroke="PaleVioletRed"
+                StrokeThickness="0.5" />
+        </DataTemplate>
+
+        <!--  Tip ItemTemplate  -->
+        <DataTemplate x:Key="TipTemplate">
+            <Grid>
+                <Ellipse
+                    Width="4"
+                    Height="4"
+                    Stroke="Black"
+                    StrokeThickness="0.5" />
+
+                <Path
+                    Data="M 1,1 L 4,4"
+                    Stroke="Black"
+                    StrokeThickness="0.2" />
+                <Path
+                    Data="M 1,4 L 4,1"
+                    Stroke="Black"
+                    StrokeThickness="0.2" />
+            </Grid>
+        </DataTemplate>
+
+        <!--  6 孔 ItemTemplate  -->
+        <DataTemplate x:Key="Well6Template">
+            <Ellipse
+                Width="14"
+                Height="14"
+                Stroke="Green"
+                StrokeThickness="0.5" />
+        </DataTemplate>
+
+        <!--  12 孔 ItemTemplate  -->
+        <DataTemplate x:Key="Well12Template">
+            <Ellipse
+                Width="10"
+                Height="10"
+                Stroke="DarkOrange"
+                StrokeThickness="0.5" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="FiftyTipBoxTemplate">
+            <Grid>
+                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50ul">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="12" Rows="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource TipTemplate}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="12"
+                                    IsHitTestVisible="False"
+                                    Rows="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="50µL TipBox" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="TwoHundredTipBoxTemplate">
+            <Grid>
+                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="200ul">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                                <hc:EventTrigger EventName="MouseLeave">
+                                    <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="12" Rows="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource TipTemplate}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="12"
+                                    IsHitTestVisible="False"
+                                    Rows="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="200µL TipBox" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="OneThousandTipBoxTemplate">
+            <Grid>
+                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="1000ul">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="12" Rows="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource TipTemplate}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="12"
+                                    IsHitTestVisible="False"
+                                    Rows="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="1000µL TipBox" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="NinetySixWellTemplate">
+            <Grid>
+                <Border
+                    x:Name="PlateBorder"
+                    Style="{StaticResource PlateBoxStyle}"
+                    ToolTip="4ml 96-well Microplate">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource Well96Template}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="12" Rows="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource Well96Template}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="12"
+                                    IsHitTestVisible="False"
+                                    Rows="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="96Well" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="SixWellTemplate">
+            <Grid>
+                <Border
+                    Padding="2,1"
+                    Style="{StaticResource PlateBoxStyle}"
+                    ToolTip="6-well Reagent Rack">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource Well6Template}" ItemsSource="{x:Static local:_3DWorktableView.Well6Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="3" Rows="2" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource Well6Template}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well6Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="3"
+                                    IsHitTestVisible="False"
+                                    Rows="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="6Well" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="TwelveWellTemplate">
+            <Grid>
+                <Border
+                    Padding="2,1"
+                    Style="{StaticResource PlateBoxStyle}"
+                    ToolTip="12-well Reagent Rack">
+                    <Border.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem
+                                Command="{Binding Data.DeleteLabwareCommand, Source={StaticResource MainVMProxy}}"
+                                CommandParameter="{Binding}"
+                                Header="Delete" />
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <ig:DragDropManager.DragSource>
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                            <hc:Interaction.Triggers>
+                                <hc:EventTrigger EventName="Drop">
+                                    <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                                <hc:EventTrigger EventName="MouseLeave">
+                                    <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                </hc:EventTrigger>
+                            </hc:Interaction.Triggers>
+                            <ig:DragSource.DragTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                            <ItemsControl ItemTemplate="{StaticResource Well12Template}" ItemsSource="{x:Static local:_3DWorktableView.Well12Collection}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="4" Rows="3" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ig:DragSource.DragTemplate>
+                        </ig:DragSource>
+                    </ig:DragDropManager.DragSource>
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="MouseLeftButtonDown">
+                            <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="MouseLeave">
+                            <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                    <ItemsControl
+                        IsHitTestVisible="False"
+                        ItemTemplate="{StaticResource Well12Template}"
+                        ItemsSource="{x:Static local:_3DWorktableView.Well12Collection}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Columns="4"
+                                    IsHitTestVisible="False"
+                                    Rows="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource PlateTextStyle}"
+                    Text="12Well" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="LabwareDefaultTemplate">
+            <Border Style="{StaticResource PlateBoxStyle1}">
+                <ig:DragDropManager.DropTarget>
+                    <ig:DropTarget DropChannels="ChannelD" IsDropTarget="True" />
+                </ig:DragDropManager.DropTarget>
+            </Border>
+        </DataTemplate>
+        <utility:ContainerTemplateSelector
+            x:Key="ContainerTemplateSelector"
+            FiftyTipBoxTemplate="{StaticResource FiftyTipBoxTemplate}"
+            LabwareDefaultTemplate="{StaticResource LabwareDefaultTemplate}"
+            NinetySixWellTemplate="{StaticResource NinetySixWellTemplate}"
+            OneThousandTipBoxTemplate="{StaticResource OneThousandTipBoxTemplate}"
+            SixWellTemplate="{StaticResource SixWellTemplate}"
+            TwelveWellTemplate="{StaticResource TwelveWellTemplate}"
+            TwoHundredTipBoxTemplate="{StaticResource TwoHundredTipBoxTemplate}" />
+    </UserControl.Resources>
+    <Border
+        Background="{StaticResource CanvasBackgroundColor}"
+        BorderBrush="{StaticResource HighlightBorderColor}"
+        BorderThickness="1"
+        CornerRadius="{StaticResource UpCornerRadius}"
+        Effect="{StaticResource NavigationShadow}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <ContentControl
+                Grid.Row="0"
+                Content="Worktable"
+                Template="{StaticResource TitleBarTemplate}" />
+            <Button
+                Grid.Row="0"
+                Width="61"
+                Height="25"
+                Margin="5,0,80,1"
+                HorizontalAlignment="Right"
+                Command="{Binding SaveWorkTableCommand}"
+                Content="Save" />
+            <Button
+                Grid.Row="0"
+                Width="61"
+                Height="25"
+                Margin="5,0,5,1"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Command="{Binding Toggle3DModeCommand}"
+                Style="{StaticResource IconButtonStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        Margin="3"
+                        FontFamily="{StaticResource DefaultFontFamily}"
+                        Text="2D" />
+                    <Canvas Width="20" Height="20">
+                        <Path
+                            Data="M 2.51,4.42 C 4.2,2.62 6.59,1.5 9.25,1.5 14.36,1.5 18.5,5.64 18.5,10.75"
+                            Stroke="{StaticResource HighlightBorderColor}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeMiterLimit="10"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                        <Path
+                            Data="M 18.5,10.75 L 18.5,3.75"
+                            Stroke="{StaticResource HighlightBorderColor}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeMiterLimit="10"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                        <Path
+                            Data="M 17.49,15.58 C 15.8,17.38 13.41,18.5 10.75,18.5 5.64,18.5 1.5,14.36 1.5,9.25"
+                            Stroke="{StaticResource HighlightBorderColor}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeMiterLimit="10"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                        <Path
+                            Data="M 1.5,9.25 L 1.5,16.25"
+                            Stroke="{StaticResource HighlightBorderColor}"
+                            StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeMiterLimit="10"
+                            StrokeStartLineCap="Round"
+                            StrokeThickness="2" />
+                    </Canvas>
+                    <TextBlock
+                        Margin="3"
+                        FontFamily="{StaticResource DefaultFontFamily}"
+                        Text="3D" />
+                </StackPanel>
+            </Button>
+
+
+            <ScrollViewer
+                x:Name="rootScroll"
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Auto"
+                Loaded="rootScroll_Loaded"
+                SizeChanged="rootScroll_SizeChanged"
+                VerticalScrollBarVisibility="Auto">
+                <Border
+                    BorderBrush="{StaticResource CommonBlue}"
+                    BorderThickness="2"
+                    CornerRadius="10">
+                    <Grid x:Name="scaleGrid" Visibility="{Binding Is3DMode, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="20" />
+                        </Grid.ColumnDefinitions>
+                        <Viewbox
+                            x:Name="scaleBox"
+                            MinWidth="1052"
+                            MinHeight="340"
+                            Stretch="Uniform">
+                            <Canvas
+                                x:Name="worktableCanvas"
+                                Width="1048"
+                                Height="336"
+                                Margin="2"
+                                Background="Transparent">
+
+                                <!--  可滑出面板 todo  -->
+                                <!--<Border
+                                    x:Name="SlidePanel"
+                                    Canvas.Left="-5"
+                                    Canvas.Top="0"
+                                    Width="90"
+                                    Height="280"
+                                    Margin="-15,30,0,0"
+                                    Background="#CCE5E5E5"
+                                    BorderBrush="#FFFFFF"
+                                    BorderThickness="0,2,2,2"
+                                    CornerRadius="0 10 10 0"
+                                    MouseLeave="SlidePanel_MouseLeave"
+                                    Visibility="Collapsed">-->
+                                <Border
+                                    x:Name="SlidePanel"
+                                    Canvas.Left="-5"
+                                    Canvas.Top="0"
+                                    Width="90"
+                                    Height="280"
+                                    Margin="-15,30,0,0"
+                                    Background="#99F8FBFF"
+                                    BorderBrush="#FFFFFF"
+                                    BorderThickness="0,2,2,2"
+                                    CornerRadius="0 10 10 0"
+                                    Panel.ZIndex="20"
+                                    MouseLeave="SlidePanel_MouseLeave"
+                                    Visibility="Collapsed">
+                                    <Border.Effect>
+                                        <DropShadowEffect Opacity="0.3" ShadowDepth="3" />
+                                    </Border.Effect>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="30" />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock
+                                            Margin="10,5,0,0"
+                                            FontWeight="Bold"
+                                            Foreground="#2C3E50"
+                                            Text="控件库" />
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel Margin="10">
+
+
+                                            <!--  可拖拽的控件项  -->
+                                            <Grid x:Name="NinetySixWell">
+                                                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="4ml 96-well Microplate">
+                                                    <ig:DragDropManager.DragSource>
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                            <hc:Interaction.Triggers>
+                                                                <hc:EventTrigger EventName="Drop">
+                                                                    <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                </hc:EventTrigger>
+                                                            </hc:Interaction.Triggers>
+                                                            <ig:DragSource.DragTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid>
+                                                                        <Border Style="{StaticResource PlateBoxStyle}" ToolTip="4ml 96-well Microplate">
+                                                                            <ItemsControl ItemTemplate="{StaticResource Well96Template}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                                                <ItemsControl.ItemsPanel>
+                                                                                    <ItemsPanelTemplate>
+                                                                                        <UniformGrid Columns="12" Rows="8" />
+                                                                                    </ItemsPanelTemplate>
+                                                                                </ItemsControl.ItemsPanel>
+                                                                            </ItemsControl>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ig:DragSource.DragTemplate>
+                                                        </ig:DragSource>
+                                                    </ig:DragDropManager.DragSource>
+                                                    <ItemsControl ItemTemplate="{StaticResource Well96Template}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <UniformGrid Columns="12" Rows="8" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                    </ItemsControl>
+                                                </Border>
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Style="{StaticResource PlateTextStyle}"
+                                                    Text="96Well" />
+                                            </Grid>
+
+                                            <Grid x:Name="SixWell">
+                                                <Border
+                                                    Padding="2,1"
+                                                    Style="{StaticResource PlateBoxStyle}"
+                                                    ToolTip="6-well Reagent Rack">
+                                                    <ig:DragDropManager.DragSource>
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                            <hc:Interaction.Triggers>
+                                                                <hc:EventTrigger EventName="Drop">
+                                                                    <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                </hc:EventTrigger>
+                                                            </hc:Interaction.Triggers>
+                                                            <ig:DragSource.DragTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid>
+                                                                        <Border Style="{StaticResource PlateBoxStyle}">
+                                                                            <ItemsControl ItemTemplate="{StaticResource Well6Template}" ItemsSource="{x:Static local:_3DWorktableView.Well6Collection}">
+                                                                                <ItemsControl.ItemsPanel>
+                                                                                    <ItemsPanelTemplate>
+                                                                                        <UniformGrid Columns="3" Rows="2" />
+                                                                                    </ItemsPanelTemplate>
+                                                                                </ItemsControl.ItemsPanel>
+                                                                            </ItemsControl>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ig:DragSource.DragTemplate>
+                                                        </ig:DragSource>
+                                                    </ig:DragDropManager.DragSource>
+                                                    <ItemsControl ItemTemplate="{StaticResource Well6Template}" ItemsSource="{x:Static local:_3DWorktableView.Well6Collection}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <UniformGrid Columns="3" Rows="2" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                    </ItemsControl>
+                                                </Border>
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Style="{StaticResource PlateTextStyle}"
+                                                    Text="6Well" />
+
+                                            </Grid>
+                                            <Grid x:Name="TwelveWell">
+                                                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="12-well Reagent Rack">
+                                                    <ig:DragDropManager.DragSource>
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                            <hc:Interaction.Triggers>
+                                                                <hc:EventTrigger EventName="Drop">
+                                                                    <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                </hc:EventTrigger>
+                                                            </hc:Interaction.Triggers>
+                                                            <ig:DragSource.DragTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid>
+                                                                        <Border Style="{StaticResource PlateBoxStyle}" ToolTip="4ml 96-well Microplate">
+                                                                            <ItemsControl ItemTemplate="{StaticResource Well12Template}" ItemsSource="{x:Static local:_3DWorktableView.Well12Collection}">
+
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <UniformGrid Columns="4" Rows="3" />
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                </ItemsControl>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ig:DragSource.DragTemplate>
+                                                            </ig:DragSource>
+                                                        </ig:DragDropManager.DragSource>
+                                                        <ItemsControl ItemTemplate="{StaticResource Well12Template}" ItemsSource="{x:Static local:_3DWorktableView.Well12Collection}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="4" Rows="3" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                        </ItemsControl>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Grid.Row="1"
+                                                        Style="{StaticResource PlateTextStyle}"
+                                                        Text="12Well" />
+
+                                                </Grid>
+                                                <Grid x:Name="FiftyTipBox">
+                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50ul">
+                                                        <ig:DragDropManager.DragSource>
+                                                            <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                                <hc:Interaction.Triggers>
+                                                                    <hc:EventTrigger EventName="Drop">
+                                                                        <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                    </hc:EventTrigger>
+                                                                </hc:Interaction.Triggers>
+                                                                <ig:DragSource.DragTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid>
+                                                                            <Border Style="{StaticResource PlateBoxStyle}">
+                                                                                <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <UniformGrid Columns="12" Rows="8" />
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                </ItemsControl>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ig:DragSource.DragTemplate>
+                                                            </ig:DragSource>
+                                                        </ig:DragDropManager.DragSource>
+                                                        <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="12" Rows="8" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                        </ItemsControl>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Grid.Row="1"
+                                                        Style="{StaticResource PlateTextStyle}"
+                                                        Text="50ul" />
+
+                                                </Grid>
+                                                <Grid x:Name="TwoHunTipBox" ToolTip="200ul">
+                                                    <Border Style="{StaticResource PlateBoxStyle}">
+                                                        <ig:DragDropManager.DragSource>
+                                                            <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                                <hc:Interaction.Triggers>
+                                                                    <hc:EventTrigger EventName="Drop">
+                                                                        <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                    </hc:EventTrigger>
+                                                                </hc:Interaction.Triggers>
+                                                                <ig:DragSource.DragTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid>
+                                                                            <Border Style="{StaticResource PlateBoxStyle}">
+                                                                                <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <UniformGrid Columns="12" Rows="8" />
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                </ItemsControl>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ig:DragSource.DragTemplate>
+                                                            </ig:DragSource>
+                                                        </ig:DragDropManager.DragSource>
+                                                        <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="12" Rows="8" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                        </ItemsControl>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Grid.Row="1"
+                                                        Style="{StaticResource PlateTextStyle}"
+                                                        Text="200ul" />
+                                                </Grid>
+                                                <Grid x:Name="OneThTipBox">
+                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="1000ul">
+                                                        <ig:DragDropManager.DragSource>
+                                                            <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                                <hc:Interaction.Triggers>
+                                                                    <hc:EventTrigger EventName="Drop">
+                                                                        <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                                    </hc:EventTrigger>
+                                                                </hc:Interaction.Triggers>
+                                                                <ig:DragSource.DragTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid>
+                                                                            <Border Style="{StaticResource PlateBoxStyle}">
+                                                                                <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+
+                                                                                    <ItemsControl.ItemsPanel>
+                                                                                        <ItemsPanelTemplate>
+                                                                                            <UniformGrid Columns="12" Rows="8" />
+                                                                                        </ItemsPanelTemplate>
+                                                                                    </ItemsControl.ItemsPanel>
+                                                                                </ItemsControl>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ig:DragSource.DragTemplate>
+                                                            </ig:DragSource>
+                                                        </ig:DragDropManager.DragSource>
+                                                        <ItemsControl ItemTemplate="{StaticResource TipTemplate}" ItemsSource="{x:Static local:_3DWorktableView.Well96Collection}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="12" Rows="8" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                        </ItemsControl>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Grid.Row="1"
+                                                        Style="{StaticResource PlateTextStyle}"
+                                                        Text="1000ul" />
+
+                                                </Grid>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                                <!--  左侧隐藏面板  -->
+                                <Button
+                                    x:Name="LeftPanel"
+                                    Canvas.Left="0"
+                                    Canvas.Top="0"
+                                    Width="20"
+                                    Height="60"
+                                    Margin="-5,130"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Panel.ZIndex="21"
+                                    Background="#80E5E5E5"
+                                    BorderBrush="#FFFFFF"
+                                    BorderThickness="0,1,1,1"
+                                    Click="LeftPanelArrow_Click"
+                                    Content="›"
+                                    Effect="{StaticResource NavigationShadow}"
+                                    FontSize="24"
+                                    MouseEnter="LeftPanel_MouseEnter">
+                                    <!--<hc:Interaction.Triggers>
+                                        <hc:EventTrigger EventName="MouseEnter">
+                                            <hc:EventToCommand Command="{Binding EnterCommand}" PassEventArgsToCommand="True" />
+                                        </hc:EventTrigger>
+                                    </hc:Interaction.Triggers>-->
+                                </Button>
+
+                                <Border
+                                    x:Name="ActivePlate1"
+                                    Canvas.Left="0"
+                                    Canvas.Top="0"
+                                    Width="108"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Plates[0].LabwareModels}">
+                                            <ItemsControl.ItemTemplateSelector>
+                                                <StaticResource ResourceKey="ContainerTemplateSelector" />
+                                            </ItemsControl.ItemTemplateSelector>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel VerticalAlignment="Center" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                        <Grid>
+                                            <Border
+                                                Width="60"
+                                                Height="106"
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle1}"
+                                                ToolTip="Waste" />
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="Waste" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+
+                                <Border
+                                    x:Name="ActivePlate2"
+                                    Canvas.Left="110"
+                                    Canvas.Top="0"
+                                    Width="108"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Plates[1].LabwareModels}">
+
+                                            <ItemsControl.ItemTemplateSelector>
+                                                <StaticResource ResourceKey="ContainerTemplateSelector" />
+                                            </ItemsControl.ItemTemplateSelector>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel VerticalAlignment="Center" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate3"
+                                    Canvas.Left="220"
+                                    Canvas.Top="0"
+                                    Width="108"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Plates[2].LabwareModels}">
+                                            <ItemsControl.ItemTemplateSelector>
+                                                <StaticResource ResourceKey="ContainerTemplateSelector" />
+                                            </ItemsControl.ItemTemplateSelector>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel VerticalAlignment="Center" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                        <Grid>
+                                            <Border
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="Photo">
+                                                <Viewbox Height="20" Stretch="Uniform">
+                                                    <Viewbox Height="20" Stretch="Uniform">
+                                                        <Canvas Width="1024" Height="1024">
+                                                            <!--  照片纸外框  -->
+                                                            <Path Data="M921.6 230.4a102.4 102.4 0 0 1 102.4 102.4v512a102.4 102.4 0 0 1-102.4 102.4H102.4a102.4 102.4 0 0 1-102.4-102.4V332.8a102.4 102.4 0 0 1 102.4-102.4h819.2z m0 76.8H102.4a25.6 25.6 0 0 0-25.42 22.6L76.8 332.8v512a25.6 25.6 0 0 0 22.6 25.4L102.4 870.4h819.2a25.6 25.6 0 0 0 25.42-22.6L947.2 844.8V332.8a25.6 25.6 0 0 0-22.6-25.4L921.6 307.2z" Fill="#C5DDF9" />
+                                                            <!--  镜头圆  -->
+                                                            <Path Data="M512 409.6a179.2 179.2 0 1 1 0 358.4 179.2 179.2 0 0 1 0-358.4z m0 76.8a102.4 102.4 0 1 0 0 204.8 102.4 102.4 0 0 0 0-204.8z" Fill="#2962AB" />
+                                                            <!--  山顶  -->
+                                                            <Path Data="M532.25 76.8a102.4 102.4 0 0 1 99.97 80.18L665.6 307.2H179.2l33.38-150.22A102.4 102.4 0 0 1 312.55 76.8h219.7z m0 76.8H312.58a25.6 25.6 0 0 0-24.19 17.2l-0.82 2.84-12.6 56.76H569.86l-12.6-56.76a25.6 25.6 0 0 0-22.04-19.86L532.25 153.6z" Fill="#DD7A26" />
+                                                            <!--  快门按钮  -->
+                                                            <Path Data="M742.4 102.4m38.4 0l102.4 0q38.4 0 38.4 38.4l0 0q0 38.4-38.4 38.4l-102.4 0q-38.4 0-38.4-38.4l0 0q0-38.4 38.4-38.4Z" Fill="#DD7A26" />
+                                                        </Canvas>
+                                                    </Viewbox>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="Image" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate4"
+                                    Canvas.Left="330"
+                                    Canvas.Top="0"
+                                    Width="178"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid Margin="0,0,0,38">
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                CornerRadius="60"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="SpinCoat2">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <Viewbox
+                                                    Height="30"
+                                                    IsHitTestVisible="False"
+                                                    Stretch="Uniform">
+                                                    <Canvas Width="1024" Height="1024">
+
+                                                        <!--  主相机机身（浅蓝）  -->
+                                                        <Path Data="M417.056 709.44h189.824a86.56 86.56 0 0 0 86.304-86.272V437.632a86.56 86.56 0 0 0-86.304-86.304H417.056a86.56 86.56 0 0 0-86.304 86.304v189.856c4.32 43.136 43.168 81.984 86.304 81.984z" Fill="#C5DDF9" />
+
+                                                        <!--  机身描边（深蓝）  -->
+                                                        <Path Data="M346.752 437.632c0-38.624 31.68-70.304 70.304-70.304h189.856c38.592 0 70.272 31.68 70.272 70.304v185.536c0 38.624-31.68 70.304-70.272 70.304H417.056c-33.856 0-66.496-31.424-70.304-67.168V437.632zm-32 190.656l0.096 0.768c5.024 50.4 49.92 96.416 102.208 96.416h189.856a102.56 102.56 0 0 0 102.272-102.304V437.632a102.56 102.56 0 0 0-102.272-102.304H417.056a102.56 102.56 0 0 0-102.304 102.304v190.656z" Fill="#2962AB" />
+
+                                                        <!--  旋转刻度环（橙）  -->
+                                                        <Path Data="M920 532.48c0-224.672-183.36-408-408-408v48c198.144 0 360 161.824 360 360 0 198.144-161.856 360-360 360v48c224.672 0 408-183.36 408-408zM461.76 910.72l-2.624 23.872c5.568 0.64 11.136 1.088 16.768 1.472l3.2-47.872a348.16 348.16 0 0 1-14.72-1.312l-2.624 23.872zm-61.824-12.16l-6.72 23.008c10.72 3.072 21.664 5.76 32.704 7.936l4.672-23.552 4.608-23.552c-9.696-1.92-19.232-4.224-28.608-6.944l-6.656 23.072zm-58.88-22.656l-10.464 21.6c10.048 4.864 20.32 9.344 30.816 13.376l8.608-22.4 8.576-22.4c-9.184-3.552-18.24-7.488-27.04-11.776l-10.464 21.6zm-68.16-12.736c9.12 6.496 18.496 12.64 28.128 18.368l24.544-41.216a351.776 351.776 0 0 1-24.704-16.192l-27.936 39.04zm-51.04-43.456c7.904 7.936 16.128 15.552 24.64 22.784l31.072-36.544c-7.488-6.4-14.72-13.088-21.664-20.064l-34.048 33.824zm-43.168-51.296c6.496 9.12 13.344 18.016 20.544 26.56l18.336-15.488 18.4-15.424a357.76 357.76 0 0 1-18.08-23.424l-39.2 27.776zM144.64 710.72c4.896 10.112 10.208 19.968 15.872 29.568l41.312-24.448a356.864 356.864 0 0 1-13.952-26.016l-43.232 20.896zm-24.096-62.528c3.168 10.784 6.752 21.376 10.752 31.744l44.8-17.248c-3.52-9.152-6.72-18.496-9.472-28l-46.08 13.504zm-13.504-65.6c1.376 11.2 3.2 22.208 5.44 33.056l23.488-4.832 23.488-4.8c-1.984-9.6-3.552-19.36-4.768-29.248l-47.648 5.824zM104 532.48c0 5.6.096 11.2.32 16.736l24-.96 24-.96a371.392 371.392 0 0 1-.32-14.816h-48z" Fill="#DD7A26" />
+
+                                                        <!--  顶部小三角（模式拨盘）  -->
+                                                        <Path Data="M348.032 144.192l172.608 107.84V32L348.032 144.192z" Fill="#DD7A26" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="SpinCoat #2" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                Margin="0,0,0,11"
+                                                CornerRadius="60"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="SpinCoat1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <Viewbox
+                                                    Height="30"
+                                                    IsHitTestVisible="False"
+                                                    Stretch="Uniform">
+                                                    <Canvas Width="1024" Height="1024">
+
+                                                        <!--  主相机机身（浅蓝）  -->
+                                                        <Path Data="M417.056 709.44h189.824a86.56 86.56 0 0 0 86.304-86.272V437.632a86.56 86.56 0 0 0-86.304-86.304H417.056a86.56 86.56 0 0 0-86.304 86.304v189.856c4.32 43.136 43.168 81.984 86.304 81.984z" Fill="#C5DDF9" />
+
+                                                        <!--  机身描边（深蓝）  -->
+                                                        <Path Data="M346.752 437.632c0-38.624 31.68-70.304 70.304-70.304h189.856c38.592 0 70.272 31.68 70.272 70.304v185.536c0 38.624-31.68 70.304-70.272 70.304H417.056c-33.856 0-66.496-31.424-70.304-67.168V437.632zm-32 190.656l0.096 0.768c5.024 50.4 49.92 96.416 102.208 96.416h189.856a102.56 102.56 0 0 0 102.272-102.304V437.632a102.56 102.56 0 0 0-102.272-102.304H417.056a102.56 102.56 0 0 0-102.304 102.304v190.656z" Fill="#2962AB" />
+
+                                                        <!--  旋转刻度环（橙）  -->
+                                                        <Path Data="M920 532.48c0-224.672-183.36-408-408-408v48c198.144 0 360 161.824 360 360 0 198.144-161.856 360-360 360v48c224.672 0 408-183.36 408-408zM461.76 910.72l-2.624 23.872c5.568 0.64 11.136 1.088 16.768 1.472l3.2-47.872a348.16 348.16 0 0 1-14.72-1.312l-2.624 23.872zm-61.824-12.16l-6.72 23.008c10.72 3.072 21.664 5.76 32.704 7.936l4.672-23.552 4.608-23.552c-9.696-1.92-19.232-4.224-28.608-6.944l-6.656 23.072zm-58.88-22.656l-10.464 21.6c10.048 4.864 20.32 9.344 30.816 13.376l8.608-22.4 8.576-22.4c-9.184-3.552-18.24-7.488-27.04-11.776l-10.464 21.6zm-68.16-12.736c9.12 6.496 18.496 12.64 28.128 18.368l24.544-41.216a351.776 351.776 0 0 1-24.704-16.192l-27.936 39.04zm-51.04-43.456c7.904 7.936 16.128 15.552 24.64 22.784l31.072-36.544c-7.488-6.4-14.72-13.088-21.664-20.064l-34.048 33.824zm-43.168-51.296c6.496 9.12 13.344 18.016 20.544 26.56l18.336-15.488 18.4-15.424a357.76 357.76 0 0 1-18.08-23.424l-39.2 27.776zM144.64 710.72c4.896 10.112 10.208 19.968 15.872 29.568l41.312-24.448a356.864 356.864 0 0 1-13.952-26.016l-43.232 20.896zm-24.096-62.528c3.168 10.784 6.752 21.376 10.752 31.744l44.8-17.248c-3.52-9.152-6.72-18.496-9.472-28l-46.08 13.504zm-13.504-65.6c1.376 11.2 3.2 22.208 5.44 33.056l23.488-4.832 23.488-4.8c-1.984-9.6-3.552-19.36-4.768-29.248l-47.648 5.824zM104 532.48c0 5.6.096 11.2.32 16.736l24-.96 24-.96a371.392 371.392 0 0 1-.32-14.816h-48z" Fill="#DD7A26" />
+
+                                                        <!--  顶部小三角（模式拨盘）  -->
+                                                        <Path Data="M348.032 144.192l172.608 107.84V32L348.032 144.192z" Fill="#DD7A26" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="SpinCoat #1" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate5"
+                                    Canvas.Left="510"
+                                    Canvas.Top="0"
+                                    Width="178"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid Margin="0,0,0,38">
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="VCD2">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <Viewbox
+                                                    Height="30"
+                                                    IsHitTestVisible="False"
+                                                    Stretch="Uniform">
+                                                    <Canvas Width="1024" Height="1024">
+                                                        <!--  外圆环  -->
+                                                        <Path Data="M512 64a448 448 0 1 1 0 896A448 448 0 0 1 512 64z m0 64a384 384 0 1 0 0 768A384 384 0 0 0 512 128z" Fill="#C5DDF9" />
+                                                        <!--  半圆环（下弧）  -->
+                                                        <Path Data="M512.13 398.53c9.22 0 17.09 6.66 18.56 15.81l48.26 289.28a67.78 67.78 0 1 1-133.7 0l48.2-289.28a18.88 18.88 0 0 1 18.68-15.81z" Fill="#2962AB" />
+                                                        <!--  四个齿轮  -->
+                                                        <Path Data="M264.7 332.29l55.42 32a16 16 0 0 1 5.89 21.82l-16 27.78a16 16 0 0 1-21.89 5.82l-55.42-32a16 16 0 0 1-5.82-21.82l16-27.78a16 16 0 0 1 21.82-5.82z" Fill="#DD7A26" />
+                                                        <Path Data="M781.18 338.11l16 27.78a16 16 0 0 1-5.89 21.82l-55.42 32a16 16 0 0 1-21.89-5.82l-16-27.78a16 16 0 0 1 5.89-21.82l55.42-32a16 16 0 0 1 21.89 5.82z" Fill="#DD7A26" />
+                                                        <Path Data="M365.82 226.88a16 16 0 0 1 21.89 5.82l32 55.42a16 16 0 0 1-5.89 21.89l-27.71 16a16 16 0 0 1-21.82-5.89l-32-55.42a16 16 0 0 1 5.82-21.82l27.71-16z" Fill="#DD7A26" />
+                                                        <Path Data="M636.29 232.7a16 16 0 0 1 21.82-5.82l27.71 16a16 16 0 0 1 5.89 21.82l-32 55.42a16 16 0 0 1-21.89 5.89l-27.71-16a16 16 0 0 1-5.82-21.89l32-55.42z" Fill="#DD7A26" />
+                                                        <!--  顶部小把手  -->
+                                                        <Path Data="M528 192a16 16 0 0 1 16 16v64a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-64a16 16 0 0 1 16-16h32z" Fill="#DD7A26" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="VCD #2" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="VCD1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <Viewbox
+                                                    Height="30"
+                                                    IsHitTestVisible="False"
+                                                    Stretch="Uniform">
+                                                    <Canvas Width="1024" Height="1024">
+                                                        <!--  外圆环  -->
+                                                        <Path Data="M512 64a448 448 0 1 1 0 896A448 448 0 0 1 512 64z m0 64a384 384 0 1 0 0 768A384 384 0 0 0 512 128z" Fill="#C5DDF9" />
+                                                        <!--  半圆环（下弧）  -->
+                                                        <Path Data="M512.13 398.53c9.22 0 17.09 6.66 18.56 15.81l48.26 289.28a67.78 67.78 0 1 1-133.7 0l48.2-289.28a18.88 18.88 0 0 1 18.68-15.81z" Fill="#2962AB" />
+                                                        <!--  四个齿轮  -->
+                                                        <Path Data="M264.7 332.29l55.42 32a16 16 0 0 1 5.89 21.82l-16 27.78a16 16 0 0 1-21.89 5.82l-55.42-32a16 16 0 0 1-5.82-21.82l16-27.78a16 16 0 0 1 21.82-5.82z" Fill="#DD7A26" />
+                                                        <Path Data="M781.18 338.11l16 27.78a16 16 0 0 1-5.89 21.82l-55.42 32a16 16 0 0 1-21.89-5.82l-16-27.78a16 16 0 0 1 5.89-21.82l55.42-32a16 16 0 0 1 21.89 5.82z" Fill="#DD7A26" />
+                                                        <Path Data="M365.82 226.88a16 16 0 0 1 21.89 5.82l32 55.42a16 16 0 0 1-5.89 21.89l-27.71 16a16 16 0 0 1-21.82-5.89l-32-55.42a16 16 0 0 1 5.82-21.82l27.71-16z" Fill="#DD7A26" />
+                                                        <Path Data="M636.29 232.7a16 16 0 0 1 21.82-5.82l27.71 16a16 16 0 0 1 5.89 21.82l-32 55.42a16 16 0 0 1-21.89 5.89l-27.71-16a16 16 0 0 1-5.82-21.89l32-55.42z" Fill="#DD7A26" />
+                                                        <!--  顶部小把手  -->
+                                                        <Path Data="M528 192a16 16 0 0 1 16 16v64a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-64a16 16 0 0 1 16-16h32z" Fill="#DD7A26" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="VCD #1" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate6"
+                                    Canvas.Left="690"
+                                    Canvas.Top="0"
+                                    Width="178"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid Margin="0,0,0,38">
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="HeatStage2">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource SixteenSquaresTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="HotPlate #2" />
+                                        </Grid>
+
+                                        <Grid>
+                                            <Border
+                                                Width="120"
+                                                Height="120"
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="HeatStage1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource SixteenSquaresTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="HotPlate #1" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate7"
+                                    Canvas.Left="870"
+                                    Canvas.Top="0"
+                                    Width="108"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="TransitArea1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource TransitAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="Trans.Area #1" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="PreparationArea4">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource PrepAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="Prep.Area #4" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="PreparationArea3">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource PrepAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="Prep.Area #3" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="PreparationArea2">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource PrepAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="Prep.Area #2" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="PreparationArea1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource PrepAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="Prep.Area #1" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="ActivePlate8"
+                                    Canvas.Left="980"
+                                    Canvas.Top="0"
+                                    Width="108"
+                                    Height="338"
+                                    Background="Transparent"
+                                    BorderBrush="{StaticResource CommonBlue}"
+                                    BorderThickness="2"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="Grip Carrier">
+                                                <Viewbox Height="20" Stretch="Uniform">
+                                                    <Canvas Width="1200" Height="1024">
+                                                        <!--  镜头圆环+扇形  -->
+                                                        <Path Data="M426.8 646.71c-102.79 0-186.12-82.555-186.12-184.39 0-101.8 83.33-184.32 186.12-184.32s186.12 82.52 186.12 184.32c-.03 101.8-83.33 184.32-186.08 184.39zm0-300.385a117.23 117.23 0 0 0-108.33 71.68 115.32 115.32 0 0 0 25.5 126.588c33.54 33.192 83.97 43.114 127.79 25.07a116.1 116.1 0 0 0 72.28-107.343c-.11-64.053-52.54-115.924-117.23-115.995z" Fill="#C5DDF9" />
+                                                        <!--  左下三角  -->
+                                                        <Path Data="M312.04 606.808l59.67-34.145 101.59 174.327-59.67 34.145-101.59-174.327z" Fill="#2962AB" />
+                                                        <!--  右调节轮  -->
+                                                        <Path Data="M725.56 770.295a100.49 100.49 0 0 0-11.48-32.38l-165.46-282.977 59.96-34.11 164.55 282.977c9.81 16.772 16.66 35.134 20.2 54.237l-67.76 12.288z" Fill="#DD7A26" />
+                                                        <!--  折线“山峰"  -->
+                                                        <Path Data="M597.1 471.428l-48.73-48.234 225.634-223.832a76.34 76.34 0 0 0-3.143-105.578 78.177 78.177 0 0 0-106.637-2.825L417.413 335.518l-48.73-48.234 246.89-244.524A147.42 147.42 0 0 1 775.062 11.23a145.02 145.02 0 0 1 90.465 133.897 143.29 143.29 0 0 1-42.726 102.364L597.1 471.393zm444.345 474.712h-68.855c-.14-91.277-74.858-165.252-166.983-165.358H351.232a168.007 168.007 0 0 0-118.36 48.305 164.793 164.793 0 0 0-49.152 117.054H114.83c.176-129.165 106.002-233.719 236.403-233.578h454.374c130.19.176 235.662 104.66 235.874 233.578z" Fill="#2962AB" />
+                                                        <!--  底部横线  -->
+                                                        <Path Data="M1122.41 990.985H34.463a34.286 34.286 0 0 1-34.463-34.145c0-18.82 15.43-34.11 34.463-34.11h1087.912c19.068 0 34.463 15.29 34.463 34.11a34.286 34.286 0 0 1-34.428 34.145zM1037.065 100.634h-230.824c-22.952 0-42.23-15.254-42.23-34.145 0-18.856 18.926-34.11 42.23-34.11h230.824c22.952 0 42.23 15.254 42.23 34.11 0 18.891-18.926 34.145-42.23 34.145z" Fill="#2C3E50" />
+                                                        <!--  竖向快门钮  -->
+                                                        <Path Data="M1010.44 185.838V68.255a34.074 34.074 0 0 1 17.2-29.555 34.745 34.745 0 0 1 34.46 0 34.074 34.074 0 0 1 17.2 29.555v117.583a34.074 34.074 0 0 1-17.2 29.555 34.745 34.745 0 0 1-34.46 0 34.074 34.074 0 0 1-17.2-29.555z" Fill="#DD7A26" />
+                                                        <!--  斜齿轮  -->
+                                                        <Path Data="M896.67 300.385a33.898 33.898 0 0 1 4.59-17.09l57.414-97.562a34.498 34.498 0 0 1 29.837-17.055h113.805c12.288 0 23.658 6.497 29.837 17.055l57.415 97.562a33.827 33.827 0 0 1 0 34.145l-57.415 97.562a34.64 34.64 0 0 1-47.07 12.535 33.97 33.97 0 0 1-12.64-46.61l46.96-80.542-36.97-63.488h-74.646l-36.97 63.488 46.962 80.508c6.18 10.593 6.18 23.587 0 34.145a34.533 34.533 0 0 1-29.837 17.055 34.533 34.533 0 0 1-29.872-17.09L900.66 317.44a33.863 33.863 0 0 1-3.99-17.055z" Fill="#DD7A26" />
+                                                        <!--  小圆点  -->
+                                                        <Path Data="M400.843 462.318c0 9.18 4.943 17.655 12.994 22.246 8.015 4.59 17.902 4.59 25.953 0a25.67 25.67 0 0 0 0-44.491 26.165 26.165 0 0 0-25.953 0 25.67 25.67 0 0 0-12.994 22.245z" Fill="#2C3E50" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="Grip Carrier" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="WaitArea4">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource WaitAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="WaitArea #4" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="WaitArea3">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource WaitAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="WaitArea #3" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border Style="{StaticResource PlateBoxStyle}" ToolTip="WaitArea2">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource WaitAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock Style="{StaticResource PlateTextStyle}" Text="WaitArea #2" />
+                                        </Grid>
+                                        <Grid>
+                                            <Border
+                                                Margin="0,0,0,11"
+                                                Style="{StaticResource PlateBoxStyle}"
+                                                ToolTip="WaitArea1">
+                                                <hc:Interaction.Triggers>
+                                                    <hc:EventTrigger EventName="MouseLeftButtonDown">
+                                                        <hc:EventToCommand Command="{Binding Data.DoubleCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                    <hc:EventTrigger EventName="MouseLeave">
+                                                        <hc:EventToCommand Command="{Binding Data.MouseLeaveCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                                                    </hc:EventTrigger>
+                                                </hc:Interaction.Triggers>
+                                                <ContentControl ContentTemplate="{StaticResource WaitAreaTemplate}" IsHitTestVisible="False" />
+                                            </Border>
+                                            <TextBlock
+                                                Margin="0"
+                                                Style="{StaticResource PlateTextStyle}"
+                                                Text="WaitArea #1" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </Canvas>
+                        </Viewbox>
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Grid.Resources>
+                                <Style x:Key="IconViewboxStyle" TargetType="Viewbox">
+                                    <Setter Property="Height" Value="30" />
+                                    <Setter Property="Stretch" Value="Uniform" />
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Setter Property="Margin" Value="0,0,-15,0" />
+                                </Style>
+
+                                <DataTemplate x:Key="IconTemplate">
+                                    <Canvas Width="1024" Height="1024">
+                                        <!--<Path
+                                            x:Name="Path1"
+                                            Data="M509.41 458.95c16.9 0 30.72 6.15 43.01 16.9 12.28 12.28 16.89 26.11 18.43 43 0 16.9-6.15 30.72-18.43 43.01-12.29 10.75-26.11 16.89-43.01 16.89-15.36 0-29.18-6.14-39.93-16.89h-1.54c-12.29-13.82-16.89-27.65-16.89-43.01 0-16.89 6.14-30.72 16.89-43 12.29-12.29 26.11-18.43 41.47-16.9z m-27.65 59.9c0 7.68 3.08 13.83 7.68 19.97 6.15 4.61 12.29 7.68 19.97 7.68s15.36-3.07 21.5-7.68c4.61-6.14 7.68-12.29 7.68-19.97s-3.07-15.36-7.68-21.5c-6.14-6.14-12.28-9.22-21.5-7.68-7.68 0-13.82 1.54-19.97 7.68-6.14 6.14-9.21 12.29-7.68 21.5z"
+                                            Fill="#EF5851"
+                                            Stroke="#EF5851"
+                                            StrokeThickness="20" />
+                                        <Path
+                                            x:Name="Path2"
+                                            Data="M72.93 377.41c6.05-40.85 21.18-80.19 43.88-118.01 24.2-37.82 52.95-65.05 84.72-83.21 87.74-45.39 164.9-31.77 232.98 40.85 19.67 22.69 37.82 48.41 51.44 78.67 16.64 36.31 25.72 69.59 27.23 99.85 0 4.53 1.51 7.56 4.54 7.56 6.05 0 9.07-3.03 12.1-7.56 7.56-18.15 10.59-39.34 9.08-60.52 0-27.23-6.05-51.44-18.15-75.64-28.74-51.44-27.23-98.33 6.05-140.7 30.26-40.85 72.62-57.49 124.06-51.44 42.36 6.05 81.69 21.18 118 43.87 39.34 24.21 66.57 51.44 83.21 84.72 45.39 87.75 31.77 166.42-40.85 232.98-22.69 19.66-48.41 37.82-78.67 52.95-34.8 16.64-68.08 24.21-99.85 27.23-4.54 0-7.57 1.52-7.57 6.06 0 4.53 3.03 7.56 7.57 9.07 48.41 16.64 93.8 13.61 134.65-9.07h1.51c51.44-28.75 98.34-25.72 140.7 6.05 40.85 31.77 57.49 72.61 49.93 124.06-6.05 40.85-21.18 80.18-43.87 118-24.21 39.33-52.95 66.57-86.23 83.2-87.74 46.9-164.9 33.28-231.47-39.33-21.18-21.18-37.82-48.41-52.95-78.67-16.64-34.79-25.72-68.08-27.23-99.85 0-4.54-1.52-7.56-6.05-7.56-4.53 0-7.57 3.02-9.07 7.56-16.64 48.41-13.62 93.8 9.07 136.16 28.75 51.44 25.72 98.34-6.05 140.7-31.77 40.85-72.61 57.48-124.06 51.44-40.85-6.06-81.83-18.64-118-43.87-27.01-18.84-13.12-44.37 16.64-30.26 33.28 21.18 68.07 34.79 105.9 39.33 39.34 6.05 72.62-7.57 95.31-37.82 24.21-33.28 25.72-69.59 4.54-108.92v-1.51c-28.74-49.92-31.77-102.87-12.1-161.87 7.56-19.67 19.66-28.75 39.33-27.23 21.18 0 33.28 12.1 33.28 37.82 1.51 28.74 9.08 57.48 24.2 87.74 13.62 28.75 28.75 51.44 46.9 71.11 55.98 62.03 122.54 72.62 196.67 33.28 27.23-15.13 52.95-37.82 72.62-72.62 21.18-33.28 34.8-68.08 39.34-105.9 6.05-39.33-7.57-72.62-37.82-96.82-33.28-24.2-69.59-25.72-108.93-4.54-49.92 28.75-102.87 31.77-158.85 12.1-19.67-7.57-28.74-19.67-27.23-39.33 0-21.18 12.1-33.28 37.82-33.28 27.23-1.52 57.49-9.08 87.75-22.69 27.23-13.62 51.44-28.74 72.62-48.41 60.52-55.98 72.62-121.03 33.28-196.67-15.13-27.23-37.82-51.44-72.62-72.62-33.28-21.18-69.6-33.28-105.9-39.33-39.33-6.06-71.11 7.56-95.31 39.33-24.21 33.28-25.72 69.6-3.02 108.93 15.13 27.23 22.69 57.49 22.69 89.26 0 25.72-3.02 49.93-12.1 72.62-7.56 19.67-21.18 28.75-40.85 27.23-21.18 0-33.28-12.11-33.28-37.82-1.52-27.23-9.08-57.49-24.21-87.74-13.61-27.23-28.74-51.44-45.39-72.62-59-62.03-124.05-72.61-198.18-34.79-28.75 15.13-52.95 39.33-74.13 72.62-21.18 33.28-34.8 69.6-39.34 105.9-6.05 39.33 7.57 72.61 37.82 96.82 33.28 24.2 69.59 25.72 108.93 3.02 27.23-15.13 57.49-22.69 89.26-22.69 24.2 0 48.41 4.54 71.11 12.11 19.66 7.56 28.74 21.18 27.23 39.33 0 21.18-12.1 33.28-37.82 33.28-28.74 1.52-57.49 9.08-87.74 24.21-28.74 13.61-56.31 34.03-71.11 46.9-14.8 12.87-36.23 0.32-21.18-18.15 17.59-16.5 48.41-37.82 78.67-52.95 34.79-16.64 68.08-24.2 99.85-27.23 4.54 0 7.57-1.52 7.57-4.54 0-4.54-3.03-9.08-7.57-10.59-19.67-7.57-39.34-10.6-60.52-10.6-27.23 0-51.44 7.57-74.13 19.67-51.44 28.74-98.33 27.23-142.21-6.05-37.85-33.31-54.49-74.16-48.44-125.59z"
+                                            Fill="#EF5851"
+                                            Stroke="#EF5851"
+                                            StrokeThickness="10" />-->
+                                        <Path
+                                            x:Name="Path3"
+                                            Data="M410.22 737.4c0-10.77-2.63-18.01-7.88-21.73-5.25-3.72-13.52-5.58-24.8-5.58-5.13 0-13.2 0.06-24.23 0.19-11.02 0.13-22.75 0.19-35.18 0.19s-24.54 0.06-36.34 0.19c-11.79 0.13-21.15 0.19-28.07 0.19-9.74 0.25-17.43-0.58-23.07-2.5-5.64-1.92-8.46-6.34-8.46-13.27 0-5.13-0.19-11.21-0.58-18.26-0.39-7.05-0.58-13.14-0.58-18.27-0.25-8.97-2.82-14.68-7.69-17.11-4.87-2.43-11.02-0.58-18.46 5.58-7.69 6.15-16.66 13.46-26.92 21.92-10.25 8.46-20.89 17.11-31.92 25.95-11.02 8.85-21.79 17.56-32.3 26.15-10.51 8.59-19.87 16.09-28.07 22.49-7.44 6.15-11.22 11.98-11.34 17.5-0.13 5.51 3.4 11.22 10.58 17.11 7.43 6.15 16.21 13.2 26.34 21.15 10.13 7.95 20.64 16.15 31.53 24.61 10.9 8.46 21.6 16.85 32.11 25.19 10.51 8.33 19.87 15.7 28.07 22.11 8.97 7.18 16.34 9.87 22.11 8.08 5.77-1.79 8.52-7.31 8.27-16.54v-20.38c0-3.84 0.06-7.63 0.19-11.34 0.13-3.72 0.19-7.11 0.19-10.19 0-6.41 1.92-10.45 5.77-12.11 3.84-1.67 9.1-2.5 15.77-2.5 7.43 0 17.18-0.06 29.23-0.19s24.61-0.19 37.68-0.19 25.76-0.06 38.07-0.19c12.31-0.13 22.3-0.19 29.99-0.19 3.33 0 6.79-0.32 10.38-0.96 3.59-0.64 6.86-1.86 9.8-3.65 2.95-1.8 5.32-4.42 7.11-7.88s2.69-8.14 2.69-14.04c0-6.92 0.06-13.59 0.19-19.99 0.15-6.42 0.08-13.6-0.18-21.54z m0 0"
+                                            Fill="#EF5851" />
+                                        <Path Data="M80.04,487.24c-3.1,1.79-5.73,4.27-7.7,7.24L3.98,597.3c-4.9,7.37-5.21,16.87-.8,24.54,4.41,7.67,12.78,12.18,21.62,11.66l123.8-7.38c8.09-.48,15.34-5.12,19.17-12.27,3.83-7.14,3.68-15.75-.4-22.75l-12.55-21.63c93.18-28.59,159.67-17.64,254.72,22.83l1.02.43,5.53,2.38,17.74,7.55c9.37,3.94,17.15,7.12,24.65,10.04,86.81,33.46,155.14,31.34,244.81-22.12,6.35-3.77,10.93-9.91,12.73-17.08,1.8-7.16.68-14.75-3.13-21.07-7.94-13.18-25.16-17.46-38.4-9.55-73.78,43.98-124.16,45.57-195.73,17.92-6.91-2.64-14.16-5.6-23.04-9.34-5.17-2.18-23.4-9.98-24.11-10.29-110.59-47.1-191.75-58.73-305.41-20.99l-14.29-24.5c-6.47-11.13-20.73-14.91-31.87-8.44h0Z" Fill="#211613" />
+
+                                    </Canvas>
+                                    <!--<Canvas Width="736.88" Height="655.84">
+                                    -->
+                                    <!--  三条波浪线  -->
+                                    <!--
+                                        <Path Fill="#211613" Data="M80.04,487.24c-3.1,1.79-5.73,4.27-7.7,7.24L3.98,597.3c-4.9,7.37-5.21,16.87-.8,24.54,4.41,7.67,12.78,12.18,21.62,11.66l123.8-7.38c8.09-.48,15.34-5.12,19.17-12.27,3.83-7.14,3.68-15.75-.4-22.75l-12.55-21.63c93.18-28.59,159.67-17.64,254.72,22.83l1.02.43,5.53,2.38,17.74,7.55c9.37,3.94,17.15,7.12,24.65,10.04,86.81,33.46,155.14,31.34,244.81-22.12,6.35-3.77,10.93-9.91,12.73-17.08,1.8-7.16.68-14.75-3.13-21.07-7.94-13.18-25.16-17.46-38.4-9.55-73.78,43.98-124.16,45.57-195.73,17.92-6.91-2.64-14.16-5.6-23.04-9.34-5.17-2.18-23.4-9.98-24.11-10.29-110.59-47.1-191.75-58.73-305.41-20.99l-14.29-24.5c-6.47-11.13-20.73-14.91-31.87-8.44h0Zm0-231.81c-3.1,1.79-5.73,4.27-7.7,7.27L3.98,365.51c-4.88,7.37-5.19,16.86-.78,24.52,4.41,7.66,12.77,12.17,21.59,11.65l123.8-7.38c8.08-.48,15.33-5.12,19.15-12.26,3.82-7.13,3.68-15.74-.39-22.74l-12.55-21.66c93.18-28.59,159.67-17.61,254.72,22.86.07,0,.43.18,1.02.41l5.53,2.38,3.15,1.36,6.71,2.87,7.89,3.33c9.37,3.97,17.15,7.14,24.65,10.03,86.81,33.49,155.14,31.34,244.81-22.09,6.36-3.77,10.94-9.92,12.75-17.09,1.8-7.16.67-14.75-3.15-21.08-7.94-13.18-25.16-17.46-38.4-9.55-73.78,43.98-124.16,45.57-195.73,17.95-6.91-2.66-14.16-5.63-23.04-9.37-5.17-2.18-23.4-9.99-24.11-10.29-110.59-47.08-191.75-58.7-305.41-20.99l-14.29-24.5c-6.47-11.13-20.73-14.91-31.87-8.45h0Zm0-231.78c-3.1,1.79-5.73,4.27-7.7,7.24L3.98,133.71c-4.9,7.36-5.21,16.87-.8,24.54,4.41,7.67,12.78,12.18,21.62,11.65l123.8-7.4c8.08-.48,15.33-5.12,19.15-12.26,3.82-7.13,3.68-15.74-.39-22.73l-12.55-21.63c93.18-28.6,159.67-17.64,254.72,22.84.34.14.68.29,1.02.43l5.53,2.36,3.15,1.36,6.71,2.87,7.89,3.33c9.37,3.97,17.15,7.17,24.65,10.04,86.81,33.48,155.14,31.36,244.81-22.09,6.35-3.77,10.93-9.92,12.73-17.08,1.8-7.16.68-14.74-3.13-21.07-7.94-13.18-25.16-17.46-38.4-9.55-73.78,43.96-124.16,45.57-195.73,17.92-6.91-2.64-14.16-5.61-23.04-9.34l-24.11-10.29C321.01,30.48,239.86,18.86,126.19,56.6l-14.29-24.52c-6.47-11.13-20.73-14.91-31.87-8.45v.03Z"/>
+
+                                    -->
+                                    <!--  垂直线  -->
+                                    <!--
+                                        <Path Stroke="#211613" StrokeThickness="120" StrokeMiterLimit="10"
+              Data="M666.88,40 L666.88,655.84"/>
+                                    </Canvas>-->
+                                </DataTemplate>
+                            </Grid.Resources>
+
+                            <Viewbox Grid.Row="1" Style="{StaticResource IconViewboxStyle}">
+                                <ContentControl ContentTemplate="{StaticResource IconTemplate}" />
+                            </Viewbox>
+                            <Viewbox Grid.Row="2" Style="{StaticResource IconViewboxStyle}">
+                                <ContentControl ContentTemplate="{StaticResource IconTemplate}" />
+                            </Viewbox>
+                            <Viewbox Grid.Row="3" Style="{StaticResource IconViewboxStyle}">
+                                <ContentControl ContentTemplate="{StaticResource IconTemplate}" />
+                            </Viewbox>
+                            <Viewbox Grid.Row="4" Style="{StaticResource IconViewboxStyle}">
+                                <ContentControl ContentTemplate="{StaticResource IconTemplate}" />
+                            </Viewbox>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" Visibility="{Binding Is3DMode, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                <helix:HelixViewport3D
+                    x:Name="viewPort3d"
+                    BorderBrush="{StaticResource CanvasBackgroundColor}"
+                    BorderThickness="2"
+                    CoordinateSystemHeight="150"
+                    CoordinateSystemHorizontalPosition="Right"
+                    CoordinateSystemLabelForeground="Black"
+                    CoordinateSystemVerticalPosition="Center"
+                    CoordinateSystemWidth="150"
+                    IsManipulationEnabled="True"
+                    IsViewCubeEdgeClicksEnabled="True"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    RenderOptions.EdgeMode="Unspecified"
+                    RotationSensitivity="0.1"
+                    ShowCameraInfo="False"
+                    ShowCoordinateSystem="False"
+                    ShowFrameRate="False"
+                    ViewCubeHeight="150"
+                    ViewCubeVerticalPosition="Bottom"
+                    ViewCubeWidth="150"
+                    ZoomSensitivity="0.1">
+                    <helix:HelixViewport3D.Background>
+                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                            <GradientStop Offset="0" Color="#9180accf" />
+                            <GradientStop Offset="1" Color="#ADbbf6fe" />
+                        </LinearGradientBrush>
+                    </helix:HelixViewport3D.Background>
+                    <ModelVisual3D x:Name="ModelVisual3D" Content="{Binding Model}" />
+                    <helix:GridLinesVisual3D
+                        Width="16000"
+                        Fill="Transparent"
+                        Length="16000"
+                        MajorDistance="400"
+                        MinorDistance="100"
+                        Thickness="1.5" />
+                    <helix:SunLight />
+
+                </helix:HelixViewport3D>
+                <Button
+                    Width="100"
+                    Height="50"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="Button_Click"
+                    Content="Home">
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                            <GradientStop Offset="0" Color="#9180accf" />
+                            <GradientStop Offset="1" Color="#ADbbf6fe" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                CornerRadius="12">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

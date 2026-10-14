@@ -1,0 +1,89 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.Library.VariableTextInput"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:validationRule="clr-namespace:AE.MatX.Startup.ValidationRule"
+    d:DesignHeight="50"
+    d:DesignWidth="500"
+    mc:Ignorable="d">
+    <Grid>
+        <TextBox
+            x:Name="InputTextBox"
+            VerticalContentAlignment="Center"
+            BorderBrush="{Binding ErrorBorderBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            FontFamily="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            PreviewKeyDown="InputTextBox_PreviewKeyDown"
+            Style="{StaticResource BaseTextBoxStyle}"
+            TextChanged="InputTextBox_TextChanged">
+            <TextBox.Text>
+                <Binding
+                    Mode="TwoWay"
+                    Path="Text"
+                    RelativeSource="{RelativeSource AncestorType=UserControl}"
+                    UpdateSourceTrigger="PropertyChanged">
+                    <Binding.ValidationRules>
+                        <validationRule:VariableValidationRule x:Name="validationRule" />
+                    </Binding.ValidationRules>
+                </Binding>
+            </TextBox.Text>
+        </TextBox>
+
+        <Popup
+            x:Name="SuggestionPopup"
+            IsOpen="True"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=InputTextBox}"
+            StaysOpen="False">
+            <ListBox
+                x:Name="SuggestionListBox"
+                MaxHeight="150"
+                Background="White"
+                BorderBrush="LightGray"
+                BorderThickness="1">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border
+                                        x:Name="Bd"
+                                        Padding="0"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <!--  鼠标悬停效果  -->
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#FFD8D8D8" />
+                                        </Trigger>
+                                        <!--  选中状态效果  -->
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                                            <Setter TargetName="Bd" Property="TextElement.Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Background="Transparent" MouseDown="SuggestionListBox_OnMouseDown">
+                            <TextBlock Background="Transparent" Text="{Binding}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Popup>
+    </Grid>
+</UserControl>

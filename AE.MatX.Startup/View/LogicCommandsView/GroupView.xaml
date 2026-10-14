@@ -1,0 +1,136 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.LogicCommandsView.GroupView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Library="clr-namespace:AE.MatX.Startup.Library"
+    xmlns:behaviors="clr-namespace:AE.MatX.Startup.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:enum="clr-namespace:WindowBusiness.Model;assembly=WindowBusiness"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:ig="http://schemas.infragistics.com/xaml"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View.LogicCommandsView"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    xmlns:utility="clr-namespace:AE.MatX.Startup.Utility"
+    d:DesignHeight="200"
+    d:DesignWidth="500"
+    prism:ViewModelLocator.AutoWireViewModel="False"
+    Background="{StaticResource CanvasBackgroundColor}"
+    Focusable="True"
+    MouseDown="UserControl_MouseDown"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <utility:BindingProxy x:Key="MainVMProxy" Data="{Binding}" />
+    </UserControl.Resources>
+    <hc:Interaction.Behaviors>
+        <behaviors:SetFocusBehavior ShouldFocus="{Binding ShouldFocus, Mode=TwoWay}" />
+    </hc:Interaction.Behaviors>
+    <hc:Interaction.Triggers>
+        <hc:EventTrigger EventName="LostFocus">
+            <hc:EventToCommand Command="{Binding IsCheckCommand}" />
+        </hc:EventTrigger>
+        <hc:EventTrigger EventName="KeyDown">
+            <hc:EventToCommand Command="{Binding HandleKeyDownCommand}" PassEventArgsToCommand="True" />
+        </hc:EventTrigger>
+    </hc:Interaction.Triggers>
+    <Border x:Name="DragBor">
+        <Expander
+            x:Name="GroupExpander"
+            ExpandDirection="Down"
+            SnapsToDevicePixels="True"
+            Style="{StaticResource ExpanderStyle}">
+            <Expander.ContextMenu>
+                <ContextMenu>
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="{x:Static enum:MenuType.UpMove}"
+                        Header="Up Move(Ctrl+↑)" />
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="{x:Static enum:MenuType.DownMove}"
+                        Header="Down Move(Ctrl+↓)" />
+                    <Separator />
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="{x:Static enum:MenuType.Copy}"
+                        Header="Copy(Ctrl+C)" />
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="{x:Static enum:MenuType.Paste}"
+                        Header="Paste(Ctrl+V)" />
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="{x:Static enum:MenuType.Delete}"
+                        Header="Delete(Del)" />
+                </ContextMenu>
+            </Expander.ContextMenu>
+            <Expander.HeaderTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <Image
+                            Width="24"
+                            Height="24"
+                            Source="/Resources/Images/1.png" />
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            FontWeight="Bold"
+                            Text="{Binding Converter={StaticResource Localization}, ConverterParameter='GroupTitle'}" />
+                    </StackPanel>
+                </DataTemplate>
+            </Expander.HeaderTemplate>
+
+            <Border Background="Transparent">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border
+                        Grid.Column="1"
+                        Background="{StaticResource DefaultWhiteColor}"
+                        BorderBrush="{StaticResource DefaultBorderBrush}"
+                        BorderThickness="{StaticResource UnfoldBorderWidth}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="28" />
+                                <RowDefinition Height="8" />
+                            </Grid.RowDefinitions>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+
+                            <Library:InputField
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                FontFamily="{StaticResource DefaultFontFamily}"
+                                Label="Comment"
+                                LabelColumnWidth="84.797"
+                                Placeholder="Please Enter.."
+                                Text="{Binding Comment, Mode=TwoWay}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+            <ig:DragDropManager.DragSource>
+                <ig:DragSource DragChannels="ChannelA,ChannelB" IsDraggable="True">
+                    <hc:Interaction.Triggers>
+                        <hc:EventTrigger EventName="Drop">
+                            <hc:EventToCommand Command="{Binding Data.RightDragDropCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                        <hc:EventTrigger EventName="DragOver">
+                            <hc:EventToCommand Command="{Binding Data.RightDragOverCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
+                        </hc:EventTrigger>
+                    </hc:Interaction.Triggers>
+                </ig:DragSource>
+            </ig:DragDropManager.DragSource>
+            <ig:DragDropManager.DropTarget>
+                <ig:DropTarget DropChannels="ChannelA,ChannelB" IsDropTarget="True" />
+            </ig:DragDropManager.DropTarget>
+        </Expander>
+    </Border>
+</UserControl>

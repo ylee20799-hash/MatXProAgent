@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Action\**" />
+	  <EmbeddedResource Remove="Action\**" />
+	  <None Remove="Action\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\AE.MatX.Common\AE.MatX.Common.csproj" />
+	  <ProjectReference Include="..\AE.MatX.Communicate\AE.MatX.Communicate.csproj" />
+	  <ProjectReference Include="..\AE.MatX.DataAccess\AE.MatX.DataAccess.csproj" />
+	  <ProjectReference Include="..\AE.MatX.DeviceFactory\AE.MatX.DeviceFactory.csproj" />
+	  <ProjectReference Include="..\AE.MatX.HardWare\AE.MatX.HardWare.csproj" />
+	  <ProjectReference Include="..\AE.MatX.Model\AE.MatX.Model.csproj" />
+	  <ProjectReference Include="..\AE.MatX.Utility\AE.MatX.Utility.csproj" />
+	</ItemGroup>
+
+</Project>

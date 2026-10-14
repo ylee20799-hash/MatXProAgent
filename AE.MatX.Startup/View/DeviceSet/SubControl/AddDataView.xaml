@@ -1,0 +1,136 @@
+﻿<UserControl
+    x:Class="AE.MatX.Startup.View.DeviceSet.AddDataView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AE.MatX.Startup.View.DeviceSet"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:Name="arrayDataView"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style BasedOn="{StaticResource RoundButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Width" Value="80" />
+            <Setter Property="MaxWidth" Value="80" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="Foreground" Value="{StaticResource StandardFontColor}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor1}" />
+            <Setter Property="FontSize" Value="{StaticResource StandardFontSize}" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect
+                        BlurRadius="8"
+                        Direction="270"
+                        Opacity="0.4"
+                        ShadowDepth="2"
+                        Color="Black" />
+                </Setter.Value>
+            </Setter>
+            <!--<Setter Property="LayoutTransform">
+                <Setter.Value>
+                    <RotateTransform Angle="90" />
+                </Setter.Value>
+            </Setter>-->
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Border Grid.ColumnSpan="2" Style="{StaticResource DefaultBorder}" />
+        <StackPanel
+            Grid.Row="1"
+            Margin="0,10"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                Margin="5"
+                Command="{Binding TransferCommand, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+                CommandParameter="{Binding TransferParameter, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+                Content="Transfer"
+                Visibility="{Binding TransferButtonVisible, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}" />
+            <Button
+                Margin="5"
+                Command="{Binding SaveCommand, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+                CommandParameter="{Binding SaveParameter, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+                Content="Save"
+                Visibility="{Binding SaveButtonVisible, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <DataGrid
+            x:Name="MyDataGrid"
+            Grid.Column="1"
+            AlternatingRowBackground="#F2F2F2"
+            AutoGenerateColumns="False"
+            Background="#FFFFFF"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            CanUserReorderColumns="False"
+            CanUserResizeColumns="True"
+            CanUserResizeRows="False"
+            CanUserSortColumns="False"
+            ColumnHeaderStyle="{StaticResource ArrayDataGridColumnHeaderStyle}"
+            GridLinesVisibility="None"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            ItemsSource="{Binding DataSource, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+            MouseDoubleClick="MyDataGrid_OnMouseDoubleClick"
+            RowBackground="Transparent"
+            RowStyle="{StaticResource ArrayDataGridRow}"
+            SelectedItem="{Binding DataItem, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+            SelectionMode="Single"
+            SelectionUnit="FullRow">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="*" Header="IsEnable">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <!--<TextBlock
+                                         Text="{Binding IsEnable,Mode=TwoWay}"
+                                VerticalAlignment="Center"
+                                         HorizontalAlignment="Center"/>-->
+                            <RadioButton
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                GroupName="DataGridRadioGroup"
+                                IsChecked="{Binding IsEnable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Number}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="Site/Level" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding X}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="X" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Y}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="Y" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Z}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="Z" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding R}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="Ratation(°)" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding G2}"
+                    CellStyle="{StaticResource ArrayDataGridCell}"
+                    Header="Grip" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </Grid>
+</UserControl>
