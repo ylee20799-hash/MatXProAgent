@@ -1,0 +1,22 @@
+# Visual Studio local state
+.vs/
+
+# .NET intermediate files and build outputs
+**/obj/
+**/bin/**
+
+# Keep directories traversable for the runtime-resource exceptions below.
+!**/bin/**/
+
+# External runtime inputs currently stored only in output directories.
+!AE.MatX.Startup/bin/Debug/net8.0-windows/MatX-Scheduler/**
+!AE.MatX.Startup/bin/Debug/net8.0-windows/3D_Models/**
+!AE.MatX.Startup/bin/Debug/net8.0-windows/WorkTable.STL
+!AE.MatX.Startup/bin/Debug/net8.0-windows/Syncfusion.Shared.Base.dll
+!AE.MatX.Startup/bin/Debug/net8.0-windows/Syncfusion.Shared.Windows.dll
+!**/bin/**/zlgcan.dll
+!**/bin/**/kerneldlls/**
+
+# Confirmed scheduler logs and regenerated output, not runtime inputs.
+AE.MatX.Startup/bin/Debug/net8.0-windows/MatX-Scheduler/*.log
+AE.MatX.Startup/bin/Debug/net8.0-windows/MatX-Scheduler/outputs/Scheduling_String.gen
