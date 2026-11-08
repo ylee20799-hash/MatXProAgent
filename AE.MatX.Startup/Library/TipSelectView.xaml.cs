@@ -37,6 +37,8 @@ namespace AE.MatX.Startup.Library
             get { return (HashSet<int>)GetValue(SelectTipsProperty); }
             set { SetValue(SelectTipsProperty, value); }
         }
+        public event EventHandler? TipsSelectionChanged;
+
         /// <summary>
         /// 初始化吸头选择视图的新实例
         /// </summary>
@@ -56,11 +58,13 @@ namespace AE.MatX.Startup.Library
             {
                 if (checkBox.IsChecked == true)
                 {
-                    SelectTips.Add(Convert.ToInt32(checkBox.DataContext));                }
+                    SelectTips.Add(Convert.ToInt32(checkBox.DataContext));
+                }
                 else
                 {
                     SelectTips.Remove(Convert.ToInt32(checkBox.DataContext));
                 }
+                TipsSelectionChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 

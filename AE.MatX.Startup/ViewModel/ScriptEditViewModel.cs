@@ -151,22 +151,6 @@ namespace AE.MatX.Startup.ViewModel
                 }
 
             };
-            DelegateCenterUI.LeftDrop = (DropEventArgs e) =>
-            {
-                LeftDrop(e);
-            };
-            DelegateCenterUI.LeftDropOver = (DragDropMoveEventArgs e) =>
-            {
-                LeftDropOver(e);
-            };
-            DelegateCenterUI.RightDrop = (DropEventArgs e) =>
-            {
-                RightDrop(e);
-            };
-            DelegateCenterUI.RightDropOver = (DragDropMoveEventArgs e) =>
-            {
-                RightDropOver(e);
-            };
             DelegateInit();
             //AppSession.Instance[0].ScriptContext.CurrentScripUid = Uid;
         }
@@ -737,7 +721,7 @@ namespace AE.MatX.Startup.ViewModel
                     if (targetNode is GetTipsViewModel)
                     {
                         var keys = AppSession.Instance[0].TipsClassInfo
-    .Where(x => x.Value.Uid == x.Value.Uid)
+    .Where(x => x.Value.Uid == targetNode.Uid)
     .Select(x => x.Key)
     .ToList();
                         foreach (var key in keys)
@@ -1748,7 +1732,7 @@ namespace AE.MatX.Startup.ViewModel
                         }
                     }
                     RightDropRemove(fatherItem, DataContext);
-                    TreeNodes.Insert(index, DataContext);
+                    scriptEditViewModel.TreeNodes.Insert(index, DataContext);
                     break;
             }
         }
@@ -1777,7 +1761,7 @@ namespace AE.MatX.Startup.ViewModel
                     ifViewModel1.Children.Remove(DataContext);
                     break;
                 case ScriptEditViewModel scriptEditViewModel:
-                    TreeNodes.Remove(DataContext);
+                    scriptEditViewModel.TreeNodes.Remove(DataContext);
                     break;
             }
         }
@@ -1978,7 +1962,7 @@ namespace AE.MatX.Startup.ViewModel
                             getelement2.Margin = new System.Windows.Thickness(0, 0, 0, 0);
                         }
                     }
-                    TreeNodes.Insert(index2, sourceControlClone);
+                    scriptEditViewModel.TreeNodes.Insert(index2, sourceControlClone);
                     break;
                 default:
                     Debug.WriteLine("Dropped on unknown type");

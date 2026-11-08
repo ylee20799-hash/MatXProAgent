@@ -48,6 +48,30 @@ namespace AE.MatX.Service.DeviceService
             collisionAvoidanceManager = _collisionAvoidanceManager;
         }
 
+        private Task<MethodResult<bool>> RunBusiness(Func<Task<MethodResult<bool>>> execute)
+        {
+            return collisionAvoidanceManager.ExecuteBusinessAsync(ArmType.Gripper, async () =>
+            {
+                var context = AppSession.Instance[0].CanContext;
+                if (!context.HasGripperZSafe || !float.IsFinite(context.GripperZSafe))
+                    return MethodResult<bool>.Fail("未配置有效的抓手Z安全位置，禁止开始运动");
+                var result = await execute();
+                if (!result.IsSuccessful) return result;
+                var position = gripperDevice.GetZAxis();
+                if (!context.HasGripperZSafe || !float.IsFinite(context.GripperZSafe)
+                    || !position.IsSuccessful || !float.IsFinite(position.Data)
+                    || Math.Abs(position.Data - context.GripperZSafe) >= ZPositionTolerance)
+                    return MethodResult<bool>.Fail("抓手业务结束后无法确认Z安全位置，禁止被动避让，请重新初始化");
+                return result;
+            });
+        }
+
+        public Task<MethodResult<bool>> MoveArmExecute(string labWareName)
+            => RunBusiness(() => MoveArmExecuteCore(labWareName));
+
+        public Task<MethodResult<bool>> TransferExecute(string pickUpPosition, string pickUpTtype, int pickUpPoint, string placeMentPosition, string placeMentTtype, int placeMentPoint)
+            => RunBusiness(() => TransferExecuteCore(pickUpPosition, pickUpTtype, pickUpPoint, placeMentPosition, placeMentTtype, placeMentPoint));
+
         #region 主要函数
 
         /// <summary>
@@ -71,12 +95,12 @@ namespace AE.MatX.Service.DeviceService
         /// 移动机械臂执行
         /// </summary>
         /// <param name="labWareName">实验器皿名称</param>
-        public async Task<MethodResult<bool>> MoveArmExecute(string labWareName)
+        private async Task<MethodResult<bool>> MoveArmExecuteCore(string labWareName)
         {
             try
             {
                 var coordinate = GetFirstGlassCoordinate(labWareName);
-                var result = ZAxisWithSafeRetract(30, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                var result = ZAxisWithSafeRetract(AppSession.Instance[0].CanContext.GripperZSafe, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (result.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
@@ -85,17 +109,20 @@ namespace AE.MatX.Service.DeviceService
                 if (!result.IsSuccessful)
                     return MethodResult<bool>.Fail("Z轴移动失败" + $",{result.Msg}", result.Code);
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Gripper, coordinate.X, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => gripperDevice.YAxis(coordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed));
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return gripperDevice.YAxis(coordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed); });
+                await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
                 var yResult = yTask.Result;
                 if (!xResult.IsSuccessful)
                     return MethodResult<bool>.Fail("X轴移动失败" + $",{xResult.Msg}");
                 if (!yResult.IsSuccessful)
                     return MethodResult<bool>.Fail("Y轴移动失败" + $",{yResult.Msg}");
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 result = gripperDevice.RAxis(coordinate.R, (short)AppSession.Instance[0].CanContext.GripperRSpeed);
                 if (!result.IsSuccessful)
                     return MethodResult<bool>.Fail("R轴移动失败" + $",{result.Msg}");
 
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 result = gripperDevice.GAxis(coordinate.G1, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!result.IsSuccessful)
                     return MethodResult<bool>.Fail("G轴移动失败" + $",{result.Msg}");
@@ -116,14 +143,14 @@ namespace AE.MatX.Service.DeviceService
         /// <param name="placeMentPosition">放置处理位置</param>
         /// <param name="placeMentTtype">放置处理目标类型</param>
         /// <param name="placeMentPoint">放置处理点</param>
-        public async Task<MethodResult<bool>> TransferExecute(string pickUpPosition, string pickUpTtype, int pickUpPoint, string placeMentPosition, string placeMentTtype, int placeMentPoint)
+        private async Task<MethodResult<bool>> TransferExecuteCore(string pickUpPosition, string pickUpTtype, int pickUpPoint, string placeMentPosition, string placeMentTtype, int placeMentPoint)
         {
             try
             {
                 var startCoordinate = GetCoordinate(pickUpPosition, pickUpTtype, pickUpPoint);
                 var endCoordinate = GetCoordinate(placeMentPosition, placeMentTtype, placeMentPoint);
 
-                var startresult = ZAxisWithSafeRetract(30, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                var startresult = ZAxisWithSafeRetract(AppSession.Instance[0].CanContext.GripperZSafe, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (startresult.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
@@ -134,8 +161,9 @@ namespace AE.MatX.Service.DeviceService
 
                 /* 抓取动作*/
                 var xStartTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Gripper, startCoordinate.X, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yStartTask = Task.Run(() => gripperDevice.YAxis(startCoordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed));
-                var rStartTask = Task.Run(() => gripperDevice.RAxis(startCoordinate.R, (short)AppSession.Instance[0].CanContext.GripperRSpeed));
+                var yStartTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return gripperDevice.YAxis(startCoordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed); });
+                var rStartTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return gripperDevice.RAxis(startCoordinate.R, (short)AppSession.Instance[0].CanContext.GripperRSpeed); });
+                await Task.WhenAll(xStartTask, yStartTask, rStartTask);
                 var xStartResult = xStartTask.Result;
                 var yStartResult = yStartTask.Result;
                 var rStartResult = rStartTask.Result;
@@ -157,6 +185,7 @@ namespace AE.MatX.Service.DeviceService
                 //if (!startresult.IsSuccessful)
                 //    return MethodResult<bool>.Fail("R轴移动失败" + $",{startresult.Msg}");
 
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 startresult = gripperDevice.GAxis(startCoordinate.G1, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!startresult.IsSuccessful)
                     return MethodResult<bool>.Fail("G轴移动失败" + $",{startresult.Msg}");
@@ -169,10 +198,11 @@ namespace AE.MatX.Service.DeviceService
                 }
                 if (!startresult.IsSuccessful)
                     return MethodResult<bool>.Fail("Z轴移动失败" + $",{startresult.Msg}", startresult.Code);
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 startresult = gripperDevice.GAxis(startCoordinate.G2, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!startresult.IsSuccessful)
                     return MethodResult<bool>.Fail("G轴移动失败" + $",{startresult.Msg}");
-                startresult = ZAxisWithSafeRetract(30, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                startresult = ZAxisWithSafeRetract(AppSession.Instance[0].CanContext.GripperZSafe, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (startresult.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
@@ -183,8 +213,9 @@ namespace AE.MatX.Service.DeviceService
 
                 /* 放置动作*/
                 var xEndTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Gripper, endCoordinate.X, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yEndTask = Task.Run(() => gripperDevice.YAxis(endCoordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed));
-                var rendTask = Task.Run(() => gripperDevice.RAxis(endCoordinate.R, (short)AppSession.Instance[0].CanContext.GripperRSpeed));
+                var yEndTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return gripperDevice.YAxis(endCoordinate.Y, (short)AppSession.Instance[0].CanContext.GripperYSpeed); });
+                var rendTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return gripperDevice.RAxis(endCoordinate.R, (short)AppSession.Instance[0].CanContext.GripperRSpeed); });
+                await Task.WhenAll(xEndTask, yEndTask, rendTask);
                 var xEndResult = xEndTask.Result;
                 var yEndResult = yEndTask.Result;
                 var rendResult = rendTask.Result;
@@ -215,10 +246,11 @@ namespace AE.MatX.Service.DeviceService
                 if (!endresult.IsSuccessful)
                     return MethodResult<bool>.Fail("Z轴移动失败" + $",{startresult.Msg}", endresult.Code);
 
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 endresult = gripperDevice.GAxis(endCoordinate.G1, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!endresult.IsSuccessful)
                     return MethodResult<bool>.Fail("G轴移动失败" + $",{startresult.Msg}");
-                endresult = ZAxisWithSafeRetract(30, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                endresult = ZAxisWithSafeRetract(AppSession.Instance[0].CanContext.GripperZSafe, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (endresult.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
@@ -247,7 +279,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         public async Task<MethodResult<bool>> GripperServiceInit()
         {
-            var isSuccess = gripperDevice.GripperInit();
+            var isSuccess = collisionAvoidanceManager.ExecuteInitialization(ArmType.Gripper, gripperDevice.GripperInit);
             if (!isSuccess.IsSuccessful)
             {
                 return MethodResult<bool>.Fail("初始化失败");
@@ -336,6 +368,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         private MethodResult<bool> ZAxisWithSafeRetract(float position, short velocity)
         {
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             var result = gripperDevice.ZAxis(position, velocity);
             if (result.IsSuccessful)
             {
@@ -361,6 +394,7 @@ namespace AE.MatX.Service.DeviceService
                 return MethodResult<bool>.Fail("未配置抓手Z轴安全位置，无法回撤");
             }
             /* 回撤直接调用底层ZAxis，不再经过包装，避免递归恢复 */
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             var retractResult = gripperDevice.ZAxis(AppSession.Instance[0].CanContext.GripperZSafe, velocity);
             if (!retractResult.IsSuccessful)
             {

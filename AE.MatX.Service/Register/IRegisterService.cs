@@ -69,6 +69,11 @@ namespace AE.MatX.Service.Register
         public void MainInitialize();
 
         /// <summary>
+        /// 在后台初始化主环境；失败返回具体原因，允许重试。
+        /// </summary>
+        public Task<MethodResult<bool>> MainInitializeAsync();
+
+        /// <summary>
         /// 继续运行脚本
         /// </summary>
         public void ContinueExecution();
@@ -87,6 +92,27 @@ namespace AE.MatX.Service.Register
         /// </summary>
         /// <param name="code">要执行的代码</param>
         public void StartExecution(string code);
+
+        /// <summary>
+        /// 节点通过运行门禁后通知其Uid。
+        /// </summary>
+        public event Action<string>? NodeExecuting;
+
+        /// <summary>
+        /// 当前执行结束时通知成功状态及具体结果。
+        /// </summary>
+        public event Action<bool, string>? ExecutionFinished;
+
+        /// <summary>
+        /// 无设备动作地检查完整配液流程的未完成项。
+        /// </summary>
+        public MethodResult<bool> CheckSolutionPreparationReadiness();
+
+        /// <summary>
+        /// 执行完整配液流程；阶段0准备、1配液、2封膜、3振荡、4完成。
+        /// 预检未通过时不执行设备动作，也不报告后续阶段。
+        /// </summary>
+        public Task<MethodResult<bool>> ExecuteSolutionPreparationAsync(string dispensingCode, float temperature, int speed, int duration, IProgress<int> progress);
         /// <summary>
         /// 移动Arm
         /// </summary>
@@ -95,6 +121,12 @@ namespace AE.MatX.Service.Register
         /// <param name="value"></param>
         /// <param name="tips"></param>
         public void MoveArm(ArmType armType, ArmMoveLocation armMoveLocation, float value, HashSet<int> tips = null);
+
+        /// <summary>
+        /// 设置抓手单轴使能状态，当前PLC地址为联调占位。
+        /// </summary>
+        public Task<MethodResult<bool>> SetGripperAxisEnabled(ArmMoveLocation axis, bool enabled);
+
         /// <summary>
         /// 获取系统状态
         /// </summary>

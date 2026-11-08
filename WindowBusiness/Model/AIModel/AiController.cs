@@ -1811,7 +1811,7 @@ namespace WindowBusiness.Model.AIModel
                 {
                     aspirateModel.SelectTips.Add(item.Index);
                     aspirateModel.SelectWell[group.Key.SourceWell]++;
-                    aspirateModel.Volumes.Add(item.Parameter.Volum);
+                    aspirateModel.Volumes.Add(ToRecipeVolume(item.Parameter.Volum));
                 }
 
                 recipeNodes.Add(aspirateModel);
@@ -1826,14 +1826,14 @@ namespace WindowBusiness.Model.AIModel
         {
             var destinationGroups = recipeParameters
                 .Select((param, index) => new { Parameter = param, Index = index })
-                .GroupBy(x => x.Parameter.DestinationLabware)
+                .GroupBy(x => new { x.Parameter.DestinationLabware, x.Parameter.DestinationWell })
                 .ToList();
 
             foreach (var group in destinationGroups)
             {
                 DispenseModel dispenseModel = new()
                 {
-                    LabWare = MapLabware(group.Key),
+                    LabWare = MapLabware(group.Key.DestinationLabware),
                     CurrentMode = InputMode.Multiple
                 };
 
@@ -1842,8 +1842,8 @@ namespace WindowBusiness.Model.AIModel
                 foreach (var item in group)
                 {
                     dispenseModel.SelectTips.Add(item.Index);
-                    dispenseModel.SelectWell[item.Parameter.DestinationWell] = 1;
-                    dispenseModel.Volumes.Add(item.Parameter.Volum);
+                    dispenseModel.SelectWell[item.Parameter.DestinationWell] = group.Count();
+                    dispenseModel.Volumes.Add(ToRecipeVolume(item.Parameter.Volum));
                 }
 
                 recipeNodes.Add(dispenseModel);
@@ -1854,6 +1854,13 @@ namespace WindowBusiness.Model.AIModel
         /// 映射实验器皿
         /// </summary>
         /// <param name="labware">实验器皿</param>
+        private static int ToRecipeVolume(decimal volume)
+        {
+            if (volume <= 0 || volume > 1000 || decimal.Truncate(volume) != volume)
+                throw new ArgumentException("配液执行当前仅支持 1 至 1000 的整数体积，不能截断小数体积。");
+            return checked((int)volume);
+        }
+
         private static string MapLabware(string labware)
         {
             return labware switch

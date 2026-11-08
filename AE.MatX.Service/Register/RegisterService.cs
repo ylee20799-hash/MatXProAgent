@@ -51,7 +51,7 @@ namespace AE.MatX.Service.Register
         /// <summary>
         /// 获取或设置数据中心
         /// </summary>
-        public DataCenter DataCenter { get; private set; }
+        public DataCenter DataCenter => DataCenter.GetInstance();
         /// <summary>
         /// 获取或设置脚本管理
         /// </summary>
@@ -80,6 +80,14 @@ namespace AE.MatX.Service.Register
         /// 通知执行上方回调事件的订阅者
         /// </summary>
         public event ScriptStatusChangeCallback? ExecutionOverCallback;
+        /// <summary>
+        /// 节点通过运行门禁后通知其Uid。
+        /// </summary>
+        public event Action<string>? NodeExecuting;
+        /// <summary>
+        /// 当前执行结束时通知成功状态及具体结果。
+        /// </summary>
+        public event Action<bool, string>? ExecutionFinished;
         /// <summary>
         /// 保存代码执行器
         /// </summary>
@@ -895,9 +903,18 @@ namespace AE.MatX.Service.Register
         /// <param name="msg">消息</param>
         private void RunError(string msg)
         {
-            AppSession.Instance[0].SystemStatus = SystemStatus.Pause;
-            MyLogHelper.Script("遇到异常，切换为暂停状态:" + msg, LoggerTypeEnum.Error);
-            PauseExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+            lock (executionStateLock)
+            {
+                var execution = currentExecution.Value;
+                if (execution != null)
+                {
+                    if (execution.Generation != executionGeneration) return;
+                    execution.Error = string.IsNullOrEmpty(execution.Error) ? msg : execution.Error + Environment.NewLine + msg;
+                }
+                AppSession.Instance[0].SystemStatus = SystemStatus.Pause;
+                MyLogHelper.Script("遇到异常，切换为暂停状态:" + msg, LoggerTypeEnum.Error);
+                PauseExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+            }
         }
 
         /// <summary>
@@ -951,6 +968,7 @@ namespace AE.MatX.Service.Register
             foreach (var canId in notReached)
             {
                 /* 回撤直接调用底层ZAxis，失败即失败，不再递归恢复 */
+                deviceCenter.CollisionAvoidanceManager.ThrowIfBusinessInvalid();
                 var retractResult = deviceCenter.LiquidDevice.ZAxis(new HashSet<int> { canId }, safeHeight, velocity);
                 if (!retractResult.IsSuccessful)
                 {
@@ -986,6 +1004,7 @@ namespace AE.MatX.Service.Register
                 return MethodResult<bool>.Fail("未配置抓手Z轴安全位置，无法回撤");
             }
             /* 回撤直接调用底层ZAxis，失败即失败，不再递归恢复 */
+            deviceCenter.CollisionAvoidanceManager.ThrowIfBusinessInvalid();
             var retractResult = deviceCenter.GripperDevice.ZAxis(AppSession.Instance[0].CanContext.GripperZSafe, velocity);
             if (!retractResult.IsSuccessful)
             {
@@ -998,17 +1017,18 @@ namespace AE.MatX.Service.Register
         /// <summary>
         /// 委托初始化
         /// </summary>
-        private async Task DelegateInit()
+        private void DelegateInit()
         {
             DelegateCenter.SpinCoatStart = (json) =>
             {
                 try
                 {
-                    MyLogHelper.Script($"旋涂模块开始执行{json}");
+
                     SpinCoatStartModel spinCoatStartModel = json.JsonToObject<SpinCoatStartModel>();
                     Debug.WriteLine(spinCoatStartModel.SelectSpinCoatId);
                     if (IsRun(spinCoatStartModel.Uid))
                     {
+                        MyLogHelper.Script($"旋涂仪启动：设备 {spinCoatStartModel.SelectSpinCoatId}，参数 [{string.Join("; ", spinCoatStartModel.SpinCoterParams.Select(p => $"{p.Stage}(转速:{p.Speed},时间:{p.Time},加速度:{p.Acc})"))}]");
                         var ps = spinCoatStartModel.SpinCoterParams;
                         EnterSpinCoatCycle();
                         try
@@ -1062,11 +1082,12 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"氛围灯模块开始执行{json}");
+
                     AmbientLightModel ambientLightModel = json.JsonToObject<AmbientLightModel>();
                     Debug.WriteLine(ambientLightModel.IsOpen);
                     if (IsRun(ambientLightModel.Uid))
                     {
+                        MyLogHelper.Script($"氛围灯执行：{(ambientLightModel.IsOpen ? "开启" : "关闭")}");
                         MethodResult<bool> result = deviceCenter.AmbientLightDevice.Switch(ambientLightModel.IsOpen);
                         if (!result.IsSuccessful)
                         {
@@ -1083,12 +1104,13 @@ namespace AE.MatX.Service.Register
             {//todo MoveArm
                 try
                 {
-                    MyLogHelper.Script($"拍照模块开始执行{json}");
+
                     string fixedJson = json.Replace(@"\", @"\\");
                     CameraModel cameraModel = fixedJson.JsonToObject<CameraModel>();
                     Debug.WriteLine(cameraModel.Path);
                     if (IsRun(cameraModel.Uid))
                     {
+                        MyLogHelper.Script($"相机拍照开始执行，路径：{cameraModel.Path}");
                         MethodResult<bool> result = deviceCenter.CameraDevice.TakePhoto(cameraModel.Path);
                         if (!result.IsSuccessful)
                         {
@@ -1106,7 +1128,7 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"振荡器模块开始执行{json}");
+
                     ShakerModel shakerModel = json.JsonToObject<ShakerModel>();
                     Debug.WriteLine(shakerModel.Temperature);
                     //if (IsRun(shakerModel.Uid))
@@ -1160,11 +1182,12 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"封膜仪模块设置参数{json}");
+
                     SealingFilmSettingModel sealingFilmSettingModel = json.JsonToObject<SealingFilmSettingModel>();
 
                     if (IsRun(sealingFilmSettingModel.Uid))
                     {
+                        MyLogHelper.Script($"封膜参数设置：温度 {sealingFilmSettingModel.SealingTemp}，时间 {sealingFilmSettingModel.SealingTime}");
                         MethodResult<bool> result = deviceCenter.SealingFilmDevice.SealingFilmSetting(
                             sealingFilmSettingModel.SealingTime,
                             sealingFilmSettingModel.SealingTemp);
@@ -1184,10 +1207,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"封膜仪模块开始执行{json}");
+
                     SealingFilmStartModel sealingFilmStartModel = json.JsonToObject<SealingFilmStartModel>();
                     if (IsRun(sealingFilmStartModel.Uid))
                     {
+                        MyLogHelper.Script("封膜仪开始执行");
                         double? expectedTemporalSeconds = GetSealingFilmTemporalSeconds();
                         Stopwatch stopwatch = Stopwatch.StartNew();
                         MethodResult<bool> result = deviceCenter.SealingFilmDevice.SealingFilmStart();
@@ -1211,10 +1235,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"气吹模块开始执行{json}");
+
                     AirBlowModel airBlowModel = json.JsonToObject<AirBlowModel>();
                     if (IsRun(airBlowModel.Uid))
                     {
+                        MyLogHelper.Script($"气吹执行：气吹位 {airBlowModel.SelectAirBlow}，时长 {airBlowModel.BlowTime}");
                         double? expectedTemporalSeconds = GetSequentialTemporalSeconds("ind_air_purge_time");
                         Stopwatch stopwatch = Stopwatch.StartNew();
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.AirBlowMoveArmExecute();
@@ -1253,10 +1278,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"测吹模块开始执行{json}");
+
                     SideBlowModel blowModel = json.JsonToObject<SideBlowModel>();
                     if (IsRun(blowModel.Uid))
                     {
+                        MyLogHelper.Script($"测吹执行：开启，通道 {blowModel.SelectSideBlow}");
                         MethodResult<bool> result = deviceCenter.SideBlowningDevice.Switch(true, (int)blowModel.SelectSideBlow);
                         if (!result.IsSuccessful)
                         {
@@ -1274,10 +1300,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"真空泵模块开始执行{json}");
+
                     VacuumPumpModel vacuumPumpModel = json.JsonToObject<VacuumPumpModel>();
                     if (IsRun(vacuumPumpModel.Uid))
                     {
+                        MyLogHelper.Script($"真空泵执行：编号 {vacuumPumpModel.SelectVacuumPumpId}，{(vacuumPumpModel.IsOpen ? "开启" : "关闭")}");
                         MethodResult<bool> result = deviceCenter.VacuumPumpDevice.VacuumPumpSwitch(vacuumPumpModel.IsOpen,
                             vacuumPumpModel.SelectVacuumPumpId);
                         if (!result.IsSuccessful)
@@ -1296,11 +1323,12 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"闪蒸模块开始执行{json}");
+
                     VacuumFlashModel vacuumFlashModel = json.JsonToObject<VacuumFlashModel>();
 
                     if (IsRun(vacuumFlashModel.Uid))
                     {
+                        MyLogHelper.Script($"闪蒸执行：设备 {vacuumFlashModel.SelectVCDId}，时间 {vacuumFlashModel.Time}，压力 {vacuumFlashModel.Pressure}");
                         Task<MethodResult<bool>> task = deviceCenter.VacuumFlashDevice.VacuumFlashExecute(vacuumFlashModel.SelectVCDId, vacuumFlashModel.Time, vacuumFlashModel.Pressure);
                         task.Wait();
                         MethodResult<bool> result = task.Result;
@@ -1323,12 +1351,14 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"抓手转移块开始执行{json}");
                     TransferModel transferModel = json.JsonToObject<TransferModel>();
+
                     if (IsRun(transferModel.Uid))
                     {
+                        MyLogHelper.Script($"[Transfer] 抓取：{transferModel.PickUpPosition} / 点位 {pickUpPoint} / {transferModel.PickUpTypeId?.Name}；放置：{transferModel.PlaceMentPosition} / 点位 {placeMentPoint} / {transferModel.PlacementTypeId?.Name}");
                         using (AcquireGripperOperationScope())
                         {
+                            if (!IsRun(transferModel.Uid)) return;
                             double? expectedTemporalSeconds = GetTransferTemporalSeconds(transferModel, pickUpPoint, placeMentPoint);
                             Stopwatch transferStopwatch = Stopwatch.StartNew();
                             Task<MethodResult<bool>> task = deviceCenter.GripperService.TransferExecute(transferModel.PickUpPosition,
@@ -1365,10 +1395,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"抓手移动块开始执行{json}");
+
                     GRAMoveArmModel graMoveArmModel = json.JsonToObject<GRAMoveArmModel>();
                     if (IsRun(graMoveArmModel.Uid))
                     {
+                        MyLogHelper.Script($"抓手机械臂移动：目标位置 {graMoveArmModel.LabWareName}");
                         Task<MethodResult<bool>> task = deviceCenter.GripperService.MoveArmExecute(graMoveArmModel.LabWareName);
                         task.Wait();
                         MethodResult<bool> result = task.Result;
@@ -1393,10 +1424,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"取夹爪块开始执行{json}");
+
                     GetFingersModel getFingersModel = json.JsonToObject<GetFingersModel>();
                     if (IsRun(getFingersModel.Uid))
                     {
+                        MyLogHelper.Script($"获取夹爪：类型 {getFingersModel.GripperType}");
                         Task<MethodResult<bool>> task = deviceCenter.GripperService.GetFingersExecute(getFingersModel.GripperType);
                         task.Wait();
                         MethodResult<bool> result = task.Result;
@@ -1416,11 +1448,12 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"放夹爪块开始执行{json}");
+
                     BaseModel baseModel = json.JsonToObject<BaseModel>();
 
                     if (IsRun(baseModel.Uid))
                     {
+                        MyLogHelper.Script("放置夹爪");
                         Task<MethodResult<bool>> task = deviceCenter.GripperService.DropFingersExecute();
                         task.Wait();
                         MethodResult<bool> result = task.Result;
@@ -1441,10 +1474,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"取枪头模块开始执行{json}");
+
                     GetTipsModel getTips = json.JsonToObject<GetTipsModel>();
                     if (IsRun(getTips.Uid))
                     {
+                        MyLogHelper.Script($"获取吸头：通道 [{string.Join(",", getTips.SelectTips)}]，类型 {getTips.TipTypeId?.Name}");
                         double? expectedTemporalSeconds = GetGetTipsTemporalSeconds(getTips.SelectTips.Count);
                         Stopwatch getTipsStopwatch = Stopwatch.StartNew();
                         foreach (var tip in getTips.SelectTips)
@@ -1483,10 +1517,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"吸液模块开始执行{json}");
+
                     AspirateModel aspirateModel = json.JsonToObject<AspirateModel>();
                     if (IsRun(aspirateModel.Uid))
                     {
+                        MyLogHelper.Script($"吸液：容器 {aspirateModel.LabWare}，液体 {aspirateModel.LiquidClass}，通道 [{string.Join(",", aspirateModel.SelectTips)}]，孔位 [{string.Join(",", aspirateModel.SelectWell.Select(w => $"{w.Key}×{w.Value}"))}]，模式 {aspirateModel.CurrentMode}，体积 {(aspirateModel.CurrentMode == InputMode.Single ? aspirateModel.Volume.ToString() : string.Join(",", aspirateModel.Volumes))}，偏移 {wellOffset}");
                         double? expectedTemporalSeconds = GetAspirateTemporalSeconds();
                         Stopwatch aspirateStopwatch = Stopwatch.StartNew();
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.AspirateExecute(aspirateModel.LabWare,
@@ -1525,10 +1560,11 @@ namespace AE.MatX.Service.Register
                 try
                 {
 
-                    MyLogHelper.Script($"分液模块开始执行{json}");
+
                     DispenseModel dispenseModel = json.JsonToObject<DispenseModel>();
                     if (IsRun(dispenseModel.Uid))
                     {
+                        MyLogHelper.Script($"分液：容器 {dispenseModel.LabWare}，液体 {dispenseModel.LiquidClass}，通道 [{string.Join(",", dispenseModel.SelectTips)}]，孔位 [{string.Join(",", dispenseModel.SelectWell.Select(w => $"{w.Key}×{w.Value}"))}]，模式 {dispenseModel.CurrentMode}，体积 {(dispenseModel.CurrentMode == InputMode.Single ? dispenseModel.Volume.ToString() : string.Join(",", dispenseModel.Volumes))}，偏移 {wellOffset}");
                         double? expectedTemporalSeconds = GetDispenseTemporalSeconds();
                         Stopwatch dispenseStopwatch = Stopwatch.StartNew();
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.DispenseExecute(dispenseModel.LabWare,
@@ -1566,10 +1602,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"润洗模块开始执行{json}");
+
                     MixModel mixModel = json.JsonToObject<MixModel>();
                     if (IsRun(mixModel.Uid))
                     {
+                        MyLogHelper.Script($"混合：容器 {mixModel.LabWare}，液体 {mixModel.LiquidClass}，通道 [{string.Join(",", mixModel.TipChannels)}]，孔位 [{string.Join(",", mixModel.SelectWell.Select(w => $"{w.Key}×{w.Value}"))}]，模式 {mixModel.CurrentMode}，体积 {(mixModel.CurrentMode == InputMode.Single ? mixModel.Volume.ToString() : string.Join(",", mixModel.Volumes))}，偏移 {wellOffset}，次数 {mixCount}");
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.MixExecute(mixModel.LabWare,
                             mixModel.LiquidClass,
                             mixModel.TipChannels,
@@ -1597,10 +1634,11 @@ namespace AE.MatX.Service.Register
             {
                 try
                 {
-                    MyLogHelper.Script($"移动移液机械臂块开始执行{json}");
+
                     PRAMoveArmModel praMoveArmModel = json.JsonToObject<PRAMoveArmModel>();
                     if (IsRun(praMoveArmModel.Uid))
                     {
+                        MyLogHelper.Script($"移液机械臂移动：目标位置 {praMoveArmModel.LabWareName}");
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.MoveArmExecute(praMoveArmModel.LabWareName);
                         task.Wait();
                         var result = task.Result;
@@ -1626,10 +1664,11 @@ namespace AE.MatX.Service.Register
                 try
                 {
                     AppSession.Instance[0].TipsClassInfo.Clear();
-                    MyLogHelper.Script($"丢枪头块开始执行{json}");
+
                     BaseModel baseModel = json.JsonToObject<BaseModel>();
                     if (IsRun(baseModel.Uid))
                     {
+                        MyLogHelper.Script("丢弃吸头");
                         double? expectedTemporalSeconds = GetDropTipsTemporalSeconds();
                         Stopwatch dropTipsStopwatch = Stopwatch.StartNew();
                         Task<MethodResult<bool>> task = deviceCenter.LiquidService.DropTipExecute();
@@ -1660,17 +1699,26 @@ namespace AE.MatX.Service.Register
         /// <summary>
         /// 设备初始化
         /// </summary>
-        private void DeviceInit()
+        private MethodResult<bool> DeviceInit()
         {
             AppSession.Instance.DeviceContext.CommunicateDeviceList = deviceServer.GetCommunicateDeviceInfos();
             AppSession.Instance.DeviceContext.PlcDeviceList = deviceServer.GetList(d=>d.ConnectionType == 4);
             AppSession.Instance.DeviceContext.SerialDeviceList = deviceServer.GetSerialDeviceInfos();
             AppSession.Instance.DeviceContext.CanDeviceList = deviceServer.GetCanDeviceInfos();
-            communicateService.DeviceInitialize();
+            if (!communicationInitialized)
+            {
+                var communicationResult = communicateService.DeviceInitialize();
+                if (!communicationResult.IsSuccessful)
+                {
+                    return MethodResult<bool>.Fail($"通信设备初始化失败: {communicationResult.Msg}", communicationResult.Code);
+                }
+                communicationInitialized = true;
+            }
 #if NotTestConsole
             deviceCenter = DeviceCenter.GetInstance();
             deviceCenter.CollisionAvoidanceManager.SetGripperOperationScope(AcquireGripperOperationScope, TryAcquireGripperOperationScope);
 #endif
+            return MethodResult<bool>.Success(true);
         }
         /// <summary>
         /// 判断是否运行
@@ -1678,16 +1726,34 @@ namespace AE.MatX.Service.Register
         /// <param name="uid">唯一标识</param>
         private bool IsRun(string uid)
         {
-            BackDisplay(uid);
             while (AppSession.Instance[0].SystemStatus == SystemStatus.Pause || AppSession.Instance[0].SystemStatus == SystemStatus.Stop)
             {
+                if (currentExecution.Value != null && currentExecution.Value.Generation != Interlocked.Read(ref executionGeneration)) return false;
                 if (AppSession.Instance[0].SystemStatus == SystemStatus.Stop)
                 {
                     return false;
                 }
                 Thread.Sleep(1000);
             }
-            return true;
+            lock (executionStateLock)
+            {
+                if (currentExecution.Value != null && currentExecution.Value.Generation != executionGeneration) return false;
+                if (AppSession.Instance[0].SystemStatus == SystemStatus.Stop) return false;
+                BackDisplay(uid);
+                if (currentExecution.Value != null && currentExecution.Value.Generation != executionGeneration) return false;
+                if (AppSession.Instance[0].SystemStatus == SystemStatus.Stop) return false;
+            }
+            // 同步通知可能暂停或停止当前任务，等待后再检查，不重复发送节点通知。
+            while (AppSession.Instance[0].SystemStatus == SystemStatus.Pause)
+            {
+                if (currentExecution.Value != null && currentExecution.Value.Generation != Interlocked.Read(ref executionGeneration)) return false;
+                Thread.Sleep(1000);
+            }
+            lock (executionStateLock)
+            {
+                return (currentExecution.Value == null || currentExecution.Value.Generation == executionGeneration)
+                    && AppSession.Instance[0].SystemStatus != SystemStatus.Stop;
+            }
         }
 
         /// <summary>
@@ -1696,7 +1762,7 @@ namespace AE.MatX.Service.Register
         /// <param name="uid">唯一标识</param>
         private void BackDisplay(string uid)
         {
-            //TODO：根据Uid回显的委托
+            NodeExecuting?.Invoke(uid);
         }
 
         /// <summary>
@@ -1738,10 +1804,80 @@ namespace AE.MatX.Service.Register
         /// </summary>
         public void MainInitialize()
         {
-            DataCenter = DataCenter.GetInstance();
-            DeviceInit();
-            DelegateInit();
+            // Page constructors need local data only; device connection stays in the background.
+            _ = DataCenter;
+            _ = MainInitializeAsync();
+        }
+
+        private static readonly SemaphoreSlim initializationLock = new(1, 1);
+        private static bool communicationInitialized;
+        private bool initialized;
+
+        public async Task<MethodResult<bool>> MainInitializeAsync()
+        {
+            await initializationLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (initialized) return MethodResult<bool>.Success(true);
+                return await Task.Run(() =>
+                {
+                    string stage = "数据中心";
+                    try
+                    {
+                        _ = DataCenter;
+                        stage = "设备及PLC";
+                        var result = DeviceInit();
+                        if (!result.IsSuccessful) return result;
+                        stage = "脚本委托";
+                        DelegateInit();
+                        initialized = true;
+                        return MethodResult<bool>.Success(true);
+                    }
+                    catch (Exception ex)
+                    {
+                        return MethodResult<bool>.Fail($"{stage}初始化失败: {ex.Message}");
+                    }
+                }).ConfigureAwait(false);
+            }
+            finally
+            {
+                initializationLock.Release();
+            }
         }          
+        private readonly object executionStateLock = new();
+        private long executionGeneration;
+        private readonly AsyncLocal<ExecutionState?> currentExecution = new();
+
+        private sealed class ExecutionState
+        {
+            public long Generation { get; init; }
+            public string Error { get; set; } = string.Empty;
+        }
+
+        /// <summary>
+        /// 仅检查集成缺口，不连接或驱动设备。
+        /// </summary>
+        public MethodResult<bool> CheckSolutionPreparationReadiness()
+        {
+            return MethodResult<bool>.Fail("配液流程未就绪：准备阶段GetFingersExecute/DropFingersExecute尚未实现；"
+                + "封膜仪缺少开机接口（SealingFilmStart仅为封膜动作，不能替代开机）；"
+                + "缺少配液位、封膜位、振荡位之间经确认的转运位置、孔位及耗材类型；"
+                + "振荡硬件协议尚未核验，执行代码保持禁用；分液高度和速度目前仅提取，尚未接入设备执行。未执行任何设备动作。");
+        }
+
+        /// <summary>
+        /// 阶段0准备、1配液、2封膜、3振荡、4完成；缺口补齐前禁止执行任何阶段动作。
+        /// </summary>
+        public Task<MethodResult<bool>> ExecuteSolutionPreparationAsync(string dispensingCode, float temperature, int speed, int duration, IProgress<int> progress)
+        {
+            var readiness = CheckSolutionPreparationReadiness();
+            progress?.Report(0);
+            if (!readiness.IsSuccessful) return Task.FromResult(readiness);
+
+            // 即使预检日后调整，也必须先实现并核验完整编排，不能仅执行移液脚本冒充成功。
+            return Task.FromResult(MethodResult<bool>.Fail("完整配液阶段编排尚未接通：准备、配液、转运、封膜及振荡需全部实现并核验后方可执行。"));
+        }
+
         /// <summary>
         /// 启动执行
         /// </summary>
@@ -1750,6 +1886,7 @@ namespace AE.MatX.Service.Register
         {
             if (string.IsNullOrWhiteSpace(code))
             {
+                ExecutionFinished?.Invoke(false, "执行代码为空");
                 return;
             }
             ResetTemporalCompensationCounters();
@@ -1757,29 +1894,67 @@ namespace AE.MatX.Service.Register
             MyLogHelper.Script($"*********************************代码首部*********************************", LoggerTypeEnum.Info, false);
             MyLogHelper.Script(code, LoggerTypeEnum.Info, false);
             MyLogHelper.Script($"*********************************代码尾部*********************************", LoggerTypeEnum.Info, false);
+            long generation;
+            lock (executionStateLock)
+            {
+                generation = ++executionGeneration;
+                AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
+                StartExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+            }
             Task.Run((async () =>
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
-                stopwatch.Start();
-                var e = await codeExecutor.ExecuteAsync(code);
-                if (e.IsSuccess)
+                var execution = new ExecutionState { Generation = generation };
+                currentExecution.Value = execution;
+                bool success = false;
+                string message = "执行未完成";
+                try
+                {
+                    var e = await codeExecutor.ExecuteAsync(code);
+                    success = e.IsSuccess && string.IsNullOrEmpty(execution.Error);
+                    message = !string.IsNullOrEmpty(execution.Error) ? execution.Error
+                        : e.IsSuccess ? "执行结束" : $"执行失败,{e.Errors.ToJson()}";
+                    MyLogHelper.Script(message, success ? LoggerTypeEnum.Info : LoggerTypeEnum.Error);
+                }
+                catch (Exception ex)
+                {
+                    message = $"执行失败,{ex.Message}";
+                    MyLogHelper.Script(message, LoggerTypeEnum.Error);
+                }
+                finally
                 {
                     stopwatch.Stop();
-
-                    MyLogHelper.Script($"执行结束");
-                    ExecutionOverCallback?.Invoke(AppSession.Instance[0].SystemStatus);
-                    AppSession.Instance[0].SystemStatus = SystemStatus.Stop;
+                    lock (executionStateLock)
+                    {
+                        // 已停止或已开始新任务时，旧任务不能清理变量或覆盖新任务状态。
+                        if (generation == executionGeneration)
+                        {
+                            try
+                            {
+                                ResetVariable();
+                            }
+                            catch (Exception ex)
+                            {
+                                success = false;
+                                message += $"；清理变量失败,{ex.Message}";
+                            }
+                            finally
+                            {
+                                AppSession.Instance[0].SystemStatus = SystemStatus.Stop;
+                                try
+                                {
+                                    ExecutionOverCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+                                }
+                                finally
+                                {
+                                    ExecutionFinished?.Invoke(success, message);
+                                }
+                            }
+                        }
+                    }
                     MyLogHelper.Script($"当前步骤运行时间：{stopwatch.Elapsed.TotalSeconds.ToString("0.00")}");
                 }
-                else
-                {
-                    MyLogHelper.Script($"执行失败,{e.Errors.ToJson()}", LoggerTypeEnum.Error);
-                }
-
-                ResetVariable();
             }));
-            AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
-            StartExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
         }
 
         /// <summary>
@@ -1788,10 +1963,15 @@ namespace AE.MatX.Service.Register
         public void StopExecution()
         {
             MyLogHelper.Script("终止执行", LoggerTypeEnum.Success);
-            codeExecutor.StopExecute();
-            AppSession.Instance[0].SystemStatus = SystemStatus.Stop;
-            StopExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
-            ResetVariable();
+            deviceCenter?.CollisionAvoidanceManager.InvalidatePendingMoves();
+            lock (executionStateLock)
+            {
+                ++executionGeneration;
+                codeExecutor.StopExecute();
+                AppSession.Instance[0].SystemStatus = SystemStatus.Stop;
+                StopExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+                ResetVariable();
+            }
         }
         /// <summary>
         /// 暂停执行
@@ -1822,6 +2002,43 @@ namespace AE.MatX.Service.Register
         /// 保存索引
         /// </summary>
         int i = 0;
+        private readonly SemaphoreSlim axisEnableLock = new SemaphoreSlim(1, 1);
+
+        public async Task<MethodResult<bool>> SetGripperAxisEnabled(ArmMoveLocation axis, bool enabled)
+        {
+            await axisEnableLock.WaitAsync();
+            try
+            {
+                if (axis != ArmMoveLocation.Y && axis != ArmMoveLocation.R && axis != ArmMoveLocation.G)
+                {
+                    return MethodResult<bool>.Fail("仅支持抓手Y、R、G轴使能切换");
+                }
+                if (AppSession.Instance[0].IsArmMove)
+                {
+                    return MethodResult<bool>.Fail("机械臂运动中，不能切换使能");
+                }
+                if (deviceCenter?.GripperDevice == null)
+                {
+                    return MethodResult<bool>.Fail("抓手机械臂未初始化");
+                }
+
+                return await deviceCenter.CollisionAvoidanceManager.ExecuteBusinessAsync(ArmType.Gripper,
+                    () => Task.Run(() =>
+                    {
+                        deviceCenter.CollisionAvoidanceManager.ThrowIfBusinessInvalid();
+                        return deviceCenter.GripperDevice.SetAxisEnabled(axis, enabled);
+                    }));
+            }
+            catch (Exception e)
+            {
+                return MethodResult<bool>.Fail($"抓手{axis}轴使能切换失败: {e.Message}");
+            }
+            finally
+            {
+                axisEnableLock.Release();
+            }
+        }
+
         /// <summary>
         /// 移动机械臂
         /// </summary>
@@ -1831,197 +2048,224 @@ namespace AE.MatX.Service.Register
         /// <param name="tips">吸头</param>
         public async void MoveArm(ArmType armType, ArmMoveLocation armMoveLocation, float value, HashSet<int> tips = null)
         {
-            if (AppSession.Instance[0].IsArmMove) return;
-            await Task.Run(() =>
+            if (!await _moveArmSemaphore.WaitAsync(0)) return;
+            try
             {
-                switch (armType)
+                AppSession.Instance[0].IsArmMove = true;
+                bool failed = false;
+                var outcome = await deviceCenter.CollisionAvoidanceManager.ExecuteBusinessAsync(armType, async () =>
                 {
-                    case ArmType.Gripper:
+                    await Task.Run(() =>
+                    {
+                        deviceCenter.CollisionAvoidanceManager.ThrowIfBusinessInvalid();
+                        switch (armType)
                         {
-                            switch (armMoveLocation)
-                            {
-                                case ArmMoveLocation.X:
+                            case ArmType.Gripper:
+                                {
+                                    switch (armMoveLocation)
                                     {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.GripperDevice.XAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.GripperXSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备X轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备X轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-                                        break;
+                                        case ArmMoveLocation.X:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.CollisionAvoidanceManager.CheckCollisionRisk(deviceCenter.LiquidDevice, deviceCenter.GripperDevice, armType, value, deviceCenter.LiquidDevice.XAxis, deviceCenter.GripperDevice.XAxis);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备X轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备X轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+                                                break;
+                                            }
+                                        case ArmMoveLocation.Y:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.GripperDevice.YAxis(value,
+                                                   (short)AppSession.Instance[0].CanContext.GripperYSpeed);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备Y轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Y轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
+
+                                        case ArmMoveLocation.Z:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.GripperDevice.ZAxis(value,
+                                                   (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                                                result = RetractGripperZIfTimeout(result, value, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                                                if (result.Code == MotionErrorCodes.RetractedToSafeHeight)
+                                                {
+                                                    MyLogHelper.Device($"设备Z轴未到位，已回撤至安全位置，跳过后续步骤:{result.Msg}", "Gripper", LoggerTypeEnum.Warning, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Z轴未到位已回撤至安全位置，跳过后续步骤", TipType.Vigilant);
+                                                    break;
+                                                }
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备Z轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Z轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
+
+                                        case ArmMoveLocation.R:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.GripperDevice.RAxis(value,
+                                                   (short)AppSession.Instance[0].CanContext.GripperRSpeed);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备R轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备R轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
+                                        case ArmMoveLocation.G:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.GripperDevice.GAxis(value,
+                                                   (short)AppSession.Instance[0].CanContext.GripperGSpeed);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备G轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备G轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
                                     }
-                                case ArmMoveLocation.Y:
+                                }
+                                break;
+                            case ArmType.Liquid:
+                                {
+                                    if (tips == null && armMoveLocation != ArmMoveLocation.X)
                                     {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.GripperDevice.YAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.GripperYSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备Y轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Y轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
+                                        return;
                                     }
 
-                                case ArmMoveLocation.Z:
+                                    switch (armMoveLocation)
                                     {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.GripperDevice.ZAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.GripperZSpeed);
-                                        result = RetractGripperZIfTimeout(result, value, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
-                                        if (result.Code == MotionErrorCodes.RetractedToSafeHeight)
-                                        {
-                                            MyLogHelper.Device($"设备Z轴未到位，已回撤至安全位置，跳过后续步骤:{result.Msg}", "Gripper", LoggerTypeEnum.Warning, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Z轴未到位已回撤至安全位置，跳过后续步骤", TipType.Vigilant);
-                                            break;
-                                        }
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备Z轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备Z轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
+                                        case ArmMoveLocation.X:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                MethodResult<bool> result = deviceCenter.CollisionAvoidanceManager.CheckCollisionRisk(deviceCenter.LiquidDevice, deviceCenter.GripperDevice, armType, value, deviceCenter.LiquidDevice.XAxis, deviceCenter.GripperDevice.XAxis);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备X轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备X轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
 
-                                        break;
+                                                break;
+                                            }
+                                        case ArmMoveLocation.Y:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                HashSet<int> tipIndexList = new();
+                                                foreach (var tip in tips)
+                                                {
+                                                    if (AppSession.Instance[0].CanContext.LiquidCanIdY.Count > tip)
+                                                    {
+                                                        tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdY[tip]);
+                                                    }
+                                                }
+
+                                                MethodResult<bool> result = deviceCenter.LiquidDevice.YTogAxis(tipIndexList, value,
+                                                   (short)AppSession.Instance[0].CanContext.LiquidYSpeed);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备Y轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Y轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
+
+                                        case ArmMoveLocation.Z:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                HashSet<int> tipIndexList = new();
+                                                foreach (var tip in tips)
+                                                {
+                                                    if (AppSession.Instance[0].CanContext.LiquidCanIdZ.Count > tip)
+                                                    {
+                                                        tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdZ[tip]);
+                                                    }
+                                                }
+                                                short zSpeed = (short)AppSession.Instance[0].CanContext.LiquidZSpeed;
+                                                /* 先填充tipIndexList再判断通道数量选择同步或分组Z移动 */
+                                                MethodResult<bool> result = tipIndexList.Count == 8
+                                                    ? deviceCenter.LiquidDevice.ZTogAxis(tipIndexList, value, zSpeed)
+                                                    : deviceCenter.LiquidDevice.ZAxis(tipIndexList, value, zSpeed);
+                                                result = RetractLiquidZIfTimeout(result, tipIndexList, value, zSpeed);
+                                                if (result.Code == MotionErrorCodes.RetractedToSafeHeight)
+                                                {
+                                                    MyLogHelper.Device($"设备Z轴未到位，已回撤至安全高度，跳过后续步骤:{result.Msg}", "Liquid", LoggerTypeEnum.Warning, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Z轴未到位已回撤至安全高度，跳过后续步骤", TipType.Vigilant);
+                                                    break;
+                                                }
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device( $"设备Z轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Z轴移动失败{result.Msg}", TipType.Vigilant);
+
+                                                }
+
+
+                                                break;
+                                            }
+                                        case ArmMoveLocation.G:
+                                            {
+                                                AppSession.Instance[0].IsArmMove = true;
+                                                HashSet<int> tipIndexList = new();
+                                                foreach (var tip in tips)
+                                                {
+                                                    if (AppSession.Instance[0].CanContext.LiquidCanIdG.Count > tip)
+                                                    {
+                                                        tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdG[tip]);
+                                                    }
+                                                }
+
+                                                MethodResult<bool> result = deviceCenter.LiquidDevice.GAxis(tipIndexList, value,
+                                                   (short)AppSession.Instance[0].CanContext.LiquidGSpeed);
+                                                if (!result.IsSuccessful)
+                                                {
+                                                    failed = true;
+                                                    MyLogHelper.Device($"设备G轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
+                                                    DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备G轴移动失败{result.Msg}", TipType.Vigilant);
+                                                }
+
+                                                break;
+                                            }
                                     }
-
-                                case ArmMoveLocation.R:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.GripperDevice.RAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.GripperRSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备R轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备R轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
-                                    }
-                                case ArmMoveLocation.G:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.GripperDevice.GAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.GripperGSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备G轴移动失败:{result.Msg}", "Gripper", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Gripper]:设备G轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
-                                    }
-                            }
+                                }
+                                break;
                         }
-                        break;
-                    case ArmType.Liquid:
-                        {
-                            if (tips == null)
-                            {
-                                return;
-                            }
-
-                            switch (armMoveLocation)
-                            {
-                                case ArmMoveLocation.X:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        MethodResult<bool> result = deviceCenter.LiquidDevice.XAxis(value,
-                                           (short)AppSession.Instance[0].CanContext.LiquidXSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备X轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备X轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
-                                    }
-                                case ArmMoveLocation.Y:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        HashSet<int> tipIndexList = new();
-                                        foreach (var tip in tips)
-                                        {
-                                            if (AppSession.Instance[0].CanContext.LiquidCanIdY.Count > tip)
-                                            {
-                                                tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdY[tip]);
-                                            }
-                                        }
-
-                                        MethodResult<bool> result = deviceCenter.LiquidDevice.YTogAxis(tipIndexList, value,
-                                           (short)AppSession.Instance[0].CanContext.LiquidYSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备Y轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Y轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
-                                    }
-
-                                case ArmMoveLocation.Z:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        HashSet<int> tipIndexList = new();
-                                        foreach (var tip in tips)
-                                        {
-                                            if (AppSession.Instance[0].CanContext.LiquidCanIdZ.Count > tip)
-                                            {
-                                                tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdZ[tip]);
-                                            }
-                                        }
-                                        short zSpeed = (short)AppSession.Instance[0].CanContext.LiquidZSpeed;
-                                        /* 先填充tipIndexList再判断通道数量选择同步或分组Z移动 */
-                                        MethodResult<bool> result = tipIndexList.Count == 8
-                                            ? deviceCenter.LiquidDevice.ZTogAxis(tipIndexList, value, zSpeed)
-                                            : deviceCenter.LiquidDevice.ZAxis(tipIndexList, value, zSpeed);
-                                        result = RetractLiquidZIfTimeout(result, tipIndexList, value, zSpeed);
-                                        if (result.Code == MotionErrorCodes.RetractedToSafeHeight)
-                                        {
-                                            MyLogHelper.Device($"设备Z轴未到位，已回撤至安全高度，跳过后续步骤:{result.Msg}", "Liquid", LoggerTypeEnum.Warning, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Z轴未到位已回撤至安全高度，跳过后续步骤", TipType.Vigilant);
-                                            break;
-                                        }
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device( $"设备Z轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备Z轴移动失败{result.Msg}", TipType.Vigilant);
-                                           
-                                        }
-                                     
-
-                                        break;
-                                    }
-                                case ArmMoveLocation.G:
-                                    {
-                                        AppSession.Instance[0].IsArmMove = true;
-                                        HashSet<int> tipIndexList = new();
-                                        foreach (var tip in tips)
-                                        {
-                                            if (AppSession.Instance[0].CanContext.LiquidCanIdG.Count > tip)
-                                            {
-                                                tipIndexList.Add(AppSession.Instance[0].CanContext.LiquidCanIdG[tip]);
-                                            }
-                                        }
-
-                                        MethodResult<bool> result = deviceCenter.LiquidDevice.GAxis(tipIndexList, value,
-                                           (short)AppSession.Instance[0].CanContext.LiquidGSpeed);
-                                        if (!result.IsSuccessful)
-                                        {
-                                            MyLogHelper.Device($"设备G轴移动失败:{result.Msg}", "Liquid", LoggerTypeEnum.Error, false);
-                                            DelegateCenter.AddLog?.Invoke(LogType.System, $"[Liquid]:设备G轴移动失败{result.Msg}", TipType.Vigilant);
-                                        }
-
-                                        break;
-                                    }
-                            }
-                        }
-                        break;
-                }
-            });
-            AppSession.Instance[0].IsArmMove = false;
+                    });
+                    return failed ? MethodResult<bool>.Fail("手动运动失败，请确认设备状态并重新初始化") : MethodResult<bool>.Success();
+                });
+                if (!outcome.IsSuccessful)
+                    MyLogHelper.Script(outcome.Msg, LoggerTypeEnum.Error);
+            }
+            catch (Exception exception)
+            {
+                MyLogHelper.Script($"手动运动异常：{exception.Message}", LoggerTypeEnum.Error);
+            }
+            finally
+            {
+                AppSession.Instance[0].IsArmMove = false;
+                _moveArmSemaphore.Release();
+            }
         }
         /// <summary>
         /// 保存脚本
@@ -2128,6 +2372,11 @@ namespace AE.MatX.Service.Register
            {
                while (!cancellationToken.IsCancellationRequested)
                {
+                   if (deviceCenter == null)
+                   {
+                       await Task.Delay(100).ConfigureAwait(false);
+                       continue;
+                   }
                    if (AppSession.Instance[0].IsArmMove)
                    {
                        Thread.Sleep(10);
@@ -2290,6 +2539,11 @@ namespace AE.MatX.Service.Register
         /// </summary>
         public async Task<MethodResult<bool>> InitDevice()
         {
+            var initializationResult = await MainInitializeAsync().ConfigureAwait(false);
+            if (!initializationResult.IsSuccessful)
+            {
+                return initializationResult;
+            }
             var result = await deviceCenter.LiquidService.InitDeviceExecute();
             if (!result.IsSuccessful)
             {

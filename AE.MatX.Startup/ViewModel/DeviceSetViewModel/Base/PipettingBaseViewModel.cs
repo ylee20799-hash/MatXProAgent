@@ -103,21 +103,17 @@ namespace AE.MatX.Startup.ViewModel.DeviceSetViewModel
         {
             switch (locationType)
             {
-                case "FirstXY":
-                    var t = Task.Run(() =>
-                    {
-                        registerService.MoveArm(ArmType, ArmMoveLocation.X, PipettingConfigModel.FirstX, Tips);
-                    });
-                    registerService.MoveArm(ArmType, ArmMoveLocation.Y, PipettingConfigModel.FirstY, Tips);
-                    t.Wait();
+                case "FirstX":
+                    registerService.MoveArm(ArmType, ArmMoveLocation.X, PipettingConfigModel.FirstX, Tips);
                     break;
-                case "LastXY":
-                    var t2 = Task.Run(() =>
-                    {
-                        registerService.MoveArm(ArmType, ArmMoveLocation.X, PipettingConfigModel.LastX, Tips);
-                    });
+                case "FirstY":
+                    registerService.MoveArm(ArmType, ArmMoveLocation.Y, PipettingConfigModel.FirstY, Tips);
+                    break;
+                case "LastX":
+                    registerService.MoveArm(ArmType, ArmMoveLocation.X, PipettingConfigModel.LastX, Tips);
+                    break;
+                case "LastY":
                     registerService.MoveArm(ArmType, ArmMoveLocation.Y, PipettingConfigModel.LastY, Tips);
-                    t2.Wait();
                     break;
                 case "Z1":
                     registerService.MoveArm(ArmType, ArmMoveLocation.Z, PipettingConfigModel.Step1, Tips);

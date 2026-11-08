@@ -38,13 +38,19 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         /// 获取实例
         /// </summary>
         /// <param name="instanceNumber">实例编号</param>
+        private static readonly object instanceLock = new();
+
         public static PlcServer GetInstance(InstanceNumber instanceNumber)
         {
-            if (!Instance.Keys.Contains(instanceNumber))
+            lock (instanceLock)
             {
-                Instance.Add(instanceNumber,new PlcServer());
+                if (!Instance.TryGetValue(instanceNumber, out var instance))
+                {
+                    instance = new PlcServer();
+                    Instance.Add(instanceNumber, instance);
+                }
+                return instance;
             }
-            return Instance[instanceNumber];
         }
         /// <summary>
         /// 获取或设置西门子参数列表片选7

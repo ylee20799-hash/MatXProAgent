@@ -20,6 +20,10 @@
         /// </summary>
         public int CurrentState { get; set; }
         /// <summary>
+        /// 获取或设置原始状态
+        /// </summary>
+        public int OriginalState { get; set; }
+        /// <summary>
         /// 获取或设置事件
         /// </summary>
         public string Event { get; set; }

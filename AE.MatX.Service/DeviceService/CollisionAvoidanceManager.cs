@@ -1,737 +1,455 @@
-﻿using System;
-using System.Threading;
+using System.Diagnostics;
 using AE.MatX.Model.Enums;
 using AE.MatX.Model.Models;
 using AE.MatX.Common.Helper;
 using AE.MatX.Model.Interface;
 using AE.MatX.Common.DataCenter;
-using System.Collections.Generic;
 
 namespace AE.MatX.Service.DeviceService
 {
-    /*****************************************************************************
-    ///类名称:    CollisionAvoidanceManager
-    ///功能描述:  封装碰撞避障管理器的数据及相关操作
-    ///创建作者:  许飞龙
-    ///创建时间:  2026-10-14
-    ///修改描述:  补充代码注释
-    ///修改作者:  许飞龙
-    ///修改日期:  2026-10-14
-    ///版权所有(c):四川高熵科技有限公司
-    *****************************************************************************/
     /// <summary>
-    /// 封装碰撞避障管理器的数据及相关操作
+    /// 双臂业务所有权与X轴预约仲裁；硬件等待不持有全局锁。
     /// </summary>
     public class CollisionAvoidanceManager : ICollisionAvoidanceManager
     {
-        /// <summary>
-        /// 保存夹爪风险清空等待超时时间毫秒
-        /// </summary>
-        private const int GripperRiskClearWaitTimeoutMs = 5000;
-        /// <summary>
-        /// 保存夹爪风险清空轮询间隔毫秒
-        /// </summary>
-        private const int GripperRiskClearPollIntervalMs = 100;
-        /// <summary>
-        /// 保存必需连续次数安全读取
-        /// </summary>
-        private const int RequiredConsecutiveSafeReads = 3;
-        /// <summary>
-        /// 保存安全阈值
-        /// </summary>
-        private readonly float SafeThreshold = 20f;
-        /// <summary>
-        /// 保存碰撞锁定
-        /// </summary>
-        private readonly object collisionLock = new object();
-        /// <summary>
-        /// 保存运动状态
-        /// </summary>
-        private Dictionary<ArmType, ArmMotionState>? motionStates;
-        /// <summary>
-        /// 保存采集夹爪操作作用域
-        /// </summary>
-        private Func<IDisposable>? acquireGripperOperationScope;
-        /// <summary>
-        /// 保存尝试采集夹爪操作作用域
-        /// </summary>
+        private const float SafeThreshold = 20f;
+        private const int WaitTimeoutMs = 60000;
+        private readonly object collisionLock = new();
+        private readonly Dictionary<ArmType, ArmMotionState> motionStates = new()
+        {
+            [ArmType.Liquid] = new(), [ArmType.Gripper] = new()
+        };
+        private readonly Dictionary<ArmType, BusinessScope> businesses = new();
+        private readonly HashSet<ArmType> faults = new();
+        private readonly HashSet<ArmType> unknownAxes = new();
+        private readonly AsyncLocal<BusinessScope?> currentBusiness = new();
         private Func<IDisposable?>? tryAcquireGripperOperationScope;
+        private bool initializing;
+        private long generation;
+        private long nextPlanId;
 
-        /// <summary>
-        /// 设置夹爪操作作用域
-        /// </summary>
-        /// <param name="acquireGripperOperationScope">采集夹爪操作作用域</param>
-        /// <param name="tryAcquireGripperOperationScope">尝试采集夹爪操作作用域</param>
         public void SetGripperOperationScope(Func<IDisposable> acquireGripperOperationScope, Func<IDisposable?>? tryAcquireGripperOperationScope = null)
         {
-            lock (collisionLock)
-            {
-                this.acquireGripperOperationScope = acquireGripperOperationScope;
-                this.tryAcquireGripperOperationScope = tryAcquireGripperOperationScope;
-            }
+            if (tryAcquireGripperOperationScope == null)
+                throw new ArgumentException("抓手业务锁必须提供非阻塞获取入口", nameof(tryAcquireGripperOperationScope));
+            lock (collisionLock) this.tryAcquireGripperOperationScope = tryAcquireGripperOperationScope;
         }
 
-        /// <summary>
-        /// 检查碰撞风险包含重试
-        /// </summary>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        /// <param name="moveArm">移动机械臂</param>
-        /// <param name="targetPosition">目标位置</param>
-        /// <param name="liquidAxisFunc">液体轴函数</param>
-        /// <param name="gripperAxisFunc">夹爪轴函数</param>
-        /// <param name="maxRetries">最大重试</param>
-        public MethodResult<bool> CheckCollisionRiskWithRetry(
-            ILiquidDevice liquidDevice,
-            IGripperDevice gripperDevice,
-            ArmType moveArm,
-            float targetPosition,
-            Func<float, short, MethodResult<bool>> liquidAxisFunc,
-            Func<float, short, MethodResult<bool>> gripperAxisFunc,
-            int maxRetries = 3)
+        public async Task<MethodResult<bool>> ExecuteBusinessAsync(ArmType arm, Func<Task<MethodResult<bool>>> execute)
         {
-            for (int attempt = 0; attempt < maxRetries; attempt++)
+            if (!motionStates.ContainsKey(arm)) return MethodResult<bool>.Fail("无效的机械臂业务");
+            BusinessScope scope;
+            long requestGeneration;
+            lock (collisionLock) requestGeneration = generation;
+            var timer = Stopwatch.StartNew();
+            while (true)
             {
-                MethodResult<bool> result = CheckCollisionRisk(liquidDevice, gripperDevice, moveArm, targetPosition, liquidAxisFunc, gripperAxisFunc);
-                if (result.IsSuccessful || attempt == maxRetries - 1)
-                {
-                    return result;
-                }
-
-                Thread.Sleep(100 * (attempt + 1));
-                MyLogHelper.Warn($"碰撞检测第{attempt + 1}次失败，正在重试...");
-            }
-
-            return MethodResult<bool>.Fail("碰撞检测重试多次后仍失败");
-        }
-
-        /// <summary>
-        /// 检查碰撞风险
-        /// </summary>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        /// <param name="moveArm">移动机械臂</param>
-        /// <param name="targetPosition">目标位置</param>
-        /// <param name="liquidAxisFunc">液体轴函数</param>
-        /// <param name="gripperAxisFunc">夹爪轴函数</param>
-        public MethodResult<bool> CheckCollisionRisk(
-            ILiquidDevice liquidDevice,
-            IGripperDevice gripperDevice,
-            ArmType moveArm,
-            float targetPosition,
-            Func<float, short, MethodResult<bool>> liquidAxisFunc,
-            Func<float, short, MethodResult<bool>> gripperAxisFunc)
-        {
-            lock (collisionLock)
-            {
-                MethodResult<bool> initResult = InitializeMotionStates(liquidDevice, gripperDevice);
-                if (!initResult.IsSuccessful)
-                {
-                    return initResult;
-                }
-            }
-
-            MovePlan? movePlan = null;
-            bool requiresGripperScope = false;
-            bool canWaitForGripperMovingAway = false;
-
-            if (moveArm == ArmType.Liquid)
-            {
-                MethodResult<float> actualGripperResult = gripperDevice.GetXAxis();
                 lock (collisionLock)
                 {
-                    if (actualGripperResult.IsSuccessful)
+                    if (requestGeneration != generation)
+                        return MethodResult<bool>.Fail("等待中的机械臂业务已取消");
+                    if (initializing || faults.Contains(arm) || unknownAxes.Count > 0)
+                        return MethodResult<bool>.Fail("机械臂状态故障或正在初始化，请确认安全并重新初始化");
+                    if (!businesses.ContainsKey(arm) && motionStates[arm].PlanId == 0)
                     {
-                        motionStates[ArmType.Gripper].CurrentX = actualGripperResult.Data;
-                        if (IsGripperSafeForLiquidTarget(actualGripperResult.Data, targetPosition))
-                        {
-                            movePlan = BuildSingleMovePlan(ArmType.Liquid, targetPosition);
-                        }
-                        else if (CanWaitForGripperMovingAway(targetPosition))
-                        {
-                            canWaitForGripperMovingAway = true;
-                        }
-                        else
-                        {
-                            requiresGripperScope = true;
-                        }
+                        scope = new BusinessScope(arm, generation);
+                        businesses.Add(arm, scope);
+                        break;
                     }
-                    else
+                    if (currentBusiness.Value != null || timer.ElapsedMilliseconds >= WaitTimeoutMs)
+                        return MethodResult<bool>.Fail("机械臂业务占用等待超时或不允许嵌套业务");
+                }
+                await Task.Delay(50);
+            }
+            var previous = currentBusiness.Value;
+            currentBusiness.Value = scope;
+            bool successful = false;
+            try
+            {
+                var result = await execute();
+                lock (collisionLock)
+                {
+                    if (scope.Generation != generation)
+                        return MethodResult<bool>.Fail("机械臂业务已停止，必须重新初始化");
+                    successful = result.IsSuccessful;
+                }
+                return result;
+            }
+            catch (Exception exception)
+            {
+                return MethodResult<bool>.Fail($"机械臂业务异常：{exception.Message}");
+            }
+            finally
+            {
+                currentBusiness.Value = previous;
+                lock (collisionLock)
+                {
+                    if (!successful || scope.Generation != generation) faults.Add(arm);
+                    businesses.Remove(arm);
+                    Monitor.PulseAll(collisionLock);
+                }
+            }
+        }
+
+        public void ThrowIfBusinessInvalid()
+        {
+            lock (collisionLock)
+            {
+                var scope = currentBusiness.Value;
+                if (scope != null && (scope.Generation != generation || faults.Contains(scope.Arm)
+                    || !businesses.TryGetValue(scope.Arm, out var owner) || owner != scope))
+                    throw new OperationCanceledException("机械臂业务已停止或所有权失效");
+            }
+        }
+
+        public void InvalidatePendingMoves()
+        {
+            lock (collisionLock)
+            {
+                generation++;
+                foreach (var entry in motionStates)
+                    if (entry.Value.Running) unknownAxes.Add(entry.Key);
+                Monitor.PulseAll(collisionLock);
+            }
+        }
+
+        public MethodResult<bool> ExecuteInitialization(ArmType arm, Func<MethodResult<bool>> initialize)
+            => ExecuteInitializationAsync(new[] { arm }, () => Task.FromResult(initialize())).GetAwaiter().GetResult();
+
+        public async Task<MethodResult<bool>> ExecuteInitializationAsync(ArmType[] arms, Func<Task<MethodResult<bool>>> initialize)
+        {
+            long startedGeneration;
+            lock (collisionLock)
+            {
+                if (arms == null || arms.Length == 0 || arms.Any(arm => !motionStates.ContainsKey(arm)))
+                    return MethodResult<bool>.Fail("无效的初始化机械臂");
+                if (initializing || businesses.Count > 0 || motionStates.Values.Any(state => state.PlanId != 0))
+                    return MethodResult<bool>.Fail("机械臂业务或运动尚未结束，不能并发初始化");
+                initializing = true;
+                startedGeneration = generation;
+            }
+            bool successful = false;
+            try
+            {
+                var result = await initialize();
+                lock (collisionLock)
+                {
+                    if (startedGeneration != generation)
+                        return MethodResult<bool>.Fail("初始化期间已停止，请确认设备停止后重新初始化");
+                    successful = result.IsSuccessful;
+                }
+                return result;
+            }
+            catch (Exception exception)
+            {
+                return MethodResult<bool>.Fail($"机械臂初始化异常：{exception.Message}");
+            }
+            finally
+            {
+                lock (collisionLock)
+                {
+                    foreach (var arm in arms)
                     {
-                        canWaitForGripperMovingAway = HasGripperCurrentRisk(targetPosition) && CanWaitForGripperMovingAway(targetPosition);
-                        requiresGripperScope = !canWaitForGripperMovingAway;
+                        if (successful && startedGeneration == generation)
+                        {
+                            faults.Remove(arm);
+                            unknownAxes.Remove(arm);
+                        }
+                        else unknownAxes.Add(arm);
+                    }
+                    initializing = false;
+                    Monitor.PulseAll(collisionLock);
+                }
+            }
+        }
+
+        // 保留调用入口；仅等待预约，不重发已经失败的硬件运动。
+        public MethodResult<bool> CheckCollisionRiskWithRetry(ILiquidDevice liquidDevice, IGripperDevice gripperDevice, ArmType moveArm, float targetPosition,
+            Func<float, short, MethodResult<bool>> liquidAxisFunc, Func<float, short, MethodResult<bool>> gripperAxisFunc, int maxRetries = 3)
+            => CheckCollisionRisk(liquidDevice, gripperDevice, moveArm, targetPosition, liquidAxisFunc, gripperAxisFunc);
+
+        public MethodResult<bool> CheckCollisionRisk(ILiquidDevice liquidDevice, IGripperDevice gripperDevice, ArmType moveArm, float targetPosition,
+            Func<float, short, MethodResult<bool>> liquidAxisFunc, Func<float, short, MethodResult<bool>> gripperAxisFunc)
+        {
+            if (!motionStates.ContainsKey(moveArm) || !float.IsFinite(targetPosition))
+                return MethodResult<bool>.Fail("无效的X轴运动请求");
+            long requestGeneration;
+            var business = currentBusiness.Value;
+            lock (collisionLock) requestGeneration = generation;
+            var timer = Stopwatch.StartNew();
+            try
+            {
+                while (timer.ElapsedMilliseconds < WaitTimeoutMs)
+                {
+                    MovePlan? plan = null;
+                    Func<IDisposable?>? scopeFactory = null;
+                    IDisposable? gripperScope = null;
+                    try
+                    {
+                        lock (collisionLock)
+                        {
+                            var validation = ValidateRequest(moveArm, requestGeneration);
+                            if (!validation.IsSuccessful) return validation;
+                            if (business != null) business.Waiting = false;
+                            if (!initializing)
+                            {
+                                var refresh = RefreshIdlePositions(liquidDevice, gripperDevice);
+                                if (!refresh.IsSuccessful) return refresh;
+                                if (CanReserve(moveArm, targetPosition, out bool avoidance))
+                                {
+                                    var other = OtherArm(moveArm);
+                                    if (avoidance && faults.Contains(other))
+                                        return MethodResult<bool>.Fail("被动避让机械臂业务故障，请重新初始化");
+                                    if (avoidance && businesses.TryGetValue(other, out var otherBusiness))
+                                    {
+                                        if (business != null && otherBusiness.Waiting)
+                                            return MethodResult<bool>.Fail("双臂业务相互依赖，已拒绝运动，请调整业务顺序并重新初始化");
+                                        if (business != null) business.Waiting = true;
+                                    }
+                                    else if (avoidance && moveArm == ArmType.Liquid && tryAcquireGripperOperationScope != null)
+                                        scopeFactory = tryAcquireGripperOperationScope;
+                                    else
+                                        plan = ReservePlan(moveArm, targetPosition, avoidance, requestGeneration);
+                                }
+                            }
+                        }
+                        if (scopeFactory != null)
+                        {
+                            // 不占预约、不持全局锁等待外层转运锁。
+                            gripperScope = scopeFactory();
+                            if (gripperScope != null)
+                            {
+                                lock (collisionLock)
+                                {
+                                    var validation = ValidateRequest(moveArm, requestGeneration);
+                                    if (!validation.IsSuccessful) return validation;
+                                    if (!initializing)
+                                    {
+                                        var refresh = RefreshIdlePositions(liquidDevice, gripperDevice);
+                                        if (!refresh.IsSuccessful) return refresh;
+                                        if (CanReserve(moveArm, targetPosition, out bool avoidance)
+                                            && (!avoidance || (!businesses.ContainsKey(ArmType.Gripper) && !faults.Contains(ArmType.Gripper))))
+                                            plan = ReservePlan(moveArm, targetPosition, avoidance, requestGeneration);
+                                    }
+                                }
+                            }
+                        }
+                        if (plan != null)
+                            return ExecuteMovePlan(plan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
+                    }
+                    finally { gripperScope?.Dispose(); }
+                    lock (collisionLock) Monitor.Wait(collisionLock, 100);
+                }
+                return MethodResult<bool>.Fail($"等待X轴预约超时，机械臂={moveArm}，目标X={targetPosition}");
+            }
+            catch (Exception exception)
+            {
+                return MethodResult<bool>.Fail($"X轴仲裁异常：{exception.Message}");
+            }
+            finally
+            {
+                lock (collisionLock)
+                {
+                    if (business != null) business.Waiting = false;
+                    Monitor.PulseAll(collisionLock);
+                }
+            }
+        }
+
+        private MethodResult<bool> ValidateRequest(ArmType arm, long requestGeneration)
+        {
+            var scope = currentBusiness.Value;
+            if (requestGeneration != generation || (scope != null && scope.Generation != generation))
+                return MethodResult<bool>.Fail("X轴运动请求已取消");
+            if (unknownAxes.Count > 0 || faults.Contains(arm))
+                return MethodResult<bool>.Fail("机械臂状态未知或业务故障，请确认设备停止并重新初始化");
+            if (scope != null && (scope.Arm != arm || !businesses.TryGetValue(arm, out var active) || active != scope))
+                return MethodResult<bool>.Fail("X轴业务所有权已失效或机械臂不匹配");
+            if (businesses.TryGetValue(arm, out var owner) && owner != scope)
+                return MethodResult<bool>.Fail("机械臂正在执行业务，禁止外部X运动");
+            return MethodResult<bool>.Success();
+        }
+
+        private static ArmType OtherArm(ArmType arm) => arm == ArmType.Liquid ? ArmType.Gripper : ArmType.Liquid;
+
+        private MethodResult<bool> RefreshIdlePositions(ILiquidDevice liquidDevice, IGripperDevice gripperDevice)
+        {
+            foreach (var entry in motionStates)
+            {
+                if (entry.Value.PlanId != 0) continue;
+                var result = entry.Key == ArmType.Liquid ? liquidDevice.GetXAxis() : gripperDevice.GetXAxis();
+                if (!result.IsSuccessful || !float.IsFinite(result.Data))
+                    return MethodResult<bool>.Fail($"{entry.Key}实际X位置读取失败：{result.Msg}", result.Code);
+                entry.Value.CurrentX = entry.Value.TargetX = result.Data;
+            }
+            return MethodResult<bool>.Success();
+        }
+
+        // liquidX + SafeThreshold <= gripperX；并发时使用完整运动区间包络。
+        private bool CanReserve(ArmType arm, float target, out bool avoidance)
+        {
+            avoidance = false;
+            var own = motionStates[arm];
+            var other = motionStates[OtherArm(arm)];
+            if (own.PlanId != 0) return false;
+            if (other.PlanId != 0)
+            {
+                float maxLiquid = arm == ArmType.Liquid ? Math.Max(own.CurrentX, target) : Math.Max(other.CurrentX, other.TargetX);
+                float minGripper = arm == ArmType.Gripper ? Math.Min(own.CurrentX, target) : Math.Min(other.CurrentX, other.TargetX);
+                return maxLiquid + SafeThreshold <= minGripper;
+            }
+            avoidance = arm == ArmType.Liquid ? target + SafeThreshold > other.CurrentX : other.CurrentX + SafeThreshold > target;
+            return true;
+        }
+
+        private MovePlan ReservePlan(ArmType arm, float target, bool avoidance, long requestGeneration)
+        {
+            var plan = new MovePlan(++nextPlanId, requestGeneration);
+            if (avoidance) plan.Steps.Add(new MoveStep(OtherArm(arm), arm == ArmType.Liquid ? target + SafeThreshold : target - SafeThreshold));
+            plan.Steps.Add(new MoveStep(arm, target));
+            foreach (var step in plan.Steps)
+            {
+                var state = motionStates[step.Arm];
+                state.PlanId = plan.Id;
+                state.TargetX = step.Target;
+            }
+            return plan;
+        }
+
+        private MethodResult<bool> ExecuteMovePlan(MovePlan plan, ILiquidDevice liquidDevice, IGripperDevice gripperDevice,
+            Func<float, short, MethodResult<bool>> liquidAxisFunc, Func<float, short, MethodResult<bool>> gripperAxisFunc)
+        {
+            try
+            {
+                // 在任何运动下发前验证整个组合计划，避免避让完成后才发现主运动越界。
+                foreach (var step in plan.Steps)
+                {
+                    float maximum = step.Arm == ArmType.Liquid ? liquidDevice.MaxXAxis : gripperDevice.MaxXAxis;
+                    if (!float.IsFinite(step.Target) || !float.IsFinite(maximum) || step.Target > maximum)
+                        return MethodResult<bool>.Fail($"{step.Arm}目标X超出有效行程：{step.Target}");
+                }
+                if (plan.Steps.Count > 1)
+                {
+                    var safety = ConfirmPassiveZ(plan.Steps[0].Arm, liquidDevice, gripperDevice);
+                    if (!safety.IsSuccessful) return safety;
+                }
+                foreach (var step in plan.Steps)
+                {
+                    lock (collisionLock)
+                    {
+                        if (plan.Generation != generation || unknownAxes.Count > 0)
+                            return MethodResult<bool>.Fail("X轴计划已取消或状态未知");
+                        motionStates[step.Arm].Running = true;
+                    }
+                    MethodResult<bool> result;
+                    try
+                    {
+                        MyLogHelper.Info($"X轴运动 PlanId={plan.Id}，机械臂={step.Arm}，目标X={step.Target}");
+                        result = step.Arm == ArmType.Liquid
+                            ? liquidAxisFunc(step.Target, (short)AppSession.Instance[0].CanContext.LiquidXSpeed)
+                            : gripperAxisFunc(step.Target, (short)AppSession.Instance[0].CanContext.GripperXSpeed);
+                        if (result.IsSuccessful) result = ConfirmActualPosition(step, liquidDevice, gripperDevice, plan.Generation);
+                    }
+                    catch (Exception exception) { result = MethodResult<bool>.Fail($"X轴运动异常：{exception.Message}"); }
+                    lock (collisionLock)
+                    {
+                        motionStates[step.Arm].Running = false;
+                        if (!result.IsSuccessful || plan.Generation != generation)
+                        {
+                            unknownAxes.Add(step.Arm);
+                            return MethodResult<bool>.Fail($"X轴运动失败或已停止，PlanId={plan.Id}：{result.Msg}", result.Code);
+                        }
+                        motionStates[step.Arm].CurrentX = step.Target;
                     }
                 }
+                return MethodResult<bool>.Success();
+            }
+            finally
+            {
+                lock (collisionLock)
+                {
+                    foreach (var step in plan.Steps)
+                    {
+                        var state = motionStates[step.Arm];
+                        if (state.PlanId != plan.Id) continue;
+                        state.PlanId = 0;
+                        state.TargetX = state.CurrentX;
+                        state.Running = false;
+                    }
+                    Monitor.PulseAll(collisionLock);
+                }
+            }
+        }
+
+        private static MethodResult<bool> ConfirmPassiveZ(ArmType arm, ILiquidDevice liquidDevice, IGripperDevice gripperDevice)
+        {
+            var context = AppSession.Instance[0].CanContext;
+            if (arm == ArmType.Gripper)
+            {
+                var position = gripperDevice.GetZAxis();
+                if (!context.HasGripperZSafe || !float.IsFinite(context.GripperZSafe)
+                    || !position.IsSuccessful || !float.IsFinite(position.Data)
+                    || Math.Abs(position.Data - context.GripperZSafe) >= 0.1f)
+                    return MethodResult<bool>.Fail("抓手Z未确认处于配置安全位置，禁止被动避让");
             }
             else
             {
-                MethodResult<float> actualLiquidResult = liquidDevice.GetXAxis();
-                if (!actualLiquidResult.IsSuccessful)
+                var positions = liquidDevice.GetZAxis();
+                var channels = context.LiquidCanIdZ;
+                if (!context.HasLiquidZSafe || !float.IsFinite(context.LiquidZSafe)
+                    || channels == null || channels.Count == 0 || !positions.IsSuccessful || positions.Data == null)
+                    return MethodResult<bool>.Fail("移液Z安全位置无法确认，禁止被动避让");
+                for (int index = 0; index < channels.Count; index++)
                 {
-                    return MethodResult<bool>.Fail("移液臂X坐标获取错误");
+                    float deviation = context.LiquidDeviationZs != null && index < context.LiquidDeviationZs.Count
+                        ? context.LiquidDeviationZs[index] : 0f;
+                    float expected = context.LiquidZSafe + deviation;
+                    if (!positions.Data.TryGetValue(channels[index], out float position) || !float.IsFinite(position)
+                        || !float.IsFinite(expected) || !(Math.Abs(position - expected) < 0.1f
+                            || Math.Abs(position - context.LiquidZSafe) < 0.1f))
+                        return MethodResult<bool>.Fail($"移液Z轴{channels[index]}未确认安全高度，禁止被动避让");
                 }
+            }
+            return MethodResult<bool>.Success();
+        }
 
+        private MethodResult<bool> ConfirmActualPosition(MoveStep step, ILiquidDevice liquidDevice, IGripperDevice gripperDevice, long requestGeneration)
+        {
+            var timer = Stopwatch.StartNew();
+            int reads = 0;
+            while (timer.ElapsedMilliseconds < 30000)
+            {
                 lock (collisionLock)
-                {
-                    ArmMotionState liquidState = motionStates[ArmType.Liquid];
-                    liquidState.CurrentX = actualLiquidResult.Data;
-                    if (!liquidState.IsMoving)
-                    {
-                        liquidState.TargetX = actualLiquidResult.Data;
-                    }
-                    movePlan = BuildMovePlan(moveArm, targetPosition);
-                }
+                    if (requestGeneration != generation) return MethodResult<bool>.Fail("X轴运动已停止");
+                var position = step.Arm == ArmType.Liquid ? liquidDevice.GetXAxis() : gripperDevice.GetXAxis();
+                if (!position.IsSuccessful || !float.IsFinite(position.Data))
+                    return MethodResult<bool>.Fail($"X轴到位位置读取失败：{position.Msg}", position.Code);
+                reads = Math.Abs(position.Data - step.Target) < 0.1f ? reads + 1 : 0;
+                if (reads >= 3) return MethodResult<bool>.Success();
+                Thread.Sleep(10);
             }
-
-            if (movePlan != null)
-            {
-                return ExecuteMovePlan(movePlan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
-            }
-
-            if (canWaitForGripperMovingAway)
-            {
-                MethodResult<float> waitResult = WaitForGripperActualXSafe(gripperDevice, targetPosition);
-                if (waitResult.IsSuccessful)
-                {
-                    lock (collisionLock)
-                    {
-                        motionStates[ArmType.Gripper].CurrentX = waitResult.Data;
-                        if (IsGripperSafeForLiquidTarget(motionStates[ArmType.Gripper].TargetX, targetPosition)
-                            && IsGripperSafeForLiquidTarget(waitResult.Data, targetPosition))
-                        {
-                            movePlan = BuildSingleMovePlan(ArmType.Liquid, targetPosition);
-                        }
-                    }
-
-                    if (movePlan != null)
-                    {
-                        return ExecuteMovePlan(movePlan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
-                    }
-                }
-
-                requiresGripperScope = true;
-            }
-
-            if (requiresGripperScope && moveArm == ArmType.Liquid && tryAcquireGripperOperationScope != null)
-            {
-                return ResolveLiquidMoveWithActualXOrGripperScope(liquidDevice, gripperDevice, targetPosition, liquidAxisFunc, gripperAxisFunc);
-            }
-
-            if (requiresGripperScope && acquireGripperOperationScope != null)
-            {
-                using (acquireGripperOperationScope.Invoke())
-                {
-                    MethodResult<float> actualGripperResult = gripperDevice.GetXAxis();
-                    lock (collisionLock)
-                    {
-                        if (actualGripperResult.IsSuccessful)
-                        {
-                            motionStates[ArmType.Gripper].CurrentX = actualGripperResult.Data;
-                            movePlan = IsGripperSafeForLiquidTarget(actualGripperResult.Data, targetPosition)
-                                ? BuildSingleMovePlan(ArmType.Liquid, targetPosition)
-                                : BuildPassiveGripperAvoidancePlanForLiquid(targetPosition);
-                        }
-                        else
-                        {
-                            movePlan = BuildPassiveGripperAvoidancePlanForLiquid(targetPosition);
-                        }
-                    }
-
-                    return ExecuteMovePlan(movePlan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
-                }
-            }
-
-            lock (collisionLock)
-            {
-                movePlan = moveArm == ArmType.Liquid && HasGripperCurrentRisk(targetPosition)
-                    ? BuildPassiveGripperAvoidancePlanForLiquid(targetPosition)
-                    : BuildMovePlan(moveArm, targetPosition);
-            }
-
-            return ExecuteMovePlan(movePlan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
+            return MethodResult<bool>.Fail($"X轴实际到位确认超时：{step.Target}");
         }
 
-        /// <summary>
-        /// 解析液体移动包含实际横向或夹爪作用域
-        /// </summary>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        /// <param name="targetPosition">目标位置</param>
-        /// <param name="liquidAxisFunc">液体轴函数</param>
-        /// <param name="gripperAxisFunc">夹爪轴函数</param>
-        private MethodResult<bool> ResolveLiquidMoveWithActualXOrGripperScope(
-            ILiquidDevice liquidDevice,
-            IGripperDevice gripperDevice,
-            float targetPosition,
-            Func<float, short, MethodResult<bool>> liquidAxisFunc,
-            Func<float, short, MethodResult<bool>> gripperAxisFunc)
+        private sealed class BusinessScope(ArmType arm, long generation)
         {
-            DateTime startTime = DateTime.Now;
-            float lastActualX = 0;
-            while ((DateTime.Now - startTime).TotalMilliseconds < GripperRiskClearWaitTimeoutMs)
-            {
-                MethodResult<float> actualResult = gripperDevice.GetXAxis();
-                if (actualResult.IsSuccessful)
-                {
-                    lastActualX = actualResult.Data;
-                    if (IsGripperSafeForLiquidTarget(lastActualX, targetPosition))
-                    {
-                        MovePlan plan;
-                        lock (collisionLock)
-                        {
-                            motionStates[ArmType.Gripper].CurrentX = lastActualX;
-                            plan = BuildSingleMovePlan(ArmType.Liquid, targetPosition);
-                        }
-                        return ExecuteMovePlan(plan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
-                    }
-                }
-
-                IDisposable? scope = tryAcquireGripperOperationScope.Invoke();
-                if (scope != null)
-                {
-                    using (scope)
-                    {
-                        MethodResult<float> lockedActualResult = gripperDevice.GetXAxis();
-                        MovePlan plan;
-                        lock (collisionLock)
-                        {
-                            if (lockedActualResult.IsSuccessful)
-                            {
-                                lastActualX = lockedActualResult.Data;
-                                motionStates[ArmType.Gripper].CurrentX = lastActualX;
-                                plan = IsGripperSafeForLiquidTarget(lastActualX, targetPosition)
-                                    ? BuildSingleMovePlan(ArmType.Liquid, targetPosition)
-                                    : BuildPassiveGripperAvoidancePlanForLiquid(targetPosition);
-                            }
-                            else
-                            {
-                                plan = BuildPassiveGripperAvoidancePlanForLiquid(targetPosition);
-                            }
-                        }
-                        return ExecuteMovePlan(plan, liquidDevice, gripperDevice, liquidAxisFunc, gripperAxisFunc);
-                    }
-                }
-
-                Thread.Sleep(GripperRiskClearPollIntervalMs);
-            }
-
-            return MethodResult<bool>.Fail($"等待抓手实际X安全或获取抓手业务锁超时，LastActualX={lastActualX}，移液目标X={targetPosition}");
+            public ArmType Arm { get; } = arm;
+            public long Generation { get; } = generation;
+            public bool Waiting { get; set; }
         }
-
-        /// <summary>
-        /// 判断是否夹爪安全用于液体目标
-        /// </summary>
-        /// <param name="gripperX">夹爪横向</param>
-        /// <param name="liquidTargetX">液体目标横向</param>
-        private bool IsGripperSafeForLiquidTarget(float gripperX, float liquidTargetX)
-        {
-            return gripperX + SafeThreshold >= liquidTargetX;
-        }
-
-        /// <summary>
-        /// 判断是否包含夹爪当前风险
-        /// </summary>
-        /// <param name="liquidTargetX">液体目标横向</param>
-        private bool HasGripperCurrentRisk(float liquidTargetX)
-        {
-            return !IsGripperSafeForLiquidTarget(motionStates[ArmType.Gripper].CurrentX, liquidTargetX);
-        }
-
-        /// <summary>
-        /// 判断总线等待用于夹爪移动移离
-        /// </summary>
-        /// <param name="liquidTargetX">液体目标横向</param>
-        private bool CanWaitForGripperMovingAway(float liquidTargetX)
-        {
-            ArmMotionState state = motionStates[ArmType.Gripper];
-            return state.IsMoving && IsGripperSafeForLiquidTarget(state.TargetX, liquidTargetX);
-        }
-
-        /// <summary>
-        /// 等待用于夹爪实际横向安全
-        /// </summary>
-        /// <param name="gripperDevice">夹爪设备</param>
-        /// <param name="liquidTargetX">液体目标横向</param>
-        private MethodResult<float> WaitForGripperActualXSafe(IGripperDevice gripperDevice, float liquidTargetX)
-        {
-            DateTime startTime = DateTime.Now;
-            int consecutiveSafeReads = 0;
-            float lastActualX = 0;
-            while ((DateTime.Now - startTime).TotalMilliseconds < GripperRiskClearWaitTimeoutMs)
-            {
-                MethodResult<float> result = gripperDevice.GetXAxis();
-                if (!result.IsSuccessful)
-                {
-                    return MethodResult<float>.Fail("抓手X坐标获取错误");
-                }
-
-                lastActualX = result.Data;
-                if (IsGripperSafeForLiquidTarget(lastActualX, liquidTargetX))
-                {
-                    consecutiveSafeReads++;
-                    if (consecutiveSafeReads >= RequiredConsecutiveSafeReads)
-                    {
-                        return MethodResult<float>.Success(lastActualX);
-                    }
-                }
-                else
-                {
-                    consecutiveSafeReads = 0;
-                }
-
-                Thread.Sleep(GripperRiskClearPollIntervalMs);
-            }
-
-            return MethodResult<float>.Fail($"等待抓手实际X离开风险区超时，LastActualX={lastActualX}");
-        }
-
-        /// <summary>
-        /// 初始化运动状态
-        /// </summary>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        private MethodResult<bool> InitializeMotionStates(ILiquidDevice liquidDevice, IGripperDevice gripperDevice)
-        {
-            if (motionStates != null)
-            {
-                return MethodResult<bool>.Success();
-            }
-
-            MethodResult<float> liquidResult = liquidDevice.GetXAxis();
-            if (!liquidResult.IsSuccessful)
-            {
-                return MethodResult<bool>.Fail("移液臂X坐标获取错误");
-            }
-
-            MethodResult<float> gripperResult = gripperDevice.GetXAxis();
-            if (!gripperResult.IsSuccessful)
-            {
-                return MethodResult<bool>.Fail("抓手臂X坐标获取错误");
-            }
-
-            motionStates = new Dictionary<ArmType, ArmMotionState>
-            {
-                [ArmType.Liquid] = new ArmMotionState(liquidResult.Data),
-                [ArmType.Gripper] = new ArmMotionState(gripperResult.Data)
-            };
-            return MethodResult<bool>.Success();
-        }
-
-        /// <summary>
-        /// 构建单个移动计划
-        /// </summary>
-        /// <param name="armType">机械臂类型</param>
-        /// <param name="targetPosition">目标位置</param>
-        private MovePlan BuildSingleMovePlan(ArmType armType, float targetPosition)
-        {
-            MovePlan plan = new MovePlan();
-            long commandId = RegisterMoveIntent(armType, targetPosition);
-            plan.Steps.Add(new MoveStep(armType, targetPosition, commandId));
-            return plan;
-        }
-
-        /// <summary>
-        /// 构建被动夹爪避障计划用于液体
-        /// </summary>
-        /// <param name="targetPosition">目标位置</param>
-        private MovePlan BuildPassiveGripperAvoidancePlanForLiquid(float targetPosition)
-        {
-            MovePlan plan = new MovePlan();
-            float avoidanceTarget = targetPosition + SafeThreshold;
-            long gripperCommandId = RegisterMoveIntent(ArmType.Gripper, avoidanceTarget);
-            long liquidCommandId = RegisterMoveIntent(ArmType.Liquid, targetPosition);
-            plan.Steps.Add(new MoveStep(ArmType.Gripper, avoidanceTarget, gripperCommandId));
-            plan.Steps.Add(new MoveStep(ArmType.Liquid, targetPosition, liquidCommandId));
-            return plan;
-        }
-
-        /// <summary>
-        /// 构建移动计划
-        /// </summary>
-        /// <param name="moveArm">移动机械臂</param>
-        /// <param name="targetPosition">目标位置</param>
-        private MovePlan BuildMovePlan(ArmType moveArm, float targetPosition)
-        {
-            MovePlan plan = new MovePlan();
-            switch (moveArm)
-            {
-                case ArmType.Gripper:
-                    long gripperCommandId = RegisterMoveIntent(ArmType.Gripper, targetPosition);
-                    if (motionStates[ArmType.Liquid].TargetX + SafeThreshold < targetPosition)
-                    {
-                        plan.Steps.Add(new MoveStep(ArmType.Gripper, targetPosition, gripperCommandId));
-                    }
-                    else
-                    {
-                        float liquidAvoidanceTarget = targetPosition - SafeThreshold;
-                        long liquidCommandId = RegisterMoveIntent(ArmType.Liquid, liquidAvoidanceTarget);
-                        plan.Steps.Add(new MoveStep(ArmType.Liquid, liquidAvoidanceTarget, liquidCommandId));
-                        plan.Steps.Add(new MoveStep(ArmType.Gripper, targetPosition, gripperCommandId));
-                    }
-                    break;
-                case ArmType.Liquid:
-                    long liquidMainCommandId = RegisterMoveIntent(ArmType.Liquid, targetPosition);
-                    if (motionStates[ArmType.Gripper].TargetX + SafeThreshold >= targetPosition)
-                    {
-                        plan.Steps.Add(new MoveStep(ArmType.Liquid, targetPosition, liquidMainCommandId));
-                    }
-                    else
-                    {
-                        float gripperAvoidanceTarget = targetPosition + SafeThreshold;
-                        long gripperAvoidanceCommandId = RegisterMoveIntent(ArmType.Gripper, gripperAvoidanceTarget);
-                        plan.Steps.Add(new MoveStep(ArmType.Gripper, gripperAvoidanceTarget, gripperAvoidanceCommandId));
-                        plan.Steps.Add(new MoveStep(ArmType.Liquid, targetPosition, liquidMainCommandId));
-                    }
-                    break;
-                default:
-                    break;
-            }
-            return plan;
-        }
-
-        /// <summary>
-        /// 执行移动计划
-        /// </summary>
-        /// <param name="plan">计划</param>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        /// <param name="liquidAxisFunc">液体轴函数</param>
-        /// <param name="gripperAxisFunc">夹爪轴函数</param>
-        private MethodResult<bool> ExecuteMovePlan(
-            MovePlan plan,
-            ILiquidDevice liquidDevice,
-            IGripperDevice gripperDevice,
-            Func<float, short, MethodResult<bool>> liquidAxisFunc,
-            Func<float, short, MethodResult<bool>> gripperAxisFunc)
-        {
-            if (plan == null || plan.Steps.Count == 0)
-            {
-                return MethodResult<bool>.Fail("未知错误，无法判断碰撞风险");
-            }
-
-            foreach (MoveStep step in plan.Steps)
-            {
-                MethodResult<bool> result = ExecuteMoveStep(step, liquidAxisFunc, gripperAxisFunc);
-                if (!result.IsSuccessful)
-                {
-                    ResetMotionState(step.ArmType, step.CommandId, liquidDevice, gripperDevice);
-                    return MethodResult<bool>.Fail("X轴移动失败" + $",{result.Msg}");
-                }
-                CompleteMotionState(step.ArmType, step.TargetPosition, step.CommandId);
-            }
-            return MethodResult<bool>.Success();
-        }
-
-        /// <summary>
-        /// 执行移动步骤
-        /// </summary>
-        /// <param name="step">步骤</param>
-        /// <param name="liquidAxisFunc">液体轴函数</param>
-        /// <param name="gripperAxisFunc">夹爪轴函数</param>
-        private MethodResult<bool> ExecuteMoveStep(MoveStep step, Func<float, short, MethodResult<bool>> liquidAxisFunc, Func<float, short, MethodResult<bool>> gripperAxisFunc)
-        {
-            switch (step.ArmType)
-            {
-                case ArmType.Liquid:
-                    return liquidAxisFunc.Invoke(step.TargetPosition, (short)AppSession.Instance[0].CanContext.LiquidXSpeed);
-                case ArmType.Gripper:
-                    return gripperAxisFunc.Invoke(step.TargetPosition, (short)AppSession.Instance[0].CanContext.GripperXSpeed);
-                default:
-                    return MethodResult<bool>.Fail("未知机械臂类型");
-            }
-        }
-
-        /// <summary>
-        /// 注册移动意图
-        /// </summary>
-        /// <param name="armType">机械臂类型</param>
-        /// <param name="targetPosition">目标位置</param>
-        private long RegisterMoveIntent(ArmType armType, float targetPosition)
-        {
-            ArmMotionState state = motionStates[armType];
-            state.TargetX = targetPosition;
-            state.IsMoving = true;
-            state.LastCommandTime = DateTime.Now;
-            state.CommandId++;
-            return state.CommandId;
-        }
-
-        /// <summary>
-        /// 完成运动状态
-        /// </summary>
-        /// <param name="armType">机械臂类型</param>
-        /// <param name="targetPosition">目标位置</param>
-        /// <param name="commandId">命令标识</param>
-        private void CompleteMotionState(ArmType armType, float targetPosition, long commandId)
-        {
-            lock (collisionLock)
-            {
-                ArmMotionState state = motionStates[armType];
-                if (state.CommandId != commandId)
-                {
-                    return;
-                }
-                state.CurrentX = targetPosition;
-                state.TargetX = targetPosition;
-                state.IsMoving = false;
-            }
-        }
-
-        /// <summary>
-        /// 重置运动状态
-        /// </summary>
-        /// <param name="armType">机械臂类型</param>
-        /// <param name="commandId">命令标识</param>
-        /// <param name="liquidDevice">液体设备</param>
-        /// <param name="gripperDevice">夹爪设备</param>
-        private void ResetMotionState(ArmType armType, long commandId, ILiquidDevice liquidDevice, IGripperDevice gripperDevice)
-        {
-            MethodResult<float> result = armType == ArmType.Liquid ? liquidDevice.GetXAxis() : gripperDevice.GetXAxis();
-            lock (collisionLock)
-            {
-                ArmMotionState state = motionStates[armType];
-                if (state.CommandId != commandId)
-                {
-                    return;
-                }
-                if (result.IsSuccessful)
-                {
-                    state.CurrentX = result.Data;
-                    state.TargetX = result.Data;
-                }
-                else
-                {
-                    state.TargetX = state.CurrentX;
-                }
-                state.IsMoving = false;
-            }
-        }
-
-        /// <summary>
-        /// 包含夹爪步骤
-        /// </summary>
-        /// <param name="plan">计划</param>
-        private static bool ContainsGripperStep(MovePlan plan)
-        {
-            foreach (MoveStep step in plan.Steps)
-            {
-                if (step.ArmType == ArmType.Gripper)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        /*****************************************************************************
-        ///类名称:    ArmMotionState
-        ///功能描述:  封装机械臂运动状态的数据及相关操作
-        ///创建作者:  许飞龙
-        ///创建时间:  2026-10-14
-        ///修改描述:  补充代码注释
-        ///修改作者:  许飞龙
-        ///修改日期:  2026-10-14
-        ///版权所有(c):四川高熵科技有限公司
-        *****************************************************************************/
-        /// <summary>
-        /// 封装机械臂运动状态的数据及相关操作
-        /// </summary>
         private sealed class ArmMotionState
         {
-            /// <summary>
-            /// 初始化机械臂运动状态的新实例
-            /// </summary>
-            /// <param name="currentX">当前横向</param>
-            public ArmMotionState(float currentX)
-            {
-                CurrentX = currentX;
-                TargetX = currentX;
-                LastCommandTime = DateTime.Now;
-            }
-
-            /// <summary>
-            /// 获取或设置当前横向
-            /// </summary>
             public float CurrentX { get; set; }
-            /// <summary>
-            /// 获取或设置目标横向
-            /// </summary>
             public float TargetX { get; set; }
-            /// <summary>
-            /// 获取或设置是否移动
-            /// </summary>
-            public bool IsMoving { get; set; }
-            /// <summary>
-            /// 获取或设置末项命令时间
-            /// </summary>
-            public DateTime LastCommandTime { get; set; }
-            /// <summary>
-            /// 获取或设置命令标识
-            /// </summary>
-            public long CommandId { get; set; }
+            public long PlanId { get; set; }
+            public bool Running { get; set; }
         }
-
-        /*****************************************************************************
-        ///类名称:    MovePlan
-        ///功能描述:  封装移动计划的数据及相关操作
-        ///创建作者:  许飞龙
-        ///创建时间:  2026-10-14
-        ///修改描述:  补充代码注释
-        ///修改作者:  许飞龙
-        ///修改日期:  2026-10-14
-        ///版权所有(c):四川高熵科技有限公司
-        *****************************************************************************/
-        /// <summary>
-        /// 封装移动计划的数据及相关操作
-        /// </summary>
-        private sealed class MovePlan
+        private sealed class MovePlan(long id, long generation)
         {
-            /// <summary>
-            /// 获取或设置步骤
-            /// </summary>
-            public List<MoveStep> Steps { get; } = new List<MoveStep>();
+            public long Id { get; } = id;
+            public long Generation { get; } = generation;
+            public List<MoveStep> Steps { get; } = new();
         }
-
-        /*****************************************************************************
-        ///类名称:    MoveStep
-        ///功能描述:  封装移动步骤的数据及相关操作
-        ///创建作者:  许飞龙
-        ///创建时间:  2026-10-14
-        ///修改描述:  补充代码注释
-        ///修改作者:  许飞龙
-        ///修改日期:  2026-10-14
-        ///版权所有(c):四川高熵科技有限公司
-        *****************************************************************************/
-        /// <summary>
-        /// 封装移动步骤的数据及相关操作
-        /// </summary>
-        private sealed class MoveStep
-        {
-            /// <summary>
-            /// 初始化移动步骤的新实例
-            /// </summary>
-            /// <param name="armType">机械臂类型</param>
-            /// <param name="targetPosition">目标位置</param>
-            /// <param name="commandId">命令标识</param>
-            public MoveStep(ArmType armType, float targetPosition, long commandId)
-            {
-                ArmType = armType;
-                TargetPosition = targetPosition;
-                CommandId = commandId;
-            }
-
-            /// <summary>
-            /// 获取或设置机械臂类型
-            /// </summary>
-            public ArmType ArmType { get; }
-            /// <summary>
-            /// 获取或设置目标位置
-            /// </summary>
-            public float TargetPosition { get; }
-            /// <summary>
-            /// 获取或设置命令标识
-            /// </summary>
-            public long CommandId { get; }
-        }
+        private sealed record MoveStep(ArmType Arm, float Target);
     }
 }

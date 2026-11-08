@@ -157,6 +157,30 @@ namespace WindowBusiness.Model.AIModel
         }
 
         /// <summary>
+        /// 保存新版 Excel 模板参数，不改变执行逻辑
+        /// </summary>
+        public int DispenseTime { get; set; }
+        public bool CoverEnabled { get; set; }
+        public bool VcdEnabled { get; set; }
+        public bool AntisolventEnabled { get; set; }
+        public bool FirstAnnealingEnabled { get; set; }
+        public bool SecondAnnealingEnabled { get; set; }
+        public decimal DispenseHeight { get; set; }
+        public decimal DispenseSpeed { get; set; }
+        public string AspirateLabwareName { get; set; } = string.Empty;
+        public string DestinationLabware { get; set; } = string.Empty;
+        public int DestinationWell { get; set; }
+        public List<RecipeSourceParameter> RecipeSources { get; set; } = new();
+
+        public class RecipeSourceParameter
+        {
+            public string Name { get; set; } = string.Empty;
+            public string Labware { get; set; } = string.Empty;
+            public int Well { get; set; }
+            public decimal Volume { get; set; }
+        }
+
+        /// <summary>
         /// 获取已实例化属性
         /// </summary>
         public Tuple< List<string>, ProcessParameters> GetInstantiatedProperties()

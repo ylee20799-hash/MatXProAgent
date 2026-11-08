@@ -20,7 +20,7 @@ namespace WindowBusiness.Model.AIModel
     /// <summary>
     /// 封装详细处理流程参数读取器的数据及相关操作
     /// </summary>
-    public class DetailedProcessParameterReader
+    public partial class DetailedProcessParameterReader
     {
         /*****************************************************************************
         ///类名称:    StepData
@@ -108,6 +108,8 @@ namespace WindowBusiness.Model.AIModel
         public List<SampleProcessData> ReadDetailedProcessParameters(string filePath, string ReadSheetName)
         {
             var results = new List<SampleProcessData>();
+            var headerResults = ReadHeaderTemplate(filePath, ReadSheetName);
+            if (headerResults != null) return headerResults;
 
             ExcelPackage.License.SetNonCommercialPersonal("yly");
 

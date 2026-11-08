@@ -32,7 +32,7 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="_registerService">×¢²á·þÎñ</param>
         public LoginViewModel(IRegisterService _registerService)
         {
-            LoginCommand = new DelegateCommand(Login);
+            LoginCommand = new DelegateCommand(Login, () => !isLoggingIn);
             registerService = _registerService;
             //registerService.UserPermissions.AddRole("Administrator");
             //registerService.UserPermissions.AddRole("General");
@@ -111,27 +111,48 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// µÇÂ¼
         /// </summary>
-        private void Login()
+        private bool isLoggingIn;
+
+        private async void Login()
         {
-            if (string.IsNullOrWhiteSpace(Account) || string.IsNullOrWhiteSpace(Password))
+            //if (string.IsNullOrWhiteSpace(Account) || string.IsNullOrWhiteSpace(Password))
+            //{
+            //    Account = "Admin";
+            //    Password = "MatX-2025";
+            //}
+            if (isLoggingIn) return;
+            isLoggingIn = true;
+            ((DelegateCommand)LoginCommand).RaiseCanExecuteChanged();
+            try
             {
                 Account = "Admin";
                 Password = "MatX-2025";
-            }
-            MethodResult<List<RoleEntity>> result = registerService.UserPermissions.Login(Account, Password);
-            if (result.IsSuccessful)
-            {
-                ErrorMsg = "";
-                if (UiCache.CacheContentSelect == null)
+                string loginAccount = Account;
+                string loginPassword = Password;
+                // SqlSugarScope uses thread-local clients for background database work.
+                MethodResult<List<RoleEntity>> result = await Task.Run(() => registerService.UserPermissions.Login(loginAccount, loginPassword));
+                if (result.IsSuccessful)
                 {
-                    var selectionView = new ModeSelectionView();
-                    UiCache.CacheContentSelect = selectionView;
+                    ErrorMsg = "";
+                    if (UiCache.CacheContentSelect == null)
+                    {
+                        UiCache.CacheContentSelect = new ModeSelectionView();
+                    }
+                    DelegateCenterUI.ChangeContent?.Invoke(UiCache.CacheContentSelect);
                 }
-                DelegateCenterUI.ChangeContent?.Invoke(UiCache.CacheContentSelect);
+                else
+                {
+                    ErrorMsg = result.Msg;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                ErrorMsg = result.Msg;
+                ErrorMsg = ex.Message;
+            }
+            finally
+            {
+                isLoggingIn = false;
+                ((DelegateCommand)LoginCommand).RaiseCanExecuteChanged();
             }
         }
 

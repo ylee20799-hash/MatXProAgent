@@ -6,6 +6,7 @@
     xmlns:converter="clr-namespace:AE.MatX.Startup.Converter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:deviceSetViewModel="clr-namespace:AE.MatX.Startup.ViewModel.DeviceSetViewModel"
+    xmlns:enums="clr-namespace:AE.MatX.Model.Enums;assembly=AE.MatX.Model"
     xmlns:hc="https://handyorg.github.io/handycontrol"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mvvm="http://prismlibrary.com/"
@@ -65,6 +66,21 @@
                 <RowDefinition Height="10*" />
                 <RowDefinition Height="10" />
             </Grid.RowDefinitions>
+            <UniformGrid Grid.Row="0" Margin="10,5" Columns="3">
+                <UniformGrid.Style>
+                    <Style TargetType="UniformGrid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ArmType}" Value="{x:Static enums:ArmType.Gripper}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </UniformGrid.Style>
+                <Button Margin="3,0" Command="{Binding ToggleAxisEnableCommand}" CommandParameter="Y" Content="{Binding YAxisEnableText}" />
+                <Button Margin="3,0" Command="{Binding ToggleAxisEnableCommand}" CommandParameter="R" Content="{Binding RAxisEnableText}" />
+                <Button Margin="3,0" Command="{Binding ToggleAxisEnableCommand}" CommandParameter="G" Content="{Binding GAxisEnableText}" />
+            </UniformGrid>
             <Border
                 Grid.Row="2"
                 Margin="10,0,10,10"
@@ -141,7 +157,7 @@
             <Grid Grid.Row="4">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="1*" />
-                    <RowDefinition Height="1*" />
+                    <RowDefinition Height="1*" MinHeight="64" />
                     <RowDefinition Height="1*" />
                     <RowDefinition Height="1*" />
                     <RowDefinition Height="1*" />
@@ -382,18 +398,12 @@
                     Command="{Binding SetLocation}"
                     CommandParameter="G2"
                     Content="Transfer" />
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="3"
-                    MaxWidth="84"
-                    Margin="5,2"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    BorderBrush="{StaticResource BorderColor1}"
-                    BorderThickness="1"
-                    Command="{Binding MoveLocation}"
-                    CommandParameter="XY"
-                    Content="Move To" />
+                <StackPanel Grid.Row="1" Grid.Column="3" VerticalAlignment="Center">
+                    <Button MaxWidth="84" Margin="5,2" BorderBrush="{StaticResource BorderColor1}" BorderThickness="1"
+                            Command="{Binding MoveLocation}" CommandParameter="X" Content="Move X" />
+                    <Button MaxWidth="84" Margin="5,2" BorderBrush="{StaticResource BorderColor1}" BorderThickness="1"
+                            Command="{Binding MoveLocation}" CommandParameter="Y" Content="Move Y" />
+                </StackPanel>
                 <Button
                     Grid.Row="2"
                     Grid.Column="3"

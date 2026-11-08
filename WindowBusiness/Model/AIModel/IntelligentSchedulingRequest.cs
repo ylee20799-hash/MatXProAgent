@@ -13,11 +13,19 @@ namespace WindowBusiness.Model.AIModel
     /// <summary>
     /// 封装智能调度请求的数据及相关操作
     /// </summary>
+    public enum ExcelRequestMode
+    {
+        IntelligentScheduling,
+        LiquidPreparation
+    }
+
     public class IntelligentSchedulingRequest
     {
         /// <summary>
         /// 获取或设置电子表格路径
         /// </summary>
         public string ExcelPath { get; set; } = string.Empty;
+
+        public ExcelRequestMode Mode { get; set; } = ExcelRequestMode.IntelligentScheduling;
     }
 }

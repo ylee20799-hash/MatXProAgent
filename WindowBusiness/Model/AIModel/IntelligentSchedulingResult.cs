@@ -23,6 +23,10 @@ namespace WindowBusiness.Model.AIModel
         /// </summary>
         public bool IsSuccess { get; set; }
 
+        public ExcelRequestMode Mode { get; set; } = ExcelRequestMode.IntelligentScheduling;
+
+        public List<LiquidPreparationParameter> RecipeParameters { get; set; } = new();
+
         /// <summary>
         /// 获取或设置错误消息
         /// </summary>

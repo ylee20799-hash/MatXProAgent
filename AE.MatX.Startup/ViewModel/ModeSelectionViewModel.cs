@@ -32,6 +32,25 @@ namespace AE.MatX.Startup.ViewModel
         /// 保存对话框服务
         /// </summary>
         private readonly IDialogService dialogService;
+        private bool initializationStarted;
+
+        public async Task InitializeAsync()
+        {
+            if (initializationStarted) return;
+            initializationStarted = true;
+            try
+            {
+                // Startup connection is best-effort and must never block mode selection.
+                var result = await registerService.MainInitializeAsync();
+                if (!result.IsSuccessful)
+                    MyLogHelper.Error($"后台设备连接失败: {result.Msg}");
+            }
+            catch (Exception ex)
+            {
+                MyLogHelper.Error($"后台设备连接失败: {ex.Message}");
+            }
+        }
+
         /// <summary>
         /// 初始化模式选择视图模型的新实例
         /// </summary>
@@ -42,11 +61,11 @@ namespace AE.MatX.Startup.ViewModel
 
             DelegateCenter.AddLog = (lotType, s, tipType) =>
             {
-                UiCache.ErrorMsg.Add(s);
+                Application.Current.Dispatcher.BeginInvoke(new Action(() => UiCache.ErrorMsg.Add(s)));
             };
             registerService = _registerService;
             dialogService = _dialogService;
-            registerService.MainInitialize();
+
 
             DelegateCenter.UserInput = (put) =>
             {

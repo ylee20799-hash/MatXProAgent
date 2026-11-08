@@ -162,13 +162,15 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 获取实例
         /// </summary>
+        private static readonly object instanceLock = new();
+
         public static DeviceCenter GetInstance()
         {
-            if (Instance == null)
+            lock (instanceLock)
             {
-                Instance = new DeviceCenter();
+                // 不使用缓存构造异常的Lazy，也不发布构造中的设备中心。
+                return Instance ??= new DeviceCenter();
             }
-            return Instance;
         }
 
 

@@ -36,10 +36,12 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="schedulerModel">调度器模型</param>
         public void SetSchedulerParameters(Dictionary<int, ProcessParameters> processParameters, SchedulerParameterModel schedulerModel)
         {
-            if (processParameters == null || processParameters.Count == 0 || !processParameters.ContainsKey(1))
-            {
-                return;
-            }
+            if (processParameters == null || processParameters.Count == 0)
+                throw new InvalidDataException("未提供有效的样品参数");
+            if (processParameters.Count > 480)
+                throw new InvalidDataException("最多支持5个载架，共60层、480片样品");
+            if (!processParameters.Keys.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, processParameters.Count)))
+                throw new InvalidDataException("Sample_Number 必须从1开始连续，不允许缺号");
 
             var firstParam = processParameters[1];
 
@@ -205,8 +207,7 @@ namespace WindowBusiness.Model.AIModel.Services
             schedulerModel.anneal_bool = orderedParameters.Any(x => HasAnnealValue(x.FristAnnealing) || HasAnnealValue(x.SecondAnnealing));
             schedulerModel.anneal_twice = orderedParameters.Any(x => HasAnnealValue(x.SecondAnnealing));
             schedulerModel.antisolvent = orderedParameters.Any(x => HasAntisolventValue(x));
-            // 旧模板没有动态涂布字段，不能将反溶剂加入时间当作动态涂布时间
-            schedulerModel.dynamic_coating_bool = false;
+            schedulerModel.dynamic_coating_bool = orderedParameters.Any(x => x.DispenseTime > 0);
             schedulerModel.ind_antisolvent_at_coat_time = BuildMatrix(orderedParameters
                 .Select(x => HasAntisolventValue(x) ? x.Dispense_On_SpinCoater_Time : 0).ToList());
         }
@@ -217,7 +218,7 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="parameters">参数</param>
         private static bool HasAntisolventValue(ProcessParameters parameters)
         {
-            return (parameters.SecondAspirate?.Volume ?? 0) > 0 || (parameters.Antisolvent_Dispense?.Volume ?? 0) > 0;
+            return parameters.AntisolventEnabled || parameters.DispenseTime > 0;
         }
 
         /// <summary>

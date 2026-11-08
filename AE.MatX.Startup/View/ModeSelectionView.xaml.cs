@@ -25,6 +25,11 @@ namespace AE.MatX.Startup.View
         public ModeSelectionView()
         {
             InitializeComponent();
+            Loaded += async (_, _) =>
+            {
+                if (DataContext is ViewModel.ModeSelectionViewModel model)
+                    await model.InitializeAsync();
+            };
         }
 
         /// <summary>

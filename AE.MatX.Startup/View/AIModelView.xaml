@@ -15,6 +15,14 @@
     prism:ViewModelLocator.AutoWireViewModel="True"
     Background="{StaticResource CanvasBackgroundColor}"
     mc:Ignorable="d">
+    <hc:Interaction.Triggers>
+        <hc:EventTrigger EventName="Loaded">
+            <hc:EventToCommand Command="{Binding LoadedCommand}" />
+        </hc:EventTrigger>
+        <hc:EventTrigger EventName="Unloaded">
+            <hc:EventToCommand Command="{Binding UnloadedCommand}" />
+        </hc:EventTrigger>
+    </hc:Interaction.Triggers>
     <UserControl.Resources>
         <local1:BoneXConverter x:Key="BoneX" />
         <local1:BoneEndXConverter x:Key="BoneEndX" />
@@ -29,6 +37,97 @@
         <local1:MidTextXConverter x:Key="MidTextX" />
         <local1:MidTextYConverter x:Key="MidTextY" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="WorkflowCardStyle" TargetType="Border" BasedOn="{StaticResource DefaultBorder}">
+            <Setter Property="BorderBrush" Value="#DFE7ED" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style x:Key="WorkflowButtonStyle" TargetType="Button" BasedOn="{StaticResource DarkRoundButtonStyle}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontFamily" Value="{StaticResource BoldFontFamily}" />
+            <Setter Property="Background" Value="#EFF9FB" />
+            <Setter Property="Foreground" Value="{StaticResource TextBlueDark}" />
+            <Setter Property="BorderBrush" Value="#BFE8EF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource HighlightBorderColor}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorkflowPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource WorkflowButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource HighlightColor}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource HighlightBorderColor}" />
+        </Style>
+        <Style x:Key="WorkflowInputStyle" TargetType="TextBox" BasedOn="{StaticResource BaseTextBoxStyle}">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="BorderBrush" Value="#DCE4EC" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource DefaultWhiteColor}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="{StaticResource HighlightBorderColor}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="InputBorder" Property="Background" Value="{StaticResource CanvasBackgroundColor}" />
+                                <Setter Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WorkflowModeStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Foreground" Value="{StaticResource TextBlueDark}" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#BFE8EF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ModeBorder" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderThickness="1" CornerRadius="4">
+                                            <Path Margin="0,0,12,0" HorizontalAlignment="Right" VerticalAlignment="Center" Data="M0,0 L4,4 L8,0" Stroke="{StaticResource TextBlueDark}" StrokeThickness="1.5" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ModeBorder" Property="BorderBrush" Value="{StaticResource HighlightBorderColor}" /></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="12,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                            <TextBlock x:Name="ModePlaceholder" Margin="12,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False" Text="请选择模式" Foreground="#7B8B9A" Visibility="Collapsed" />
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Margin="0,4,0,0" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="White" BorderBrush="#DCE4EC" BorderThickness="1" CornerRadius="4" Padding="4">
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="SelectedIndex" Value="-1"><Setter TargetName="ModePlaceholder" Property="Visibility" Value="Visible" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style x:Key="ListBoxItemStyle" TargetType="ListBoxItem">
             <Setter Property="Background" Value="Transparent" />
@@ -111,17 +210,17 @@
                         <MenuItem Header="Save" />
                         <MenuItem Header="Save As..." />
                         <Separator />
-                        <MenuItem Command="{Binding ImportCommand}" Header="Import" />
+                        <MenuItem Command="{Binding ImportCommand}" Header="Import" IsEnabled="{Binding CanImport}" />
                         <MenuItem Command="{Binding ExportCommand}" Header="Export" />
                     </MenuItem>
 
                     <MenuItem Header="Run">
                         <MenuItem Command="{Binding InitCommand}" Header="Initialize Instrument" />
                         <Separator />
-                        <MenuItem Command="{Binding RunCommand}" Header="Run" />
-                        <MenuItem Command="{Binding PauseCommand}" Header="Pause" />
-                        <MenuItem Command="{Binding ContinueCommand}" Header="Continue" />
-                        <MenuItem Command="{Binding StopCommand}" Header="Stop" />
+                        <MenuItem Command="{Binding RunCommand}" Header="Run" IsEnabled="{Binding CanRun}" />
+                        <MenuItem Command="{Binding PauseCommand}" Header="Pause" IsEnabled="{Binding CanPause}" />
+                        <MenuItem Command="{Binding ContinueCommand}" Header="Continue" IsEnabled="{Binding CanContinue}" />
+                        <MenuItem Command="{Binding StopCommand}" Header="Stop" IsEnabled="{Binding CanStop}" />
                     </MenuItem>
 
                     <MenuItem Header="Help">
@@ -204,74 +303,182 @@
             Grid.ColumnSpan="3"
             Margin="0,10,0,0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="40" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="1*" />
             </Grid.RowDefinitions>
 
-            <Border
-                Margin="100,0"
-                Background="{StaticResource CanvasBackgroundColor}"
-                BorderBrush="{StaticResource HighlightBorderColor}"
-                BorderThickness="1"
-                CornerRadius="4"
-                Effect="{StaticResource NavigationShadow}">
+            <Border Margin="100,0" Style="{StaticResource WorkflowCardStyle}">
                 <Grid>
-                    <Button
-                        x:Name="btn"
-                        Grid.Row="0"
-                        Grid.Column="0"
-                        Width="150"
-                        Height="30"
-                        Margin="5,0"
-                        HorizontalAlignment="Left"
-                        Background="Transparent"
-                        BorderBrush="{StaticResource DefaultBorderBrush}"
-                        BorderThickness="0,0,1,0"
-                        Command="{Binding ImportCommand}"
-                        Content="Import File"
-                        FontFamily="{StaticResource BoldFontFamily}"
-                        FontWeight="Bold" />
-                    <TextBlock
-                        x:Name="text"
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        Width="auto"
-                        Margin="160,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Background="Transparent"
-                        Text="{Binding ExcelPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button
-                        Grid.Row="0"
-                        Grid.Column="2"
-                        Width="100"
-                        Margin="2,2"
-                        HorizontalAlignment="Right"
-                        Background="#71aae0"
-                        Command="{Binding ResolutionCommand}"
-                        Content="Resolution"
-                        Foreground="White"
-                        Style="{StaticResource GreenButtonStyle}" />
-                    <!--  Click="Button_Click"  -->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="4" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{StaticResource HighlightColor}" CornerRadius="4,0,0,4" />
+                    <Grid Grid.Column="1" Margin="18,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="#7B8B9A" Text="01  选择模式   /   02  导入文件   /   03  解析流程" />
+                            <TextBlock Text="AI 工作流" FontSize="16" FontFamily="{StaticResource BoldFontFamily}" FontWeight="SemiBold" Foreground="{StaticResource TextBlueDark}" />
+                        </DockPanel>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="100" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Margin="0,0,12,0" Style="{StaticResource WorkflowModeStyle}" IsEnabled="{Binding CanEditSchedule}" SelectedIndex="{Binding SelectedModeIndex, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                <ComboBoxItem Content="配溶液" Padding="8,6" />
+                                <ComboBoxItem Content="智能调度" Padding="8,6" />
+                            </ComboBox>
+                            <Button x:Name="btn" Grid.Column="1" Margin="0,0,12,0" Style="{StaticResource WorkflowButtonStyle}" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}" Content="导入 Excel" />
+                            <Border Grid.Column="2" Margin="0,0,12,0" Padding="12,0" Background="{StaticResource CanvasBackgroundColor}" BorderBrush="#E7EDF2" BorderThickness="1" CornerRadius="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12" Foreground="#7B8B9A" Text="文件" />
+                                    <TextBlock x:Name="text" Grid.Column="1" VerticalAlignment="Center" Foreground="{StaticResource StandardFontColor}" TextTrimming="CharacterEllipsis" Text="{Binding ExcelPath, Mode=OneWay}" ToolTip="{Binding ExcelPath}" />
+                                </Grid>
+                            </Border>
+                            <Button Grid.Column="3" Style="{StaticResource WorkflowPrimaryButtonStyle}" Command="{Binding ResolutionCommand}" IsEnabled="{Binding CanResolve}" Content="解析" />
+                        </Grid>
+                        <Grid Grid.Row="2" Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="120" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Ellipse Width="6" Height="6" Margin="0,0,8,0" Fill="{StaticResource HighlightColor}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="#657B8C" FontSize="12" TextWrapping="Wrap" />
+                            </Grid>
+                            <ProgressBar Grid.Column="1" Height="4" Margin="12,0" VerticalAlignment="Center" Background="#E8F2F5" Foreground="{StaticResource HighlightColor}" BorderThickness="0" IsIndeterminate="True" Visibility="{Binding IsResolving, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ElapsedText}" Foreground="#7B8B9A" FontSize="12" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
                 </Grid>
             </Border>
 
+            <Border Grid.Row="1" Margin="100,14,100,112" Padding="24">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource WorkflowCardStyle}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedModeIndex}" Value="-1"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Width="52" Height="52" Margin="0,0,0,14" Background="#EFF9FB" CornerRadius="4">
+                        <Canvas Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Stroke="{StaticResource HighlightColor}" StrokeThickness="1.5" />
+                            <Rectangle Canvas.Left="18" Width="10" Height="10" RadiusX="2" RadiusY="2" Stroke="{StaticResource HighlightColor}" StrokeThickness="1.5" />
+                            <Path Data="M5,14 L5,23 L23,23 L23,14 M14,23 L14,28" Stroke="{StaticResource HighlightColor}" StrokeThickness="1.5" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock HorizontalAlignment="Center" Text="选择模式，开始工作流" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBlueDark}" />
+                    <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" Text="请先选择配溶液或智能调度，再导入 Excel 并解析流程" Foreground="#7B8B9A" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+            </Border>
 
-            <Grid Grid.Row="1" Margin="100,0">
+            <ScrollViewer Grid.Row="1" Margin="100,14,100,112" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="{Binding IsSolutionMode, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Border Padding="18,14" Margin="0,0,0,12" Style="{StaticResource WorkflowCardStyle}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,14">
+                                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="#7B8B9A" Text="本次流程统一生效" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="配溶液" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextBlueDark}" />
+                                    <Border Margin="12,0,0,0" Padding="8,3" Background="#EFF9FB" CornerRadius="4"><TextBlock Text="单板流程" FontSize="11" Foreground="#2795A8" /></Border>
+                                </StackPanel>
+                            </DockPanel>
+                            <UniformGrid Columns="3">
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Margin="0,0,0,8" Foreground="#657B8C"><Run Text="01" Foreground="{StaticResource HighlightColor}" /><Run Text="  振荡温度" /></TextBlock>
+                                    <TextBox Style="{StaticResource WorkflowInputStyle}" Text="{Binding ShakerTemperature, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditSchedule}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Margin="0,0,0,8" Foreground="#657B8C"><Run Text="02" Foreground="{StaticResource HighlightColor}" /><Run Text="  振荡速度" /></TextBlock>
+                                    <TextBox Style="{StaticResource WorkflowInputStyle}" Text="{Binding ShakerSpeed, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditSchedule}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Margin="0,0,0,8" Foreground="#657B8C"><Run Text="03" Foreground="{StaticResource HighlightColor}" /><Run Text="  振荡时间" /></TextBlock>
+                                    <TextBox Style="{StaticResource WorkflowInputStyle}" Text="{Binding ShakerDuration, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditSchedule}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding SolutionStages}" AlternationCount="4" Margin="-4,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="StageCard" Margin="4,0" Style="{StaticResource WorkflowCardStyle}">
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="3" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                        <Border x:Name="StageAccent" Background="#DCE4EC" CornerRadius="4,4,0,0" />
+                                        <StackPanel Grid.Row="1" Margin="14">
+                                            <DockPanel Margin="0,0,0,10">
+                                                <Border x:Name="StageBadge" DockPanel.Dock="Right" Background="#F1F4F7" Padding="7,3" CornerRadius="4">
+                                                    <TextBlock x:Name="StageStatus" Foreground="#7B8B9A" FontSize="11" Text="{Binding Status}" />
+                                                </Border>
+                                                <TextBlock x:Name="StageNumber" VerticalAlignment="Center" Foreground="#A1AFBB" FontSize="18" FontFamily="{StaticResource BoldFontFamily}" Text="01" />
+                                            </DockPanel>
+                                            <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBlueDark}" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Margin="0,8,0,0" Foreground="#7B8B9A" FontSize="12" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="1"><Setter TargetName="StageNumber" Property="Text" Value="02" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="2"><Setter TargetName="StageNumber" Property="Text" Value="03" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="3"><Setter TargetName="StageNumber" Property="Text" Value="04" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="执行中">
+                                        <Setter TargetName="StageCard" Property="BorderBrush" Value="{StaticResource HighlightBorderColor}" />
+                                        <Setter TargetName="StageAccent" Property="Background" Value="{StaticResource HighlightColor}" />
+                                        <Setter TargetName="StageBadge" Property="Background" Value="#E9F8FB" />
+                                        <Setter TargetName="StageStatus" Property="Foreground" Value="#168FA5" />
+                                        <Setter TargetName="StageNumber" Property="Foreground" Value="#168FA5" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="已完成">
+                                        <Setter TargetName="StageAccent" Property="Background" Value="#56A786" />
+                                        <Setter TargetName="StageBadge" Property="Background" Value="#ECF7F1" />
+                                        <Setter TargetName="StageStatus" Property="Foreground" Value="#368561" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="未完成">
+                                        <Setter TargetName="StageAccent" Property="Background" Value="#D77575" />
+                                        <Setter TargetName="StageBadge" Property="Background" Value="#FCF0F0" />
+                                        <Setter TargetName="StageStatus" Property="Foreground" Value="#B94F54" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Margin="0,12,0,0" Padding="14,10" Style="{StaticResource WorkflowCardStyle}" Background="#F0F8FB" BorderBrush="#DAECF2">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Margin="0,0,14,0" Text="流程状态" FontSize="12" Foreground="#2795A8" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding SolutionStatus}" Foreground="{StaticResource TextBlueDark}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" Margin="100,14,100,112" Visibility="{Binding IsSchedulingMode, Converter={StaticResource BoolToVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="200" />
                     <ColumnDefinition Width="5*" />
                 </Grid.ColumnDefinitions>
                 
-                <Border Margin="5" Background="{StaticResource CanvasBackgroundColor}">
+                <Border Margin="0,0,12,0" Padding="8" Style="{StaticResource WorkflowCardStyle}">
                     <DockPanel>
                         <TextBlock
-                            Margin="10,15,10,20"
-                            HorizontalAlignment="Center"
+                            Margin="4,6,4,16"
+                            HorizontalAlignment="Left"
                             DockPanel.Dock="Top"
-                            FontSize="18"
-                            Foreground="#333333"
-                            Text="Number" />
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TextBlueDark}"
+                            Text="样品列表" />
                         <ListBox
                             x:Name="listBox"
                             Background="Transparent"
@@ -286,7 +493,7 @@
                             </ListBox.ItemsPanel>
                             <hc:Interaction.Triggers>
                                 <hc:EventTrigger EventName="SelectionChanged">
-                                    <hc:InvokeCommandAction Command="{Binding ItemClickCommand}" CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                    <hc:EventToCommand Command="{Binding ItemClickCommand}" CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=ListBox}}" />
                                 </hc:EventTrigger>
                             </hc:Interaction.Triggers>
                             <ListBox.ItemTemplate>
@@ -314,11 +521,10 @@
                     </DockPanel>
                 </Border>
 
+                <Border Grid.Column="1" Padding="8" Style="{StaticResource WorkflowCardStyle}" Visibility="{Binding FishVisible, Converter={StaticResource BoolToVis}}">
                 <ScrollViewer
                     x:Name="myScrollViewer"
-                    Grid.Column="1"
-                    Margin="5"
-                    BorderThickness="2"
+                    BorderThickness="0"
                     HorizontalScrollBarVisibility="Auto"
                     Visibility="{Binding FishVisible, Converter={StaticResource BoolToVis}}">
                     <Canvas
@@ -479,6 +685,7 @@
                         </ItemsControl>
                     </Canvas>
                 </ScrollViewer>
+                </Border>
             </Grid>
         </Grid>
 
@@ -491,16 +698,20 @@
 
             <!--  Run  -->
 
-            <ToggleButton
-                Width="40"
-                Height="40"
-                Margin="20"
-                Click="ToggleButton_Click"
-                Command="{Binding RunCommand}"
-                Cursor="Hand"
-                Tag="/Resources/Images/Run.png"
-                Template="{StaticResource CircleImgToggleTemplate}"
-                ToolTipService.ToolTip="Run" />
+            <StackPanel Margin="20">
+                <ToggleButton
+                    Width="40"
+                    Height="40"
+                    Click="ToggleButton_Click"
+                    Command="{Binding RunCommand}"
+                    IsEnabled="{Binding CanRun}"
+                    Cursor="Hand"
+                    Content="启动"
+                    Tag="/Resources/Images/Run.png"
+                    Template="{StaticResource CircleImgToggleTemplate}"
+                    ToolTipService.ToolTip="启动" />
+                <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" Text="启动" />
+            </StackPanel>
 
 
             <!--  Pause  -->
@@ -509,11 +720,12 @@
                 Width="40"
                 Height="40"
                 Margin="20"
-                Command="{Binding PauseCommand}"
+                Command="{Binding PauseOrContinueCommand}"
+                IsEnabled="{Binding CanPauseOrContinue}"
                 Cursor="Hand"
-                Tag="/Resources/Images/Pause.png"
+                Tag="{Binding PauseOrContinueIcon}"
                 Template="{StaticResource CircleImgToggleTemplate}"
-                ToolTipService.ToolTip="Pause" />
+                ToolTipService.ToolTip="{Binding PauseOrContinueToolTip}" />
 
 
             <!--  Stop  -->
@@ -523,6 +735,7 @@
                 Height="40"
                 Margin="20"
                 Command="{Binding StopCommand}"
+                IsEnabled="{Binding CanStop}"
                 Cursor="Hand"
                 Tag="/Resources/Images/Stop.png"
                 Template="{StaticResource CircleImgToggleTemplate}"

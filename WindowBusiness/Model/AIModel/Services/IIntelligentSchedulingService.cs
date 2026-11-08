@@ -20,5 +20,9 @@ namespace WindowBusiness.Model.AIModel.Services
         /// </summary>
         /// <param name="request">请求</param>
         Task<IntelligentSchedulingResult> ExecuteAsync(IntelligentSchedulingRequest request);
+
+        Task<IntelligentSchedulingResult> ExtractAsync(IntelligentSchedulingRequest request);
+
+        Task<IntelligentSchedulingResult> ExecuteAsync(IntelligentSchedulingResult extracted, IProgress<string>? progress = null);
     }
 }

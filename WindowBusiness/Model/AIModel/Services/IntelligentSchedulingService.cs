@@ -4,136 +4,117 @@ using System.Collections.ObjectModel;
 
 namespace WindowBusiness.Model.AIModel.Services
 {
-    /*****************************************************************************
-    ///类名称:    IntelligentSchedulingService
-    ///功能描述:  提供智能调度服务的业务服务
-    ///创建作者:  许飞龙
-    ///创建时间:  2026-10-14
-    ///修改描述:  补充代码注释
-    ///修改作者:  许飞龙
-    ///修改日期:  2026-10-14
-    ///版权所有(c):四川高熵科技有限公司
-    *****************************************************************************/
-    /// <summary>
-    /// 提供智能调度服务的业务服务
-    /// </summary>
     public class IntelligentSchedulingService : IIntelligentSchedulingService
     {
-        /// <summary>
-        /// 保存调度器文件服务
-        /// </summary>
         private readonly ISchedulerFileService schedulerFileService;
-        /// <summary>
-        /// 保存调度器参数服务
-        /// </summary>
         private readonly ISchedulerParameterService schedulerParameterService;
-        /// <summary>
-        /// 保存电子表格数据解析器服务
-        /// </summary>
         private readonly IExcelDataParserService excelDataParserService;
 
-        /// <summary>
-        /// 初始化智能调度服务的新实例
-        /// </summary>
-        /// <param name="schedulerFileService">调度器文件服务</param>
-        /// <param name="schedulerParameterService">调度器参数服务</param>
-        /// <param name="excelDataParserService">电子表格数据解析器服务</param>
-        public IntelligentSchedulingService(
-            ISchedulerFileService schedulerFileService,
-            ISchedulerParameterService schedulerParameterService,
-            IExcelDataParserService excelDataParserService)
+        public IntelligentSchedulingService(ISchedulerFileService schedulerFileService,
+            ISchedulerParameterService schedulerParameterService, IExcelDataParserService excelDataParserService)
         {
             this.schedulerFileService = schedulerFileService;
             this.schedulerParameterService = schedulerParameterService;
             this.excelDataParserService = excelDataParserService;
         }
 
-        /// <summary>
-        /// 执行异步
-        /// </summary>
-        /// <param name="request">请求</param>
-        public async Task<IntelligentSchedulingResult> ExecuteAsync(IntelligentSchedulingRequest request)
+        public Task<IntelligentSchedulingResult> ExtractAsync(IntelligentSchedulingRequest request)
         {
-            if (request == null)
+            return Task.Run(() =>
             {
-                return CreateFailedResult("智能调度请求不能为空");
-            }
-
-            if (string.IsNullOrWhiteSpace(request.ExcelPath))
-            {
-                return CreateFailedResult("请先选择Excel文件");
-            }
-
-            if (!File.Exists(request.ExcelPath))
-            {
-                return CreateFailedResult($"Excel文件不存在: {request.ExcelPath}");
-            }
-
-            try
-            {
-                var reader = new DetailedProcessParameterReader();
-                var processParametersDic = new Dictionary<int, ProcessParameters>();
-                var schedulerParameterModel = new SchedulerParameterModel();
-
-                var processResults = reader.ReadDetailedProcessParameters(request.ExcelPath, "Process_Parameters");
-                excelDataParserService.ParseProcessParameters(processResults, processParametersDic);
-
-                var configResults = reader.ReadDetailedProcessParameters(request.ExcelPath, "Process_Config");
-                excelDataParserService.ParseProcessConfig(configResults, processParametersDic);
-
-                if (processParametersDic.Count == 0)
+                if (request == null) return CreateFailedResult("请求不能为空");
+                if (!Enum.IsDefined(typeof(ExcelRequestMode), request.Mode)) return CreateFailedResult("请求模式无效");
+                if (string.IsNullOrWhiteSpace(request.ExcelPath)) return CreateFailedResult("请先选择Excel文件");
+                if (!File.Exists(request.ExcelPath)) return CreateFailedResult($"Excel文件不存在: {request.ExcelPath}");
+                try
                 {
-                    return CreateFailedResult("未从Excel中解析到有效的工艺参数");
+                    var reader = new DetailedProcessParameterReader();
+                    var result = new IntelligentSchedulingResult { Mode = request.Mode };
+                    if (request.Mode == ExcelRequestMode.LiquidPreparation)
+                    {
+                        result.RecipeParameters = excelDataParserService.ParseLiquidPreparation(reader.ReadLiquidPreparationConfig(request.ExcelPath));
+                        if (result.RecipeParameters.Count == 0) return CreateFailedResult("未从Excel中解析到非零体积配液参数");
+                    }
+                    else
+                    {
+                        excelDataParserService.ParseProcessParameters(reader.ReadDetailedProcessParameters(request.ExcelPath, "Process_Parameters"), result.ProcessParametersDic);
+                        excelDataParserService.ParseProcessConfig(reader.ReadDetailedProcessParameters(request.ExcelPath, "Process_Config"), result.ProcessParametersDic);
+                        if (result.ProcessParametersDic.Count == 0) return CreateFailedResult("未从Excel中解析到有效的工艺参数");
+                    }
+                    result.IsSuccess = true;
+                    return result;
                 }
-
-                schedulerParameterService.SetSchedulerParameters(processParametersDic, schedulerParameterModel);
-
-                var schedulerProcessResult = await schedulerFileService.ProcessSchedulerAsync(schedulerParameterModel);
-                if (!schedulerProcessResult.IsSuccess)
-                {
-                    return CreateFailedResult(string.IsNullOrWhiteSpace(schedulerProcessResult.ErrorMessage)
-                        ? "智能调度执行失败，请检查调度器和参数文件是否可用"
-                        : schedulerProcessResult.ErrorMessage);
-                }
-
-                var schedulingModel = schedulerFileService.ParseSchedulingOutput();
-                if (schedulingModel == null)
-                {
-                    return CreateFailedResult("调度结果解析失败，请检查调度输出文件");
-                }
-
-                IAiController equipmentController = new AiController(schedulerParameterModel);
-                var scheduler = new Scheduler(schedulingModel, equipmentController);
-                var treeNodes = scheduler.ExecuteSchedule(schedulerParameterModel);
-
-                return new IntelligentSchedulingResult
-                {
-                    IsSuccess = true,
-                    ProcessParametersDic = processParametersDic,
-                    SchedulerParameterModel = schedulerParameterModel,
-                    SchedulingModel = schedulingModel,
-                    TreeNodes = treeNodes
-                };
-            }
-            catch (Exception ex)
-            {
-                return CreateFailedResult($"智能调度执行异常: {ex.Message}");
-            }
+                catch (Exception ex) { return CreateFailedResult($"Excel提取失败: {ex.Message}"); }
+            });
         }
 
-        /// <summary>
-        /// 创建失败结果
-        /// </summary>
-        /// <param name="errorMessage">错误消息</param>
-        /// <param name="treeNodes">生成的操作树节点集合</param>
-        private static IntelligentSchedulingResult CreateFailedResult(string errorMessage, ObservableCollection<TreeNodeBase> treeNodes = null)
+        // 兼容旧调用；分离导入的调用方应直接传入 ExtractAsync 的结果。
+        public async Task<IntelligentSchedulingResult> ExecuteAsync(IntelligentSchedulingRequest request)
         {
-            return new IntelligentSchedulingResult
+            var extracted = await ExtractAsync(request).ConfigureAwait(false);
+            return extracted.IsSuccess ? await ExecuteAsync(extracted).ConfigureAwait(false) : extracted;
+        }
+
+        public Task<IntelligentSchedulingResult> ExecuteAsync(IntelligentSchedulingResult extracted, IProgress<string>? progress = null)
+        {
+            return Task.Run(async () =>
             {
-                IsSuccess = false,
-                ErrorMessage = errorMessage,
-                TreeNodes = treeNodes ?? new ObservableCollection<TreeNodeBase>()
-            };
+                if (extracted == null || !extracted.IsSuccess) return CreateFailedResult("请先成功提取Excel参数");
+                try
+                {
+                    if (extracted.Mode == ExcelRequestMode.LiquidPreparation)
+                    {
+                        progress?.Report("操作树生成");
+                        var recipes = extracted.RecipeParameters.Where(x => x.Volume != 0).Select(x => new RecipeParameter
+                        {
+                            SourceLabware = x.SourceLabware, SourceWell = x.SourceWell, Volum = x.Volume,
+                            DestinationLabware = x.DestinationLabware, DestinationWell = x.DestinationWell,
+                            DispenseHeight = x.DispenseHeight, DispenseSpeed = x.DispenseSpeed
+                        }).ToList();
+                        if (recipes.Count == 0) return CreateFailedResult("没有有效的配液参数");
+                        if (recipes.Select(x => x.DestinationLabware).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 1
+                            || recipes.Any(x => x.DestinationLabware != "4ml 96-well Microplate" || x.DestinationWell < 1 || x.DestinationWell > 96
+                                || string.IsNullOrWhiteSpace(x.SourceLabware) || x.SourceWell < 1 || x.Volum < 0 || x.DispenseHeight < 0 || x.DispenseSpeed < 0))
+                            return CreateFailedResult("配液参数无效：要求单一96孔板目标、有效来源孔和目标孔以及非负体积/高度/速度");
+                        IAiController controller = new AiController(extracted.SchedulerParameterModel);
+                        ObservableCollection<TreeNodeBase> nodes = new();
+                        foreach (var batch in recipes.Chunk(8))
+                        {
+                            if (!controller.ExecuteRecipeEvent(batch.ToList(), out nodes))
+                                return CreateFailedResult("配液操作树生成失败");
+                        }
+                        extracted.TreeNodes = nodes;
+                        progress?.Report("配液节点已生成；分液高度/速度尚未接入执行，完整设备流程未就绪");
+                        return extracted;
+                    }
+                    if (extracted.Mode != ExcelRequestMode.IntelligentScheduling) return CreateFailedResult("请求模式无效");
+                    if (extracted.ProcessParametersDic.Count == 0) return CreateFailedResult("工艺参数不能为空");
+                    progress?.Report("输入生成");
+                    var parameters = new SchedulerParameterModel();
+                    schedulerParameterService.SetSchedulerParameters(extracted.ProcessParametersDic, parameters);
+                    progress?.Report("调度计算");
+                    var processResult = await schedulerFileService.ProcessSchedulerAsync(parameters).ConfigureAwait(false);
+                    if (!processResult.IsSuccess)
+                        return CreateFailedResult(string.IsNullOrWhiteSpace(processResult.ErrorMessage) ? "智能调度执行失败" : processResult.ErrorMessage);
+                    progress?.Report("输出解析");
+                    var scheduling = schedulerFileService.ParseSchedulingOutput();
+                    if (scheduling == null) return CreateFailedResult("调度结果解析失败，请检查调度输出文件");
+                    progress?.Report("操作树生成");
+                    var scheduler = new Scheduler(scheduling, new AiController(parameters));
+                    var treeNodes = scheduler.ExecuteSchedule(parameters);
+                    return new IntelligentSchedulingResult
+                    {
+                        IsSuccess = true, Mode = extracted.Mode, ProcessParametersDic = extracted.ProcessParametersDic,
+                        SchedulerParameterModel = parameters, SchedulingModel = scheduling, TreeNodes = treeNodes
+                    };
+                }
+                catch (Exception ex) { return CreateFailedResult($"执行异常: {ex.Message}"); }
+            });
+        }
+
+        private static IntelligentSchedulingResult CreateFailedResult(string errorMessage)
+        {
+            return new IntelligentSchedulingResult { IsSuccess = false, ErrorMessage = errorMessage };
         }
     }
 }

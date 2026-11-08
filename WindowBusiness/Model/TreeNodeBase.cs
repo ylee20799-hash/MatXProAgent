@@ -311,7 +311,6 @@ namespace WindowBusiness.Model
             return clone;
         }
 
-      
         /// <summary>
         /// 菜单点击
         /// </summary>

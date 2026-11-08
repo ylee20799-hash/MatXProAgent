@@ -32,7 +32,9 @@ namespace WindowBusiness.Model.AIModel
         /// <summary>
         /// 获取或设置体积
         /// </summary>
-        public int Volum { get; set; }
+        public decimal Volum { get; set; }
+        public decimal DispenseHeight { get; set; }
+        public decimal DispenseSpeed { get; set; }
         /// <summary>
         /// 获取或设置目标实验器皿
         /// </summary>

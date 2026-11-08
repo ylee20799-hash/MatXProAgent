@@ -1,4 +1,5 @@
 using System.IO;
+using AE.MatX.Startup.Helper;
 using AE.MatX.Model;
 using System.Windows;
 using AE.MatX.Utility;
@@ -13,6 +14,7 @@ using Infragistics.DragDrop;
 using AE.MatX.Model.Entities;
 using AE.MatX.Startup.Utility;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 using AE.MatX.Service.Register;
 using AE.MatX.Common.DataCenter;
@@ -50,6 +52,7 @@ namespace AE.MatX.Startup.ViewModel
         /// 保存注册服务
         /// </summary>
         private readonly IRegisterService registerService;
+        private bool isInitializing;
        
         /// <summary>
         /// 初始化主流程窗口视图模型的新实例
@@ -88,6 +91,23 @@ namespace AE.MatX.Startup.ViewModel
             DelegateCenterUI.GetScriptsName = GetScriptsName;
             DelegateCenterUI.CloseVerify = ReturnCheck;
             DelegateCenterUI.IsShowScript = IsShowScript;
+            // 全局入口只负责路由，不能捕获某个脚本页面的实例。
+            DelegateCenterUI.LeftDrop = Drop;
+            DelegateCenterUI.LeftDropOver = DropOver;
+            DelegateCenterUI.RightDrop = e =>
+            {
+                if (CanInteractWithScript)
+                {
+                    GetDropScriptViewModel(e.DropTarget)?.RightDrop(e);
+                }
+            };
+            DelegateCenterUI.RightDropOver = e =>
+            {
+                if (CanInteractWithScript)
+                {
+                    GetDropScriptViewModel(e.DropTarget)?.RightDropOver(e);
+                }
+            };
         }
 
         /// <summary>
@@ -96,7 +116,10 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="e">事件的附加数据</param>
         private void Drop(DropEventArgs e)
         {
-            DelegateCenterUI.LeftDrop?.Invoke(e);
+            if (CanInteractWithScript)
+            {
+                GetDropScriptViewModel(e.DropTarget)?.LeftDrop(e);
+            }
         }
         /// <summary>
         /// 释放上方
@@ -104,8 +127,30 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="e">事件的附加数据</param>
         private void DropOver(DragDropMoveEventArgs e)
         {
-            DelegateCenterUI.LeftDropOver?.Invoke(e);
+            if (CanInteractWithScript)
+            {
+                GetDropScriptViewModel(e.DropTarget)?.LeftDropOver(e);
+            }
         }
+        /// <summary>
+        /// 根据拖放目标所属页面查找脚本实例，避免多页签之间串用拖拽状态。
+        /// </summary>
+        private static ScriptEditViewModel? GetDropScriptViewModel(DependencyObject? target)
+        {
+            while (target != null)
+            {
+                if (target is ScriptEditView scriptView)
+                {
+                    return scriptView.DataContext as ScriptEditViewModel;
+                }
+                target = VisualTreeHelper.GetParent(target);
+            }
+            return null;
+        }
+
+        private bool CanInteractWithScript => !isInitializing && !InitializationWaitDialog.IsRunning
+            && registerService.GetSystemStatus() is not (SystemStatus.Runing or SystemStatus.Pause);
+
         #region 属性
         /// <summary>
         /// 保存选项卡
@@ -732,6 +777,11 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         private void RunScript()
         {
+            if (isInitializing || InitializationWaitDialog.IsRunning)
+            {
+                return;
+            }
+
             SystemStatus status = registerService.GetSystemStatus();
             if (status is SystemStatus.None or SystemStatus.Stop)
             {
@@ -743,20 +793,38 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         private async Task InitDevice()
         {
-            await Task.Run(() =>
+            if (isInitializing || InitializationWaitDialog.IsRunning)
             {
-                registerService.InitDevice();
-            });
-            //var result= registerService.InitDevice();
+                return;
+            }
 
-            // if(result.Result.IsSuccessful)
-            // {
-            //     MessageBox.Show("初始化成功");
-            // }
-            // else
-            // {
-            //     MessageBox.Show($"初始化失败");
-            // }
+            if (registerService.GetSystemStatus() is SystemStatus.Runing or SystemStatus.Pause)
+            {
+                MessageBox.Show("请先停止运行再初始化仪器", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            isInitializing = true;
+            try
+            {
+                var result = await InitializationWaitDialog.RunAsync("仪器初始化正在进行中，请稍候。", () => registerService.InitDevice().GetAwaiter().GetResult());
+                if (result.IsSuccessful)
+                {
+                    MessageBox.Show("仪器初始化成功。", "初始化完成", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show(result.Msg, "初始化失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "初始化失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                isInitializing = false;
+            }
         }
 
         /// <summary>

@@ -41,7 +41,8 @@ namespace WindowBusiness.Model.AIModel.Services
                 {
                     foreach (var param in step.Parameters)
                     {
-                        ParseParameter(param.Key, param.Value, processParameter);
+                        try { ParseParameter(param.Key, param.Value, processParameter); }
+                        catch (Exception ex) { throw new InvalidDataException($"Sample {sample.SampleNumber}, {param.Key}: {ex.Message}", ex); }
                     }
                 }
 
@@ -56,6 +57,8 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="processParametersDic">处理流程参数字典</param>
         public void ParseProcessConfig(List<SampleProcessData> excelResult, Dictionary<int, ProcessParameters> processParametersDic)
         {
+            if (!excelResult.Select(x => x.SampleNumber).ToHashSet().SetEquals(processParametersDic.Keys))
+                throw new InvalidDataException("Process_Config and Process_Parameters Sample_Number mismatch");
             foreach (var sample in excelResult)
             {
                 if (!processParametersDic.ContainsKey(sample.SampleNumber))
@@ -79,10 +82,57 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="key">加密密钥</param>
         /// <param name="value">值</param>
         /// <param name="processParameter">处理流程参数</param>
+        public List<LiquidPreparationParameter> ParseLiquidPreparation(List<SampleProcessData> excelResult)
+        {
+            var parameters = excelResult.ToDictionary(x => x.SampleNumber, _ => new ProcessParameters());
+            ParseProcessConfig(excelResult, parameters);
+            var result = new List<LiquidPreparationParameter>();
+            var destinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var sample in parameters)
+            {
+                var parameter = sample.Value;
+                destinations.Add(parameter.DestinationLabware.Trim());
+                if (MapLabware(parameter.DestinationLabware) != "4ml 96-well Microplate" || destinations.Count > 1)
+                    throw new InvalidDataException($"样品{sample.Key}: 配液仅支持单一96孔板目标，不支持多个目标器皿");
+                if (parameter.DestinationWell < 1 || parameter.DestinationWell > 96)
+                    throw new InvalidDataException($"样品{sample.Key}: 目标孔必须为1至96");
+                foreach (var source in parameter.RecipeSources)
+                {
+                    if (source.Volume == 0) continue;
+                    if (source.Volume < 0 || string.IsNullOrWhiteSpace(source.Labware) || source.Well < 1)
+                        throw new InvalidDataException($"样品{sample.Key} 来源{source.Name}: 体积、来源器皿或来源孔无效");
+                    string sourceLabware = MapLabware(source.Labware);
+                    int wellCount = sourceLabware switch
+                    {
+                        "4ml 96-well Microplate" => 96,
+                        "12-well Reagent Rack" => 12,
+                        "6-well Reagent Rack" => 6,
+                        _ => 0
+                    };
+                    if (wellCount == 0 || source.Well > wellCount)
+                        throw new InvalidDataException($"样品{sample.Key} 来源{source.Name}: 来源器皿未支持或孔号超出已配置范围（1至{wellCount}）");
+                    result.Add(new LiquidPreparationParameter
+                    {
+                        SourceLabware = sourceLabware, SourceWell = source.Well,
+                        Volume = source.Volume, DestinationLabware = MapLabware(parameter.DestinationLabware),
+                        DestinationWell = parameter.DestinationWell, DispenseHeight = parameter.DispenseHeight,
+                        DispenseSpeed = parameter.DispenseSpeed
+                    });
+                }
+            }
+            return result;
+        }
+
         private static void ParseParameter(string key, string value, ProcessParameters processParameter)
         {
             switch (key)
             {
+                case "DispenseTime": processParameter.DispenseTime = int.Parse(value); break;
+                case "CoverEnabled": processParameter.CoverEnabled = value == "Y"; break;
+                case "VcdEnabled": processParameter.VcdEnabled = value == "Y"; break;
+                case "AntisolventEnabled": processParameter.AntisolventEnabled = value == "Y"; break;
+                case "FirstAnnealingEnabled": processParameter.FirstAnnealingEnabled = value == "Y"; break;
+                case "SecondAnnealingEnabled": processParameter.SecondAnnealingEnabled = value == "Y"; break;
                 case "Aspirate":
                     processParameter.FirstAspirate = new AspirateModel
                     {
@@ -166,9 +216,32 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="processParameter">处理流程参数</param>
         private static void ParseConfigParameter(string key, string value, ProcessParameters processParameter)
         {
+            if (key.StartsWith("Source:", StringComparison.Ordinal))
+            {
+                int end = key.LastIndexOf(':');
+                string name = key.Substring(7, end - 7);
+                var source = processParameter.RecipeSources.FirstOrDefault(x => x.Name == name);
+                if (source == null)
+                {
+                    source = new ProcessParameters.RecipeSourceParameter { Name = name };
+                    processParameter.RecipeSources.Add(source);
+                }
+                switch (key.Substring(end + 1))
+                {
+                    case "Labware": source.Labware = value; break;
+                    case "Well": source.Well = int.Parse(value); break;
+                    case "Volume": source.Volume = decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+                }
+                return;
+            }
             switch (key)
             {
+                case "DestinationLabware": processParameter.DestinationLabware = value; break;
+                case "DestinationWell": processParameter.DestinationWell = int.Parse(value); break;
+                case "DispenseHeight": processParameter.DispenseHeight = decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
+                case "DispenseSpeed": processParameter.DispenseSpeed = decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
                 case "Aspirate0":
+                    processParameter.AspirateLabwareName = value;
                     if (processParameter.FirstAspirate != null)
                     {
                         processParameter.FirstAspirate.LabWare = MapLabware(value);

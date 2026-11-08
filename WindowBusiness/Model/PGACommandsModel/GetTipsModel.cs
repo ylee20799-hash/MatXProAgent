@@ -116,15 +116,18 @@ namespace WindowBusiness.Model.PGACommandsModel
         public void UpdateTipClass()
         {
             var oldTips = new HashSet<int>(OldSelectTips);
-            var added = SelectTips.Except(oldTips).ToList();
-            foreach (var tip in added)
+            foreach (var tip in SelectTips)
             {
-                AppSession.Instance[0].TipsClassInfo[tip] = new TipClassInfo { TipTypeEnum = (TipTypeEnum)TipTypeId.ID, Uid = this.Uid };
+                // 不覆盖其他命令的通道登记，并补回当前选择中缺失的登记。
+                if (!AppSession.Instance[0].TipsClassInfo.TryGetValue(tip, out var tipInfo) || tipInfo.Uid == this.Uid)
+                {
+                    AppSession.Instance[0].TipsClassInfo[tip] = new TipClassInfo { TipTypeEnum = (TipTypeEnum)TipTypeId.ID, Uid = this.Uid };
+                }
             }
             var removed = oldTips.Except(SelectTips).ToList();
             foreach (var tip in removed)
             {
-                if (AppSession.Instance[0].TipsClassInfo.ContainsKey(tip) && this.Uid == AppSession.Instance[0].TipsClassInfo[tip].Uid)
+                if (AppSession.Instance[0].TipsClassInfo.TryGetValue(tip, out var tipInfo) && this.Uid == tipInfo.Uid)
                 {
                     AppSession.Instance[0].TipsClassInfo.Remove(tip);
                 }
@@ -132,6 +135,7 @@ namespace WindowBusiness.Model.PGACommandsModel
             OldSelectTips = new HashSet<int>(SelectTips);
             var orderedList = SelectTips.OrderBy(x => x).ToList();
             SelectTips = new HashSet<int>(orderedList);
+            Check();
         }
 
         /// <summary>
@@ -168,11 +172,9 @@ namespace WindowBusiness.Model.PGACommandsModel
                 ErrorMsg = "Must select Tip";
                 return;
             }
-            if (AppSession.Instance[0].TipsClassInfo.Count == 0) return;
             foreach (var tip in SelectTips)
             {
-                if (AppSession.Instance[0].TipsClassInfo.Count == 0) return;
-                if (this.Uid != AppSession.Instance[0].TipsClassInfo[tip].Uid && AppSession.Instance[0].TipsClassInfo.ContainsKey(tip))
+                if (AppSession.Instance[0].TipsClassInfo.TryGetValue(tip, out var tipInfo) && this.Uid != tipInfo.Uid)
                 {
                     IsVerification = false;
                     ErrorMsg = "Current Tip has been selected";

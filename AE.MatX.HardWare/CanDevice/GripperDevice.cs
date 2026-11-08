@@ -557,6 +557,11 @@ namespace AE.MatX.HardWare.CanDevice
             }
         }
 
+        public MethodResult<bool> SetAxisEnabled(AE.MatX.Model.Enums.ArmMoveLocation axis, bool enabled)
+        {
+            return MethodResult<bool>.Fail("CAN抓手暂不支持单轴使能切换");
+        }
+
         /// <summary>
         /// 功率关闭
         /// </summary>

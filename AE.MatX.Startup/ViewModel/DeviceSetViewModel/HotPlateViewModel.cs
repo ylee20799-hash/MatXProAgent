@@ -58,7 +58,7 @@ namespace AE.MatX.Startup.ViewModel.DeviceSetViewModel
             }
             else
             {
-                var columnSpacing = (float)Math.Round((endX - first.X) / (subAreaParameter.ColumnCount - 1), 2);
+                var columnSpacing = (float)Math.Round((end.X - first.X) / (subAreaParameter.ColumnCount - 1), 2);
                 var rowSpacing = (float)Math.Round((end.Y - first.Y) / (subAreaParameter.RowsCount - 1), 2);
                 subAreaParameter.ColumnSpacing = columnSpacing;
                 subAreaParameter.RowsSpacing = rowSpacing;

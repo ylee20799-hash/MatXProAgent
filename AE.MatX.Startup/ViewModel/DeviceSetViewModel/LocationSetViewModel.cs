@@ -40,6 +40,7 @@ namespace AE.MatX.Startup.ViewModel.DeviceSetViewModel
             UnloadedCommand = new DelegateCommand(Unloaded);
             LoadedCommand = new DelegateCommand(Loaded);
             registerService = _registerService;
+            ToggleAxisEnableCommand = new DelegateCommand<string>(ToggleAxisEnable, _ => !isAxisEnableChanging && ArmType == ArmType.Gripper);
         }
 
         #region 属性
@@ -86,6 +87,66 @@ namespace AE.MatX.Startup.ViewModel.DeviceSetViewModel
 
         #region 命令
 
+        private bool yAxisEnabled = true;
+        private bool rAxisEnabled = true;
+        private bool gAxisEnabled = true;
+        private bool isAxisEnableChanging;
+
+        public string YAxisEnableText => yAxisEnabled ? "Y轴去使能" : "Y轴使能";
+        public string RAxisEnableText => rAxisEnabled ? "R轴去使能" : "R轴使能";
+        public string GAxisEnableText => gAxisEnabled ? "G轴去使能" : "G轴使能";
+        public DelegateCommand<string> ToggleAxisEnableCommand { get; }
+
+        private async void ToggleAxisEnable(string axisName)
+        {
+            if (isAxisEnableChanging || ArmType != ArmType.Gripper) return;
+            if (!Enum.TryParse<ArmMoveLocation>(axisName, out var axis) ||
+                (axis != ArmMoveLocation.Y && axis != ArmMoveLocation.R && axis != ArmMoveLocation.G)) return;
+
+            bool enabled = axis switch
+            {
+                ArmMoveLocation.Y => yAxisEnabled,
+                ArmMoveLocation.R => rAxisEnabled,
+                _ => gAxisEnabled
+            };
+            isAxisEnableChanging = true;
+            ToggleAxisEnableCommand.RaiseCanExecuteChanged();
+            try
+            {
+                var result = await registerService.SetGripperAxisEnabled(axis, !enabled);
+                if (!result.IsSuccessful)
+                {
+                    MessageBox.Show(result.Msg, "轴使能切换失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                switch (axis)
+                {
+                    case ArmMoveLocation.Y:
+                        yAxisEnabled = !enabled;
+                        RaisePropertyChanged(nameof(YAxisEnableText));
+                        break;
+                    case ArmMoveLocation.R:
+                        rAxisEnabled = !enabled;
+                        RaisePropertyChanged(nameof(RAxisEnableText));
+                        break;
+                    case ArmMoveLocation.G:
+                        gAxisEnabled = !enabled;
+                        RaisePropertyChanged(nameof(GAxisEnableText));
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show(e.Message, "轴使能切换失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                isAxisEnableChanging = false;
+                ToggleAxisEnableCommand.RaiseCanExecuteChanged();
+            }
+        }
+
         /// <summary>
         /// 获取或设置设置位置
         /// </summary>
@@ -119,14 +180,11 @@ namespace AE.MatX.Startup.ViewModel.DeviceSetViewModel
         {
             switch (locationType)
             {
-                case "XY":
-
-                    var t = Task.Run(() =>
-                    {
-                        registerService.MoveArm(ArmType, ArmMoveLocation.X, LocationConfigModel.MoveX, Tips);
-                    });
+                case "X":
+                    registerService.MoveArm(ArmType, ArmMoveLocation.X, LocationConfigModel.MoveX, Tips);
+                    break;
+                case "Y":
                     registerService.MoveArm(ArmType, ArmMoveLocation.Y, LocationConfigModel.MoveY, Tips);
-                    t.Wait();
                     break;
                 case "Z1":
                     registerService.MoveArm(ArmType, ArmMoveLocation.Z, LocationConfigModel.MoveZ1, Tips);

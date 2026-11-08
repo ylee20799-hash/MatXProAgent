@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using AE.MatX.Model.Enums;
 using AE.MatX.Model.Models;
 using WindowBusiness.Enums;
@@ -89,6 +89,42 @@ namespace AE.MatX.Service.DeviceService
             }
         }
 
+        private Task<MethodResult<bool>> RunBusiness(Func<Task<MethodResult<bool>>> execute)
+        {
+            return collisionAvoidanceManager.ExecuteBusinessAsync(ArmType.Liquid, async () =>
+            {
+                var result = await execute();
+                if (!result.IsSuccessful) return result;
+                var context = AppSession.Instance[0].CanContext;
+                var channels = context.LiquidCanIdZ;
+                if (!context.HasLiquidZSafe || !float.IsFinite(context.LiquidZSafe) || channels == null || channels.Count == 0)
+                    return MethodResult<bool>.Fail("移液Z安全配置无效，禁止被动避让");
+                var positions = liquidDevice.GetZAxis();
+                if (!positions.IsSuccessful || positions.Data == null)
+                    return MethodResult<bool>.Fail("移液业务结束后读取Z位置失败，禁止被动避让");
+                for (int index = 0; index < channels.Count; index++)
+                {
+                    float deviation = context.LiquidDeviationZs != null && index < context.LiquidDeviationZs.Count
+                        ? context.LiquidDeviationZs[index] : 0f;
+                    float expected = context.LiquidZSafe + deviation;
+                    if (!positions.Data.TryGetValue(channels[index], out float position) || !float.IsFinite(position)
+                        || !float.IsFinite(expected) || !(Math.Abs(position - expected) < ZPositionTolerance
+                            || Math.Abs(position - context.LiquidZSafe) < ZPositionTolerance))
+                        return MethodResult<bool>.Fail($"移液Z轴{channels[index]}未确认安全高度，禁止被动避让，请重新初始化");
+                }
+                return result;
+            });
+        }
+
+        public Task<MethodResult<bool>> AspirateExecute(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
+            => RunBusiness(() => AspirateExecuteCore(labWare, liquidClass, TipChannels, volumes, volume, selectWell, wellOffset, inputMode));
+        public Task<MethodResult<bool>> DispenseExecute(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
+            => RunBusiness(() => DispenseExecuteCore(labWare, liquidClass, TipChannels, volumes, volume, selectWell, wellOffset, inputMode));
+        public Task<MethodResult<bool>> DropTipExecute() => RunBusiness(DropTipExecuteCore);
+        public Task<MethodResult<bool>> GetTipExecute(HashSet<int> TipChannels, string tipTypes) => RunBusiness(() => GetTipExecuteCore(TipChannels, tipTypes));
+        public Task<MethodResult<bool>> MoveArmExecute(string labWare) => RunBusiness(() => MoveArmExecuteCore(labWare));
+        public Task<MethodResult<bool>> AirBlowMoveArmExecute() => RunBusiness(AirBlowMoveArmExecuteCore);
+
         #region 主要函数
         /// <summary>
         /// 吸液执行
@@ -101,7 +137,7 @@ namespace AE.MatX.Service.DeviceService
         /// <param name="selectWell">选择孔位</param>
         /// <param name="wellOffset">孔位偏移量</param>
         /// <param name="inputMode">输入模式</param>
-        public async Task<MethodResult<bool>> AspirateExecute(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
+        private async Task<MethodResult<bool>> AspirateExecuteCore(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
         {
             int count = 0;
             HashSet<int> channelsY = new();
@@ -206,8 +242,9 @@ namespace AE.MatX.Service.DeviceService
                 var currentYPosition = liquidDevice.GetYAxis();
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, tipCoordinate.X + xoffset, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed));
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
 
+                await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
                 var yResult = yTask.Result;
                 if (!xResult.IsSuccessful)
@@ -240,6 +277,7 @@ namespace AE.MatX.Service.DeviceService
                 {
                     return MethodResult<bool>.Fail($"通道 {channely} 的体积超过最大G轴行程");
                 }
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 isSuccess = liquidDevice.GAxis(channelg, targetGPos+1f, (short)AppSession.Instance[0].CanContext.LiquidGSpeed);
                 if (!isSuccess.IsSuccessful)
                 {
@@ -274,7 +312,7 @@ namespace AE.MatX.Service.DeviceService
         /// <param name="selectWell">选择孔位</param>
         /// <param name="wellOffset">孔位偏移量</param>
         /// <param name="inputMode">输入模式</param>
-        public async Task<MethodResult<bool>> DispenseExecute(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
+        private async Task<MethodResult<bool>> DispenseExecuteCore(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
         {
             int count = 0;
             HashSet<int> channelsY = new();
@@ -409,7 +447,8 @@ namespace AE.MatX.Service.DeviceService
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
 
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, tipCoordinate.X + xoffset, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed));
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
+                await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
                 var yResult = yTask.Result;
                 if (!xResult.IsSuccessful)
@@ -442,6 +481,7 @@ namespace AE.MatX.Service.DeviceService
                 //{
                 //    return MethodResult<bool>.Fail($"通道 {channely} 的体积超过最小G轴行程");
                 //}
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 isSuccess = liquidDevice.GAxis(channelg, targetGPos, (short)AppSession.Instance[0].CanContext.LiquidGSpeed);
                 if (!isSuccess.IsSuccessful)
                 {
@@ -468,7 +508,7 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 释放吸头执行
         /// </summary>
-        public async Task<MethodResult<bool>> DropTipExecute()
+        private async Task<MethodResult<bool>> DropTipExecuteCore()
         {
             
             var droptipsCoordinate = GetCoordinate("GarbageBox");
@@ -499,7 +539,8 @@ namespace AE.MatX.Service.DeviceService
                 return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
             }
             var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, droptipsCoordinate.X, liquidDevice.XAxis, gripperDevice.XAxis));
-            var yTask = Task.Run(() => liquidDevice.YTogAxis(channelsY, droptipsCoordinate.Y, (short)AppSession.Instance[0].CanContext.LiquidYSpeed));
+            var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(channelsY, droptipsCoordinate.Y, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
+            await Task.WhenAll(xTask, yTask);
             var xResult = xTask.Result;
             var yResult = yTask.Result;
             if (!xResult.IsSuccessful)
@@ -527,6 +568,7 @@ namespace AE.MatX.Service.DeviceService
                 return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
             }
 
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             isSuccess = liquidDevice.SwitchElectromagnet(true);
             if (!isSuccess.IsSuccessful)
             {
@@ -544,6 +586,7 @@ namespace AE.MatX.Service.DeviceService
             {
                 return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
             }
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             isSuccess = liquidDevice.SwitchElectromagnet(false);
             if (!isSuccess.IsSuccessful)
             {
@@ -585,7 +628,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         /// <param name="TipChannels">吸头通道</param>
         /// <param name="tipTypes">吸头类型</param>
-        public async Task<MethodResult<bool>> GetTipExecute(HashSet<int> TipChannels, string tipTypes)
+        private async Task<MethodResult<bool>> GetTipExecuteCore(HashSet<int> TipChannels, string tipTypes)
         {
 
             var tipCoordinate = GetCoordinate(tipTypes);
@@ -640,7 +683,8 @@ namespace AE.MatX.Service.DeviceService
                 tipCoordinateY = y + yoffset;
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, tipCoordinateX, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => liquidDevice.YTogAxis(allChannelY, GetYCoordinate(tipCoordinateY, offsetId), (short)AppSession.Instance[0].CanContext.LiquidYSpeed));
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, GetYCoordinate(tipCoordinateY, offsetId), (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
+                await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
                 var yResult = yTask.Result;
                 if (!xResult.IsSuccessful)
@@ -661,6 +705,7 @@ namespace AE.MatX.Service.DeviceService
                 {
                     return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
                 }
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 isSuccess = liquidDevice.GetTipZAxis(channelz, (float)tipCoordinate.Z3, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
                 if (!isSuccess.IsSuccessful)
                 {
@@ -680,6 +725,7 @@ namespace AE.MatX.Service.DeviceService
 
                 while (true)
                 {
+                    collisionAvoidanceManager.ThrowIfBusinessInvalid();
                     if ((liquidDevice.TipState(channelsG.ToList()[count])).IsSuccessful)
                     {
                         break;
@@ -698,6 +744,7 @@ namespace AE.MatX.Service.DeviceService
                         }
                     }
                     tipCoordinateY = y + yoffset;
+                    collisionAvoidanceManager.ThrowIfBusinessInvalid();
                     isSuccess = liquidDevice.YTogAxis(allChannelY, GetYCoordinate(tipCoordinateY, offsetId), (short)AppSession.Instance[0].CanContext.LiquidYSpeed);
                     if (!isSuccess.IsSuccessful)
                     {
@@ -714,6 +761,7 @@ namespace AE.MatX.Service.DeviceService
                         return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
                     }
                     //todo Move Z3
+                    collisionAvoidanceManager.ThrowIfBusinessInvalid();
                     isSuccess = liquidDevice.GetTipZAxis(channelz, (float)tipCoordinate.Z3, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
                     if (!isSuccess.IsSuccessful)
                     {
@@ -1486,7 +1534,7 @@ namespace AE.MatX.Service.DeviceService
         /// 移动机械臂执行
         /// </summary>
         /// <param name="labWare">实验器皿</param>
-        public async Task<MethodResult<bool>> MoveArmExecute(string labWare)
+        private async Task<MethodResult<bool>> MoveArmExecuteCore(string labWare)
         {
             var coordinate = GetCoordinate(labWare);
             HashSet<int> allChannelZ = new();
@@ -1514,7 +1562,7 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 气体吹气移动机械臂执行
         /// </summary>
-        public async Task<MethodResult<bool>> AirBlowMoveArmExecute()
+        private async Task<MethodResult<bool>> AirBlowMoveArmExecuteCore()
         {
             HashSet<int> allChannelZ = new();
             foreach (var channel in AppSession.Instance[0].CanContext.LiquidCanIdZ)
@@ -1543,7 +1591,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         public async Task<MethodResult<bool>> LiquidServiceInit()
         {
-            var isSuccess = liquidDevice.LiquidInit();
+            var isSuccess = collisionAvoidanceManager.ExecuteInitialization(ArmType.Liquid, liquidDevice.LiquidInit);
             if (!isSuccess.IsSuccessful)
             {
                 return MethodResult<bool>.Fail("初始化失败");
@@ -1554,7 +1602,10 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 初始化设备执行
         /// </summary>
-        public async Task<MethodResult<bool>> InitDeviceExecute()
+        public Task<MethodResult<bool>> InitDeviceExecute()
+            => collisionAvoidanceManager.ExecuteInitializationAsync(new[] { ArmType.Liquid, ArmType.Gripper }, InitDeviceExecuteCore);
+
+        private async Task<MethodResult<bool>> InitDeviceExecuteCore()
         {
             var startResult = SwitchInitStart(true);
             if (!startResult.IsSuccessful)
@@ -1786,6 +1837,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         private MethodResult<bool> ZAxisWithSafeRetract(HashSet<int> tipIndexList, float position, short velocity)
         {
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             return ZAxisRetractWhenPositionTimeout(liquidDevice.ZAxis(tipIndexList, position, velocity), tipIndexList, position, velocity);
         }
 
@@ -1794,6 +1846,7 @@ namespace AE.MatX.Service.DeviceService
         /// </summary>
         private MethodResult<bool> ZTogAxisWithSafeRetract(HashSet<int> tipIndexList, float position, short velocity)
         {
+            collisionAvoidanceManager.ThrowIfBusinessInvalid();
             return ZAxisRetractWhenPositionTimeout(liquidDevice.ZTogAxis(tipIndexList, position, velocity), tipIndexList, position, velocity);
         }
 
@@ -1848,6 +1901,7 @@ namespace AE.MatX.Service.DeviceService
             foreach (var canId in notReached)
             {
                 /* 回撤直接调用底层ZAxis，不再经过包装，避免递归恢复 */
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 var retractResult = liquidDevice.ZAxis(new HashSet<int> { canId }, safeHeight, velocity);
                 if (!retractResult.IsSuccessful)
                 {

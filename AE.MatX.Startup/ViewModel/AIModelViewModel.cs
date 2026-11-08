@@ -1,4 +1,5 @@
 using System.Text;
+using AE.MatX.Startup.Helper;
 using AE.MatX.Model;
 using System.Windows;
 using Microsoft.Win32;
@@ -54,6 +55,8 @@ namespace AE.MatX.Startup.ViewModel
             FishVisible = false;
             this.registerService = registerService;
             this.intelligentSchedulingService = intelligentSchedulingService;
+            LoadedCommand = new DelegateCommand(Loaded);
+            UnloadedCommand = new DelegateCommand(Unloaded);
             ImportCommand = new DelegateCommand(ImportExcel);
             ResolutionCommand = new DelegateCommand(Resolution);
             RunCommand = new DelegateCommand(Run);
@@ -66,11 +69,142 @@ namespace AE.MatX.Startup.ViewModel
             SchedulerParameterModel = new SchedulerParameterModel();
             FishNodes = new();
             ItemClickCommand = new DelegateCommand<ProcessParameterItem>(GeneFishboneDiagram);
+            parsingTimer.Tick += (_, _) => ElapsedText = $"已耗时 {parsingWatch.Elapsed:mm\\:ss}";
         }
 
 
 
         #region 属性
+
+        private int selectedModeIndex = -1;
+        private IntelligentSchedulingResult extractedRequest;
+        private bool isStarting;
+        private bool solutionExecutionActive;
+        private readonly Stopwatch parsingWatch = new();
+        private readonly System.Windows.Threading.DispatcherTimer parsingTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        public int SelectedModeIndex
+        {
+            get => selectedModeIndex;
+            set
+            {
+                if (!CanEditSchedule || value < -1 || value > 1 || !SetProperty(ref selectedModeIndex, value)) return;
+                ResetParsedResult();
+                ExcelPath = string.Empty;
+                StatusMessage = value < 0 ? "请先选择模式" : "请导入 Excel 提取参数";
+                RaisePropertyChanged(nameof(IsSolutionMode));
+                RaisePropertyChanged(nameof(IsSchedulingMode));
+                RaisePropertyChanged(nameof(CanImport));
+                RaisePropertyChanged(nameof(CanResolve));
+            }
+        }
+        public bool IsSolutionMode => SelectedModeIndex == 0;
+        public bool IsSchedulingMode => SelectedModeIndex == 1;
+        public bool CanImport => SelectedModeIndex >= 0 && CanEditSchedule;
+        public bool CanResolve => CanImport && extractedRequest != null;
+        private string statusMessage = "请先选择模式";
+        public string StatusMessage { get => statusMessage; private set => SetProperty(ref statusMessage, value); }
+        private string elapsedText = string.Empty;
+        public string ElapsedText { get => elapsedText; private set => SetProperty(ref elapsedText, value); }
+        private string solutionStatus = "等待导入配液参数";
+        public string SolutionStatus { get => solutionStatus; private set => SetProperty(ref solutionStatus, value); }
+        private string shakerTemperature = string.Empty;
+        public string ShakerTemperature { get => shakerTemperature; set { if (CanEditSchedule) SetProperty(ref shakerTemperature, value); } }
+        private string shakerSpeed = string.Empty;
+        public string ShakerSpeed { get => shakerSpeed; set { if (CanEditSchedule) SetProperty(ref shakerSpeed, value); } }
+        private string shakerDuration = string.Empty;
+        public string ShakerDuration { get => shakerDuration; set { if (CanEditSchedule) SetProperty(ref shakerDuration, value); } }
+        public ObservableCollection<SolutionStage> SolutionStages { get; } = new()
+        {
+            new("准备", "自动换夹爪、封膜仪开机"),
+            new("配液", "按 Process_Config 配液"),
+            new("封膜", "转运96孔板并封膜"),
+            new("振荡", "送回振荡位置并振荡")
+        };
+        public class SolutionStage : BindableBase
+        {
+            public SolutionStage(string title, string detail) { Title = title; Detail = detail; }
+            public string Title { get; }
+            public string Detail { get; }
+            private string status = "待执行";
+            public string Status { get => status; set => SetProperty(ref status, value); }
+        }
+        private void ResetParsedResult()
+        {
+            extractedRequest = null;
+            TreeNodes = null;
+            ProcessParametersDic.Clear();
+            ProcessParametersItems.Clear();
+            FishVisible = false;
+            FishNodes.Clear();
+            foreach (var stage in SolutionStages) stage.Status = "待执行";
+            SolutionStatus = "等待提取参数并解析";
+            RaisePropertyChanged(nameof(CanRun));
+            RaisePropertyChanged(nameof(CanResolve));
+        }
+        private void SetParsing(bool busy)
+        {
+            IsResolving = busy;
+            if (busy) { parsingWatch.Restart(); ElapsedText = "已耗时 00:00"; if (isSubscribed) parsingTimer.Start(); }
+            else { parsingTimer.Stop(); parsingWatch.Stop(); ElapsedText = $"耗时 {parsingWatch.Elapsed:mm\\:ss}"; }
+        }
+
+        private bool isSubscribed;
+        private bool isInitializing;
+        private SystemStatus executionStatus;
+        /// <summary>
+        /// 获取当前执行状态
+        /// </summary>
+        public SystemStatus ExecutionStatus
+        {
+            get => executionStatus;
+            private set
+            {
+                if (SetProperty(ref executionStatus, value))
+                {
+                    RaisePropertyChanged(nameof(CanRun));
+                    RaisePropertyChanged(nameof(CanPause));
+                    RaisePropertyChanged(nameof(CanContinue));
+                    RaisePropertyChanged(nameof(CanStop));
+                    RaisePropertyChanged(nameof(CanPauseOrContinue));
+                    RaisePropertyChanged(nameof(CanEditSchedule));
+                    RaisePropertyChanged(nameof(CanImport));
+                    RaisePropertyChanged(nameof(CanResolve));
+                    RaisePropertyChanged(nameof(IsPaused));
+                    RaisePropertyChanged(nameof(PauseOrContinueCommand));
+                    RaisePropertyChanged(nameof(PauseOrContinueIcon));
+                    RaisePropertyChanged(nameof(PauseOrContinueToolTip));
+                }
+            }
+        }
+
+        private bool isResolving;
+        public bool IsResolving
+        {
+            get => isResolving;
+            private set
+            {
+                if (SetProperty(ref isResolving, value))
+                {
+                    RaisePropertyChanged(nameof(CanRun));
+                    RaisePropertyChanged(nameof(CanEditSchedule));
+                    RaisePropertyChanged(nameof(CanImport));
+                    RaisePropertyChanged(nameof(CanResolve));
+                }
+            }
+        }
+
+        public bool CanRun => (ExecutionStatus is SystemStatus.None or SystemStatus.Stop)
+            && TreeNodes is { Count: > 0 } && !IsResolving && !isInitializing && !isStarting && !InitializationWaitDialog.IsRunning;
+        public bool CanPause => ExecutionStatus == SystemStatus.Runing;
+        public bool CanContinue => ExecutionStatus == SystemStatus.Pause;
+        public bool CanStop => CanPause || CanContinue;
+        public bool CanPauseOrContinue => CanPause || CanContinue;
+        public bool CanEditSchedule => (ExecutionStatus is SystemStatus.None or SystemStatus.Stop)
+            && !IsResolving && !isInitializing && !isStarting && !InitializationWaitDialog.IsRunning;
+        public bool IsPaused => ExecutionStatus == SystemStatus.Pause;
+        public ICommand PauseOrContinueCommand => IsPaused ? ContinueCommand : PauseCommand;
+        public string PauseOrContinueIcon => IsPaused ? "/Resources/Images/Run.png" : "/Resources/Images/Pause.png";
+        public string PauseOrContinueToolTip => IsPaused ? "Continue" : "Pause";
 
         /// <summary>
         /// 保存电子表格路径
@@ -164,6 +298,8 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         public ObservableCollection<LogItemModel> StateLogs { get; set; } = new ObservableCollection<LogItemModel>();
         #region 命令
+        public ICommand LoadedCommand { get; set; }
+        public ICommand UnloadedCommand { get; set; }
         /// <summary>
         /// 获取或设置运行命令
         /// </summary>
@@ -208,12 +344,92 @@ namespace AE.MatX.Startup.ViewModel
         #endregion
 
         #region 主要函数
+        private void Loaded()
+        {
+            if (isSubscribed)
+            {
+                return;
+            }
+
+            isSubscribed = true;
+            registerService.StartExecutionCallback += OnExecutionStatusChanged;
+            registerService.StopExecutionCallback += OnExecutionStatusChanged;
+            registerService.PauseExecutionCallback += OnExecutionStatusChanged;
+            registerService.ContinueExecutionCallback += OnExecutionStatusChanged;
+            registerService.ExecutionOverCallback += OnExecutionStatusChanged;
+            registerService.NodeExecuting += OnNodeExecuting;
+            registerService.ExecutionFinished += OnExecutionFinished;
+            if (IsResolving) parsingTimer.Start();
+            ExecutionStatus = registerService.GetSystemStatus();
+        }
+
+        private void Unloaded()
+        {
+            parsingTimer.Stop();
+            if (!isSubscribed)
+            {
+                return;
+            }
+
+            isSubscribed = false;
+            registerService.StartExecutionCallback -= OnExecutionStatusChanged;
+            registerService.StopExecutionCallback -= OnExecutionStatusChanged;
+            registerService.PauseExecutionCallback -= OnExecutionStatusChanged;
+            registerService.ContinueExecutionCallback -= OnExecutionStatusChanged;
+            registerService.ExecutionOverCallback -= OnExecutionStatusChanged;
+            registerService.NodeExecuting -= OnNodeExecuting;
+            registerService.ExecutionFinished -= OnExecutionFinished;
+        }
+
+        private void RefreshOperationAvailability()
+        {
+            RaisePropertyChanged(nameof(CanRun));
+            RaisePropertyChanged(nameof(CanEditSchedule));
+            RaisePropertyChanged(nameof(CanImport));
+            RaisePropertyChanged(nameof(CanResolve));
+        }
+
+        private void OnNodeExecuting(string uid)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!isSubscribed) return;
+                StatusMessage = "正在执行节点：" + uid;
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
+            }));
+        }
+
+        private void OnExecutionFinished(bool success, string message)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!isSubscribed) return;
+                ExecutionStatus = registerService.GetSystemStatus();
+                if (solutionExecutionActive) return;
+                StatusMessage = string.IsNullOrWhiteSpace(message) ? (success ? "执行完成" : "执行未完成或已停止") : message;
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
+                RefreshOperationAvailability();
+            }));
+        }
+
+        private void OnExecutionStatusChanged(SystemStatus status)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (isSubscribed)
+                {
+                    ExecutionStatus = registerService.GetSystemStatus();
+                }
+            }));
+        }
+
         /// <summary>
         /// 生成鱼骨图示意图
         /// </summary>
         /// <param name="item">项</param>
         private async void GeneFishboneDiagram(ProcessParameterItem item)
         {
+            if (item == null || !IsSchedulingMode || IsResolving) return;
             InitFishNodes(item.Parameters);
             FishVisible = true;
             await AnimateFishboneSmoothAsync();
@@ -221,44 +437,86 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 导入电子表格
         /// </summary>
-        private void ImportExcel()
+        private async void ImportExcel()
         {
-            var dialog = new OpenFileDialog();
-            dialog.Title = "选择Excel文件";
-            dialog.Filter = "Excel文件|*.xlsx;*.xls";
-            bool? result = dialog.ShowDialog();
-            if (result == true)
+            if (!CanImport || registerService.GetSystemStatus() is not (SystemStatus.None or SystemStatus.Stop)) return;
+            var dialog = new OpenFileDialog { Title = "选择Excel文件", Filter = "Excel文件|*.xlsx;*.xls" };
+            if (dialog.ShowDialog() != true || !CanImport) return;
+            ResetParsedResult();
+            ExcelPath = dialog.FileName;
+            SetParsing(true);
+            StatusMessage = "正在提取 Excel 参数";
+            try
             {
-                ExcelPath = dialog.FileName;
+                var result = await intelligentSchedulingService.ExtractAsync(new IntelligentSchedulingRequest
+                {
+                    ExcelPath = ExcelPath,
+                    Mode = IsSolutionMode ? ExcelRequestMode.LiquidPreparation : ExcelRequestMode.IntelligentScheduling
+                });
+                if (!result.IsSuccess)
+                {
+                    StatusMessage = result.ErrorMessage;
+                    if (IsSolutionMode) SolutionStatus = StatusMessage;
+                    MessageBox.Show(StatusMessage, "提取失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                extractedRequest = result;
+                StatusMessage = "参数提取完成，请点击解析";
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
             }
+            catch (Exception ex)
+            {
+                StatusMessage = ex.Message;
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
+                MessageBox.Show(ex.Message, "提取失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally { SetParsing(false); }
         }
 
-        /// <summary>
-        /// 分辨率
-        /// </summary>
         private async void Resolution()
         {
-            var result = await intelligentSchedulingService.ExecuteAsync(new IntelligentSchedulingRequest
+            if (!CanResolve || registerService.GetSystemStatus() is not (SystemStatus.None or SystemStatus.Stop)) return;
+            SetParsing(true);
+            TreeNodes = null;
+            ProcessParametersDic.Clear();
+            ProcessParametersItems.Clear();
+            FishVisible = false;
+            FishNodes.Clear();
+            StatusMessage = "正在解析参数";
+            try
             {
-                ExcelPath = ExcelPath
-            });
-
-            if (!result.IsSuccess)
-            {
-                MessageBox.Show(result.ErrorMessage, "Failed", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                var result = await intelligentSchedulingService.ExecuteAsync(extractedRequest,
+                    new Progress<string>(message =>
+                    {
+                        StatusMessage = message;
+                        if (IsSolutionMode) SolutionStatus = message;
+                    }));
+                if (!result.IsSuccess)
+                {
+                    StatusMessage = result.ErrorMessage;
+                    if (IsSolutionMode) SolutionStatus = StatusMessage;
+                    MessageBox.Show(StatusMessage, "解析失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+                TreeNodes = result.TreeNodes;
+                if (IsSchedulingMode)
+                {
+                    ProcessParametersDic = new Dictionary<int, ProcessParameters>(result.ProcessParametersDic);
+                    ApplySchedulerParameters(result.SchedulerParameterModel);
+                    LoadDataFromDictionary();
+                }
+                StatusMessage = "解析完成，请手动点击启动";
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
             }
-
-            ProcessParametersDic = result.ProcessParametersDic;
-            TreeNodes = result.TreeNodes;
-            ApplySchedulerParameters(result.SchedulerParameterModel);
-            LoadDataFromDictionary();
-
-            MessageBox.Show("调度解析完成");
+            catch (Exception ex)
+            {
+                StatusMessage = ex.Message;
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
+                MessageBox.Show(ex.Message, "解析失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally { SetParsing(false); }
         }
-        /// <summary>
-        /// 加载数据来源字典
-        /// </summary>
+
         public void LoadDataFromDictionary()
         {
             ProcessParametersItems.Clear();
@@ -306,16 +564,30 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         private async Task InitDevice()
         {
+            if (isInitializing || InitializationWaitDialog.IsRunning || IsResolving || isStarting)
+            {
+                return;
+            }
+
             if (registerService.GetSystemStatus() is SystemStatus.Runing or SystemStatus.Pause)
             {
                 MessageBox.Show("请先停止运行再初始化仪器", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
+            isInitializing = true;
+            RaisePropertyChanged(nameof(CanRun));
+            RaisePropertyChanged(nameof(CanEditSchedule));
+            RaisePropertyChanged(nameof(CanImport));
+            RaisePropertyChanged(nameof(CanResolve));
             try
             {
-                var result = await Task.Run(() => registerService.InitDevice());
-                if (!result.IsSuccessful)
+                var result = await InitializationWaitDialog.RunAsync("仪器初始化正在进行中，请稍候。", () => registerService.InitDevice().GetAwaiter().GetResult());
+                if (result.IsSuccessful)
+                {
+                    MessageBox.Show("仪器初始化成功。", "初始化完成", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
                 {
                     MessageBox.Show(result.Msg, "初始化失败", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
@@ -323,6 +595,14 @@ namespace AE.MatX.Startup.ViewModel
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "初始化失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                isInitializing = false;
+                RaisePropertyChanged(nameof(CanRun));
+                RaisePropertyChanged(nameof(CanEditSchedule));
+                RaisePropertyChanged(nameof(CanImport));
+                RaisePropertyChanged(nameof(CanResolve));
             }
         }
 
@@ -356,6 +636,8 @@ namespace AE.MatX.Startup.ViewModel
             if (registerService.GetSystemStatus() is SystemStatus.Runing or SystemStatus.Pause)
             {
                 registerService.StopExecution();
+                StatusMessage = "执行已停止，流程未完成";
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
             }
         }
 
@@ -387,9 +669,18 @@ namespace AE.MatX.Startup.ViewModel
         private async void Run()
         {
             SystemStatus status = registerService.GetSystemStatus();
-            if (status is SystemStatus.None or SystemStatus.Stop)
+            if ((status is SystemStatus.None or SystemStatus.Stop) && CanRun)
             {
-                PerformStart();
+                try
+                {
+                    await PerformStart();
+                }
+                catch (Exception ex)
+                {
+                    StatusMessage = "启动失败：" + ex.Message;
+                    if (IsSolutionMode) SolutionStatus = StatusMessage;
+                    MessageBox.Show(StatusMessage, "启动失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
 
             #region 执行时鱼骨图动画
@@ -672,34 +963,95 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 执行启动
         /// </summary>
-        private void PerformStart()
+        private async Task PerformStart()
         {
+            if (!CanRun || registerService.GetSystemStatus() is not (SystemStatus.None or SystemStatus.Stop)) return;
             if (TreeNodes is null || TreeNodes.Count == 0)
             {
-                MessageBox.Show("请先导入文件并完成调度解析", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("请先导入文件并完成解析", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            bool canExecuted = TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes);
-            if (canExecuted)
-            {
-                TreeHelper<SubroutineModel>.RemoveTypeNodes(TreeNodes,
-                     out var filteredNodes,
-                     out var subroutineNodes);
-                StringBuilder sb = new StringBuilder();
-                ObservableCollection<VariableModel> variableLList = null;
-                sb.Append(CodeGenerator.GenerateCode(subroutineNodes));
-                var d = sb.Append(CodeGenerator.GenerateCode(filteredNodes));
-                if (string.IsNullOrWhiteSpace(sb.ToString()))
-                {
-                    MessageBox.Show("Execution failed，The script cannot be empty.", "Failed", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-                registerService.StartExecution(sb.ToString());
-            }
-            else
+            if (!TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes))
             {
                 MessageBox.Show("校验未通过，请检查脚本是否填写正确", "Failure", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            TreeHelper<SubroutineModel>.RemoveTypeNodes(TreeNodes, out var filteredNodes, out var subroutineNodes);
+            var code = CodeGenerator.GenerateCode(subroutineNodes) + CodeGenerator.GenerateCode(filteredNodes);
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                MessageBox.Show("Execution failed，The script cannot be empty.", "Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            float temperature = 0;
+            int speed = 0, duration = 0;
+            if (IsSolutionMode)
+            {
+                if (!float.TryParse(ShakerTemperature, out temperature) || !float.IsFinite(temperature) || temperature < 0
+                    || !int.TryParse(ShakerSpeed, out speed) || speed <= 0
+                    || !int.TryParse(ShakerDuration, out duration) || duration <= 0)
+                {
+                    SolutionStatus = StatusMessage = "请填写有效振荡参数：温度为非负有限数值，转速和时长为正整数";
+                    MessageBox.Show(StatusMessage, "参数无效", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
+            isStarting = true;
+            RefreshOperationAvailability();
+            try
+            {
+                if (IsSolutionMode)
+                {
+                    var readiness = registerService.CheckSolutionPreparationReadiness();
+                    if (!readiness.IsSuccessful)
+                    {
+                        SolutionStatus = StatusMessage = readiness.Msg;
+                        MessageBox.Show(StatusMessage, "配液流程尚未就绪", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    foreach (var stage in SolutionStages) stage.Status = "待执行";
+                    solutionExecutionActive = true;
+                    SolutionStatus = StatusMessage = "正在启动配液流程";
+                    var result = await registerService.ExecuteSolutionPreparationAsync(code, temperature, speed, duration,
+                        new Progress<int>(stage =>
+                        {
+                            for (int i = 0; i < SolutionStages.Count; i++)
+                                SolutionStages[i].Status = i < stage ? "已完成" : i == stage ? "执行中" : "待执行";
+                            if (stage >= 0 && stage < SolutionStages.Count)
+                                SolutionStatus = StatusMessage = "正在执行：" + SolutionStages[stage].Title;
+                        }));
+                    solutionExecutionActive = false;
+                    SolutionStatus = StatusMessage = result.IsSuccessful ? "配液流程执行完成" : result.Msg;
+                    foreach (var stage in SolutionStages)
+                    {
+                        if (result.IsSuccessful) stage.Status = "已完成";
+                        else if (stage.Status == "执行中") stage.Status = "未完成";
+                    }
+                    if (!result.IsSuccessful) MessageBox.Show(StatusMessage, "配液流程未完成", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                else
+                {
+                    StatusMessage = "正在启动智能调度";
+                    registerService.StartExecution(code);
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = ex.Message;
+                if (IsSolutionMode)
+                {
+                    SolutionStatus = StatusMessage;
+                    foreach (var stage in SolutionStages)
+                        if (stage.Status == "执行中") stage.Status = "未完成";
+                }
+                MessageBox.Show(ex.Message, "启动失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                solutionExecutionActive = false;
+                isStarting = false;
+                ExecutionStatus = registerService.GetSystemStatus();
+                RefreshOperationAvailability();
             }
 
             #endregion

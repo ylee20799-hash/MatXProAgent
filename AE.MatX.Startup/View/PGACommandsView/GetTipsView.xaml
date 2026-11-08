@@ -99,6 +99,9 @@
                                 VerticalAlignment="Bottom"
                                 SelectTips="{Binding SelectTips, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <hc:Interaction.Triggers>
+                                    <hc:EventTrigger EventName="TipsSelectionChanged">
+                                        <hc:EventToCommand Command="{Binding SelectTipCommand}" />
+                                    </hc:EventTrigger>
                                     <hc:EventTrigger EventName="LostFocus">
                                         <hc:EventToCommand Command="{Binding SelectTipCommand}" />
                                     </hc:EventTrigger>

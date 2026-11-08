@@ -29,8 +29,23 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         /// </summary>
         public SiemensPlCS7Communicate()
         {
-            SiemensS7Net = new SiemensS7Net(SiemensPLCS.S1500, "192.168.0.100");
-            var RESULT = SiemensS7Net.ConnectServer();
+            SiemensS7Net = new SiemensS7Net(SiemensPLCS.S1500, "192.168.0.100")
+            {
+                ConnectTimeOut = 3000,
+                ReceiveTimeOut = 3000
+            };
+            try
+            {
+                var result = SiemensS7Net.ConnectServer();
+                if (!result.IsSuccess)
+                {
+                    MyLogHelper.Error($"PLC S7连接192.168.0.100失败，错误码{result.ErrorCode}: {result.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                MyLogHelper.Error($"PLC S7连接192.168.0.100失败: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -42,14 +57,15 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         {
            
             Thread.Sleep(20);
-            if (SiemensS7Net.Write(dbvalue, value).IsSuccess)
+            var writeResult = SiemensS7Net.Write(dbvalue, value);
+            if (writeResult.IsSuccess)
             {
                 MyLogHelper.Info($"{dbvalue}:{value}");
                 return MethodResult<bool>.Success();
             }
             else
             {
-                return MethodResult<bool>.Fail("发送失败");
+                return MethodResult<bool>.Fail($"PLC S7写入{dbvalue}失败: {writeResult.Message}", writeResult.ErrorCode);
             }
             //SiemensS7Net.Write(dbvalue, value);
 
@@ -63,13 +79,14 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         {
             MyLogHelper.Info($"{dbvalue}:{value}");
             Thread.Sleep(20);
-            if (SiemensS7Net.Write(dbvalue, value).IsSuccess)
+            var writeResult = SiemensS7Net.Write(dbvalue, value);
+            if (writeResult.IsSuccess)
             {
                 return MethodResult<bool>.Success();
             }
             else
             {
-                return MethodResult<bool>.Fail("发送失败");
+                return MethodResult<bool>.Fail($"PLC S7写入{dbvalue}失败: {writeResult.Message}", writeResult.ErrorCode);
             }
         }
         /// <summary>
@@ -81,13 +98,14 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         {
             MyLogHelper.Info($"{dbvalue}:{value}");
             Thread.Sleep(20);
-            if (SiemensS7Net.Write(dbvalue, value).IsSuccess)
+            var writeResult = SiemensS7Net.Write(dbvalue, value);
+            if (writeResult.IsSuccess)
             {
                 return MethodResult<bool>.Success();
             }
             else
             {
-                return MethodResult<bool>.Fail("发送失败");
+                return MethodResult<bool>.Fail($"PLC S7写入{dbvalue}失败: {writeResult.Message}", writeResult.ErrorCode);
             }
             SiemensS7Net.Write(dbvalue, value);
             MyLogHelper.Info($"{dbvalue}:{value}");
@@ -102,13 +120,14 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
         {
             MyLogHelper.Info($"{dbvalue}:{value}");
             Thread.Sleep(20);
-            if (SiemensS7Net.Write(dbvalue, value).IsSuccess)
+            var writeResult = SiemensS7Net.Write(dbvalue, value);
+            if (writeResult.IsSuccess)
             {
                 return MethodResult<bool>.Success();
             }
             else
             {
-                return MethodResult<bool>.Fail("发送失败");
+                return MethodResult<bool>.Fail($"PLC S7写入{dbvalue}失败: {writeResult.Message}", writeResult.ErrorCode);
             }
             SiemensS7Net.Write(dbvalue, value);
             MyLogHelper.Info($"{dbvalue}:{value}");
@@ -127,7 +146,7 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
                 return MethodResult<float>.Success(readResult.Content);
             }
             else
-                return MethodResult<float>.Fail("无法正常读取");
+                return MethodResult<float>.Fail($"PLC S7读取{dbvalue}失败: {readResult.Message}", readResult.ErrorCode);
         }
 
         /// <summary>
@@ -143,7 +162,7 @@ namespace AE.MatX.HardwareCommunicate.PLC.Service
                 return MethodResult<bool>.Success(readResult.Content);
             }
             else
-                return MethodResult<bool>.Fail("无法正常读取");
+                return MethodResult<bool>.Fail($"PLC S7读取{dbvalue}失败: {readResult.Message}", readResult.ErrorCode);
         }
     }
 }

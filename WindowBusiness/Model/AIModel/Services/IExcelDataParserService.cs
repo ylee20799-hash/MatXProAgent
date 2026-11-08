@@ -29,6 +29,8 @@ namespace WindowBusiness.Model.AIModel.Services
         /// </summary>
         /// <param name="excelResult">电子表格结果</param>
         /// <param name="processParametersDic">处理流程参数字典</param>
+        List<LiquidPreparationParameter> ParseLiquidPreparation(List<SampleProcessData> excelResult);
+
         void ParseProcessConfig(List<SampleProcessData> excelResult, Dictionary<int, ProcessParameters> processParametersDic);
     }
 }

@@ -628,6 +628,31 @@ namespace AE.MatX.HardWare.PlcDevice
             }
         }
 
+        // 三轴暂共用占位去使能位：true去使能，false使能，后续替换为正式地址。
+        private const string AxisDisablePlaceholderAddress = "DB31.DBX111.0";
+
+        public MethodResult<bool> SetAxisEnabled(ArmMoveLocation axis, bool enabled)
+        {
+            if (axis != ArmMoveLocation.Y && axis != ArmMoveLocation.R && axis != ArmMoveLocation.G)
+            {
+                return MethodResult<bool>.Fail("仅支持抓手Y、R、G轴使能切换");
+            }
+
+            try
+            {
+                if (PlcServer?.SiemensPlCS7 == null)
+                {
+                    return MethodResult<bool>.Fail("抓手PLC未初始化");
+                }
+
+                return PlcServer.SiemensPlCS7.Send(AxisDisablePlaceholderAddress, !enabled);
+            }
+            catch (Exception e)
+            {
+                return MethodResult<bool>.Fail($"{axis}轴使能切换失败: {e.Message}");
+            }
+        }
+
         /// <summary>
         /// 功率关闭
         /// </summary>

@@ -159,6 +159,11 @@ namespace AE.MatX.Model.Interface
         /// </summary>
         /// <returns></returns>
         public MethodResult<bool> PowerOff();
+
+        /// <summary>
+        /// 设置抓手Y、R、G轴使能状态。
+        /// </summary>
+        public MethodResult<bool> SetAxisEnabled(AE.MatX.Model.Enums.ArmMoveLocation axis, bool enabled);
         /// <summary>
         /// 抓手机械臂初始化
         /// </summary>

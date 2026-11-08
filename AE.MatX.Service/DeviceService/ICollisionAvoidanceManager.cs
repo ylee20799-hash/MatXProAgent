@@ -19,11 +19,14 @@ namespace AE.MatX.Service.DeviceService
     /// </summary>
     public interface ICollisionAvoidanceManager
     {
-        /// <summary>
-        /// 设置夹爪操作作用域
-        /// </summary>
-        /// <param name="acquireGripperOperationScope">采集夹爪操作作用域</param>
-        /// <param name="tryAcquireGripperOperationScope">尝试采集夹爪操作作用域</param>
+        /// <summary>占用单臂完整业务，安全的另一臂仍可并行。</summary>
+        Task<MethodResult<bool>> ExecuteBusinessAsync(ArmType arm, Func<Task<MethodResult<bool>>> execute);
+        void ThrowIfBusinessInvalid();
+        void InvalidatePendingMoves();
+        MethodResult<bool> ExecuteInitialization(ArmType arm, Func<MethodResult<bool>> initialize);
+        Task<MethodResult<bool>> ExecuteInitializationAsync(ArmType[] arms, Func<Task<MethodResult<bool>>> initialize);
+
+        /// <summary>设置抓手外围业务锁，避让使用非阻塞入口。</summary>
         void SetGripperOperationScope(Func<IDisposable> acquireGripperOperationScope, Func<IDisposable?>? tryAcquireGripperOperationScope = null);
         /// <summary>
         /// 检查碰撞风险

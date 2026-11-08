@@ -121,13 +121,15 @@ namespace AE.MatX.Service.DataService
         /// <summary>
         /// 获取实例
         /// </summary>
+        private static readonly object instanceLock = new();
+
         public static DataCenter GetInstance()
         {
-            if (Instance == null)
+            lock (instanceLock)
             {
-                Instance = new DataCenter();
+                // 仅在构造完整成功后发布；异常不缓存，下次调用可以重试。
+                return Instance ??= new DataCenter();
             }
-            return Instance;
         }
 
         /// <summary>

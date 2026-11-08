@@ -53,6 +53,10 @@ namespace WindowBusiness.Model.AIModel
         /// 保存已处理状态
         /// </summary>
         private readonly HashSet<int> _consumedStates;
+        /// <summary>
+        /// 保存为退火等待转运锚点预留的退火完成状态
+        /// </summary>
+        private readonly HashSet<int> _reservedWftTranAnnealFnStates;
 
         /// <summary>
         /// 初始化调度器的新实例
@@ -69,6 +73,7 @@ namespace WindowBusiness.Model.AIModel
             _coatAnnealTimerPlansByCoatFnState = BuildCoatAnnealTimerPlanMap(model.CoatAnnealTimerPlans);
             _vcdTransTransferFnEvents = BuildVcdTransTransferFnEventSet(_vcdTransPlansByAnchorState.Values);
             _consumedStates = new HashSet<int>();
+            _reservedWftTranAnnealFnStates = BuildReservedWftTranAnnealFnStateSet(_wftTranPlansByAnchorState.Values, _transitionMap);
         }
 
         /// <summary>
@@ -84,6 +89,7 @@ namespace WindowBusiness.Model.AIModel
             _coatAnnealTimerPlansByCoatFnState = new Dictionary<int, CoatAnnealTimerPlan>();
             _vcdTransTransferFnEvents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             _consumedStates = new HashSet<int>();
+            _reservedWftTranAnnealFnStates = new HashSet<int>();
         }
 
         /// <summary>
@@ -93,6 +99,37 @@ namespace WindowBusiness.Model.AIModel
         private static Dictionary<int, StateTransition> BuildTransitionMap(IEnumerable<StateTransition> transitions)
         {
             return transitions.ToDictionary(x => x.CurrentState);
+        }
+
+        /// <summary>
+        /// 构建退火等待转运预留退火完成状态集合
+        /// </summary>
+        private static HashSet<int> BuildReservedWftTranAnnealFnStateSet(
+            IEnumerable<WftTranPlan> plans,
+            Dictionary<int, StateTransition> transitions)
+        {
+            var reservedStates = new HashSet<int>();
+            foreach (var plan in plans)
+            {
+                if (plan.AnnealFnTransitionState <= 0
+                    || plan.AnnealFnTransitionState >= plan.AnchorTransitionState
+                    || !transitions.TryGetValue(plan.AnchorTransitionState, out var anchor)
+                    || (!string.IsNullOrWhiteSpace(plan.AnchorEvent)
+                        && !string.Equals(anchor.Event, plan.AnchorEvent, StringComparison.OrdinalIgnoreCase))
+                    || (plan.AnchorOriginalState > 0 && anchor.OriginalState != plan.AnchorOriginalState)
+                    || (string.IsNullOrWhiteSpace(plan.TransferEvent)
+                        && !transitions.ContainsKey(plan.TransferTransitionState))
+                    || !transitions.TryGetValue(plan.AnnealFnTransitionState, out var transition)
+                    || !string.Equals(transition.Event, plan.AnnealFnEvent, StringComparison.OrdinalIgnoreCase)
+                    || (plan.AnnealFnOriginalState > 0 && transition.OriginalState != plan.AnnealFnOriginalState))
+                {
+                    continue;
+                }
+
+                reservedStates.Add(transition.CurrentState);
+            }
+
+            return reservedStates;
         }
 
         /// <summary>
@@ -177,6 +214,12 @@ namespace WindowBusiness.Model.AIModel
 
             while (currentState != _model.MarkedState && _transitionMap.TryGetValue(currentState, out var currentTransition))
             {
+                if (_reservedWftTranAnnealFnStates.Contains(currentState))
+                {
+                    currentState = currentTransition.NextState;
+                    continue;
+                }
+
                 if (_consumedStates.Contains(currentTransition.CurrentState))
                 {
                     currentState = currentTransition.NextState;
@@ -197,6 +240,18 @@ namespace WindowBusiness.Model.AIModel
                     if (_consumedStates.Contains(nextTransition.CurrentState))
                     {
                         nextTransition = FindNextUnconsumedTransition(nextTransition) ?? nextTransition;
+                    }
+
+                    // 预留的退火完成事件必须在锚点作为当前事件执行，避免前瞻提前消费锚点。
+                    if (_wftTranPlansByAnchorState.TryGetValue(nextTransition.CurrentState, out var nextPlan)
+                        && _reservedWftTranAnnealFnStates.Contains(nextPlan.AnnealFnTransitionState))
+                    {
+                        nextTransition = new StateTransition
+                        {
+                            CurrentState = currentTransition.NextState,
+                            Event = "End",
+                            NextState = currentTransition.NextState
+                        };
                     }
 
                     if (!_aiController.ExecuteEvent(currentTransition, nextTransition, out currentState, out treeNodes, schedulerParameterModel))
@@ -280,9 +335,16 @@ namespace WindowBusiness.Model.AIModel
         /// <param name="eventName">待执行的事件名称</param>
         private StateTransition? ResolveWftTransition(int transitionState, int originalState, string eventName)
         {
-            return GetTransition(transitionState) ?? (originalState > 0 && !string.IsNullOrWhiteSpace(eventName)
-                ? new StateTransition { CurrentState = originalState, Event = eventName, NextState = originalState + 1 }
-                : null);
+            if (transitionState > 0 && _transitionMap.TryGetValue(transitionState, out var transition)
+                && (transition.OriginalState == 0 || transition.OriginalState == originalState)
+                && (string.IsNullOrWhiteSpace(eventName) || string.Equals(transition.Event, eventName, StringComparison.OrdinalIgnoreCase)))
+            {
+                return transition;
+            }
+
+            return string.IsNullOrWhiteSpace(eventName)
+                ? null
+                : new StateTransition { CurrentState = 0, OriginalState = originalState, Event = eventName, NextState = 0 };
         }
 
         /// <summary>
@@ -320,7 +382,9 @@ namespace WindowBusiness.Model.AIModel
             if (!_vcdTransPlansByAnchorState.TryGetValue(current.CurrentState, out var plan)) return null;
             var vcd = GetTransition(plan.VcdFnTransitionState);
             var transfer = GetTransition(plan.TransferTransitionState);
-            if (vcd == null || transfer == null) return null;
+            if (vcd == null || transfer == null
+                || _consumedStates.Contains(vcd.CurrentState)
+                || _consumedStates.Contains(transfer.CurrentState)) return null;
             return (vcd, transfer, GetTransition(plan.TransferFnTransitionState), plan.TransferFnEvent);
         }
 
@@ -330,9 +394,15 @@ namespace WindowBusiness.Model.AIModel
         /// <param name="current">当前</param>
         private StateTransition? FindCoatAnnealTimer(StateTransition current)
         {
-            return _coatAnnealTimerPlansByCoatFnState.TryGetValue(current.CurrentState, out var plan)
-                ? GetTransition(plan.AnnealTimerTransitionState)
-                : null;
+            if (!_coatAnnealTimerPlansByCoatFnState.TryGetValue(current.CurrentState, out var plan)
+                || IsVcdTransTransferFnEvent(plan)
+                || !_transitionMap.TryGetValue(plan.AnnealTimerTransitionState, out var annealTimerTransition)
+                || _consumedStates.Contains(annealTimerTransition.CurrentState))
+            {
+                return null;
+            }
+
+            return annealTimerTransition;
         }
 
         /// <summary>
@@ -343,16 +413,76 @@ namespace WindowBusiness.Model.AIModel
         {
             foreach (var plan in _coatAnnealTimerPlansByCoatFnState.Values)
             {
-                if (!_vcdTransTransferFnEvents.Contains(plan.TransferFnEvent)
-                    || !string.Equals(plan.TransferFnEvent, current.Event, StringComparison.OrdinalIgnoreCase))
+                if (!IsVcdTransTransferFnEvent(plan)
+                    || !IsSameTransferFn(plan, current)
+                    || !_transitionMap.TryGetValue(plan.AnnealTimerTransitionState, out var annealTimerTransition)
+                    || _consumedStates.Contains(annealTimerTransition.CurrentState))
                 {
                     continue;
                 }
 
-                return GetTransition(plan.AnnealTimerTransitionState);
+                return annealTimerTransition;
             }
 
             return null;
+        }
+
+        private bool IsVcdTransTransferFnEvent(CoatAnnealTimerPlan coatTimerPlan)
+        {
+            if (coatTimerPlan.TransferFnTransitionState <= 0 && coatTimerPlan.TransferFnOriginalState <= 0)
+            {
+                return IsVcdTransTransferFnEvent(coatTimerPlan.TransferFnEvent);
+            }
+
+            foreach (var plan in _vcdTransPlansByAnchorState.Values)
+            {
+                if (coatTimerPlan.TransferFnTransitionState > 0 && plan.TransferFnTransitionState > 0)
+                {
+                    if (coatTimerPlan.TransferFnTransitionState == plan.TransferFnTransitionState
+                        && string.Equals(coatTimerPlan.TransferFnEvent, plan.TransferFnEvent, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                if (coatTimerPlan.TransferFnOriginalState > 0 && plan.TransferFnOriginalState > 0)
+                {
+                    if (coatTimerPlan.TransferFnOriginalState == plan.TransferFnOriginalState
+                        && string.Equals(coatTimerPlan.TransferFnEvent, plan.TransferFnEvent, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsVcdTransTransferFnEvent(string transferFnEvent)
+        {
+            return !string.IsNullOrWhiteSpace(transferFnEvent)
+                && _vcdTransTransferFnEvents.Contains(transferFnEvent);
+        }
+
+        private static bool IsSameTransferFn(CoatAnnealTimerPlan plan, StateTransition currentTransition)
+        {
+            if (plan.TransferFnTransitionState > 0)
+            {
+                return plan.TransferFnTransitionState == currentTransition.CurrentState;
+            }
+
+            if (plan.TransferFnOriginalState > 0)
+            {
+                return currentTransition.OriginalState > 0
+                    && plan.TransferFnOriginalState == currentTransition.OriginalState
+                    && string.Equals(plan.TransferFnEvent, currentTransition.Event, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return string.Equals(plan.TransferFnEvent, currentTransition.Event, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -365,7 +495,8 @@ namespace WindowBusiness.Model.AIModel
 
             for (var state = current.NextState; _transitionMap.TryGetValue(state, out var transition); state = transition.NextState)
             {
-                if (Regex.IsMatch(transition.Event, @"^Get_tips(_II)?_fn$", RegexOptions.IgnoreCase)) return null;
+                if (Regex.IsMatch(transition.Event, @"^Get_tips(_II)?_fn$", RegexOptions.IgnoreCase)
+                    || IsPipsScopeBoundary(transition.Event)) return null;
                 if (Regex.IsMatch(transition.Event, @"^Transfer_Glass_.*(?<!_fn)$", RegexOptions.IgnoreCase)
                     && GetTransitionByEvent(transition.Event + "_fn", transition.NextState) != null)
                 {
@@ -374,6 +505,17 @@ namespace WindowBusiness.Model.AIModel
             }
 
             return null;
+        }
+
+        private static bool IsPipsScopeBoundary(string eventName)
+        {
+            return Regex.IsMatch(eventName, @"^Pips_.*Get.*tips$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^Pip_.*Asp.*(?<!_fn)$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^Pip_.*Disp.*(?<!_fn)$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^AirPurge_\d+$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^Coat_\d+$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^VCD_\d+$", RegexOptions.IgnoreCase)
+                || Regex.IsMatch(eventName, @"^Drop_tips$", RegexOptions.IgnoreCase);
         }
 
         /// <summary>

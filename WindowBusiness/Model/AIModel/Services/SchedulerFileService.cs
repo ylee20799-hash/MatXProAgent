@@ -122,46 +122,75 @@ namespace WindowBusiness.Model.AIModel.Services
         /// </summary>
         /// <param name="luaContent">脚本语言内容</param>
         /// <param name="parameters">参数</param>
-        internal string ApplyLuaParameters(string luaContent, SchedulerParameterModel parameters)
+        internal string ApplyLuaParameters(string luaContent, SchedulerParameterModel parameters, int carrierIndex = 0)
         {
+            int count = GetSampleCount(parameters);
+            if (carrierIndex < 0 || carrierIndex >= (count + 95) / 96)
+                throw new ArgumentOutOfRangeException(nameof(carrierIndex));
+
             var modifiedContent = luaContent;
-            modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "num_of_glass", parameters.num_of_glass);
-            modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "carrier_level", parameters.carrier_level);
-            modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "tip_style_ul", parameters.tip_style_ul);
-            modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "liquid_zone", parameters.liquid_zone);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "device_configure_parameters", "ind_liquid_volume", parameters.ind_liquid_volume);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "device_configure_parameters", "ind_liquid_volume_II", parameters.ind_liquid_volume_II);
-
-            modifiedContent = ReplaceSectionValue(modifiedContent, "bool_assignments", "anneal_bool", parameters.anneal_bool ? "true" : "false");
-            modifiedContent = ReplaceSectionValue(modifiedContent, "bool_assignments", "anneal_twice", parameters.anneal_twice ? "true" : "false");
-            modifiedContent = ReplaceSectionValue(modifiedContent, "bool_assignments", "antisolvent", parameters.antisolvent ? "true" : "false");
-            modifiedContent = ReplaceSectionValue(modifiedContent, "bool_assignments", "dynamic_coating_bool", parameters.dynamic_coating_bool ? "true" : "false");
-            modifiedContent = ReplaceSectionValue(modifiedContent, "bool_assignments", "VCD_bool", parameters.VCD_bool ? "true" : "false");
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_wait_time", parameters.ind_wait_time);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_coat_time", parameters.ind_coat_time);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_VCD_time", parameters.ind_VCD_time);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_anneal_time", parameters.ind_anneal_time);
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_anneal_time_II", parameters.ind_anneal_time_II);
-
-            modifiedContent = ReplaceMatrixValue(modifiedContent, "process_temporal_parameters", "ind_antisolvent_at_coat_time", parameters.ind_antisolvent_at_coat_time);
-
-            if (!string.IsNullOrWhiteSpace(parameters.tip_style_ul_II))
+            if (carrierIndex == 0)
             {
-                modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "tip_style_ul_II", parameters.tip_style_ul_II);
+                foreach (var value in new[]
+                {
+                    ("num_of_glass", parameters.num_of_glass), ("carrier_level", parameters.carrier_level),
+                    ("tip_style_ul", parameters.tip_style_ul), ("liquid_zone", parameters.liquid_zone),
+                    ("tip_style_ul_II", parameters.tip_style_ul_II), ("liquid_zone_II", parameters.liquid_zone_II)
+                })
+                    modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", value.Item1, value.Item2);
+
+                string assignments = Regex.IsMatch(luaContent, @"\s*basic_assignments\s*=\s*\{", RegexOptions.Multiline)
+                    ? "basic_assignments" : "bool_assignments";
+                foreach (var value in new[]
+                {
+                    ("anneal_bool", parameters.anneal_bool), ("anneal_twice", parameters.anneal_twice),
+                    ("antisolvent", parameters.antisolvent), ("dynamic_coating_bool", parameters.dynamic_coating_bool),
+                    ("VCD_bool", parameters.VCD_bool)
+                })
+                    modifiedContent = ReplaceSectionValue(modifiedContent, assignments, value.Item1, value.Item2 ? "true" : "false");
             }
 
-            if (!string.IsNullOrWhiteSpace(parameters.liquid_zone_II))
+            foreach (var matrix in new[]
             {
-                modifiedContent = ReplaceSectionValue(modifiedContent, "device_configure_parameters", "liquid_zone_II", parameters.liquid_zone_II);
+                ("ind_liquid_volume", parameters.ind_liquid_volume),
+                ("ind_liquid_volume_II", parameters.ind_liquid_volume_II),
+                ("ind_wait_time", parameters.ind_wait_time), ("ind_coat_time", parameters.ind_coat_time),
+                ("ind_VCD_time", parameters.ind_VCD_time), ("ind_anneal_time", parameters.ind_anneal_time),
+                ("ind_anneal_time_II", parameters.ind_anneal_time_II),
+                ("ind_antisolvent_at_coat_time", parameters.ind_antisolvent_at_coat_time)
+            })
+            {
+                string section = carrierIndex == 0 && matrix.Item1 != "ind_liquid_volume" && matrix.Item1 != "ind_liquid_volume_II"
+                    ? "process_temporal_parameters" : "device_configure_parameters";
+                modifiedContent = ReplaceMatrixValue(modifiedContent, section, matrix.Item1,
+                    BuildCarrierMatrix(matrix.Item2, carrierIndex, count));
             }
-
             return modifiedContent;
         }
 
-        /// <summary>
-        /// 解析调度模型
-        /// </summary>
-        /// <param name="content">内容</param>
+        private static int GetSampleCount(SchedulerParameterModel parameters)
+        {
+            if (!int.TryParse(parameters.num_of_glass, out int count) || count < 1 || count > 480)
+                throw new InvalidDataException("调度样品数量必须在1至480之间");
+            if (!int.TryParse(parameters.carrier_level, out int levels) || levels != (count + 7) / 8)
+                throw new InvalidDataException("调度总层数与样品数量不一致");
+            return count;
+        }
+
+        // 每架有效层整体底部对齐，层序从上往下、每行从左往右，前置空行补零。
+        private static List<List<int>> BuildCarrierMatrix(List<List<int>> source, int carrierIndex, int count)
+        {
+            if (source == null || source.Count != (count + 7) / 8 || source.Any(row => row == null || row.Count != 8))
+                throw new InvalidDataException("调度参数矩阵尺寸与样品数量不一致");
+            var result = Enumerable.Range(0, 12).Select(_ => Enumerable.Repeat(0, 8).ToList()).ToList();
+            int start = carrierIndex * 96;
+            int carrierSampleCount = Math.Min(96, count - start);
+            int firstRow = 12 - (carrierSampleCount + 7) / 8;
+            for (int local = 0; local < carrierSampleCount; local++)
+                result[firstRow + local / 8][local % 8] = source[(start + local) / 8][local % 8];
+            return result;
+        }
+
         internal SchedulingModel ParseSchedulingModel(string content)
         {
             var model = new SchedulingModel
@@ -235,23 +264,18 @@ namespace WindowBusiness.Model.AIModel.Services
             BindWftTranPlanTransitionStates(lines, model.WftTranPlans, model.Transitions);
             BindVcdTransPlanTransitionStates(lines, model.VcdTransPlans, model.Transitions);
             BindCoatAnnealTimerPlanTransitionStates(lines, model.CoatAnnealTimerPlans, model.Transitions);
-            model.MarkedState = transitionIndex + 1;
+            model.MarkedState = model.Transitions.Count + 1;
             return model;
         }
 
-        /// <summary>
-        /// 归一化涂膜等待之前移液吸液
-        /// </summary>
-        /// <param name="model">模型</param>
-        /// <param name="lines">行</param>
         private static void NormalizeCoatWaitBeforePipAsp(SchedulingModel model, string[] lines)
         {
             var actualWaitsByCoatEvent = BuildActualCoatWaitsBeforePipAsp(lines);
-            var normalizedEvents = new List<string>();
+            var normalizedEvents = new List<(string Event, int OriginalState)>();
             for (var index = 0; index < model.Transitions.Count; index++)
             {
                 var eventName = model.Transitions[index].Event;
-                normalizedEvents.Add(eventName);
+                normalizedEvents.Add((eventName, model.Transitions[index].OriginalState));
 
                 if (!IsCoatStartEvent(eventName) || !TryDequeueActualCoatWait(actualWaitsByCoatEvent, eventName, out var actualWaitTime))
                 {
@@ -277,23 +301,19 @@ namespace WindowBusiness.Model.AIModel.Services
                     && cursor < model.Transitions.Count
                     && IsAspStartEvent(model.Transitions[cursor].Event))
                 {
-                    normalizedEvents.Add($"WaitTime_{actualWaitTime}");
+                    normalizedEvents.Add(($"WaitTime_{actualWaitTime}", 0));
                     index = cursor - 1;
                 }
             }
 
             model.Transitions.Clear();
             var transitionIndex = 0;
-            foreach (var eventName in normalizedEvents)
+            foreach (var transition in normalizedEvents)
             {
-                AddTransition(model, ref transitionIndex, eventName);
+                AddTransition(model, ref transitionIndex, transition.Event, transition.OriginalState);
             }
         }
 
-        /// <summary>
-        /// 构建实际涂膜等待之前移液吸液
-        /// </summary>
-        /// <param name="lines">行</param>
         private static Dictionary<string, Queue<int>> BuildActualCoatWaitsBeforePipAsp(string[] lines)
         {
             var waitsByCoatEvent = new Dictionary<string, Queue<int>>(StringComparer.OrdinalIgnoreCase);
@@ -318,12 +338,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return waitsByCoatEvent;
         }
 
-        /// <summary>
-        /// 尝试获取实际涂膜等待之前移液吸液
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="coatLineIndex">涂膜行索引</param>
-        /// <param name="waitTime">等待时间</param>
         private static bool TryGetActualCoatWaitBeforePipAsp(string[] lines, int coatLineIndex, out int waitTime)
         {
             waitTime = 0;
@@ -351,12 +365,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试出队实际涂膜等待
-        /// </summary>
-        /// <param name="waitsByCoatEvent">等待按涂膜事件</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="waitTime">等待时间</param>
         private static bool TryDequeueActualCoatWait(Dictionary<string, Queue<int>> waitsByCoatEvent, string eventName, out int waitTime)
         {
             waitTime = 0;
@@ -369,10 +377,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return true;
         }
 
-        /// <summary>
-        /// 判断是否等待时间事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWaitTimeEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^WaitTime_\d+$", RegexOptions.IgnoreCase);
@@ -393,9 +397,18 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="parameters">参数</param>
         private void TryUpdateLuaParameters(SchedulerParameterModel parameters)
         {
-            string luaContent = File.ReadAllText(FilePaths.ParametersLua);
-            string modifiedContent = ApplyLuaParameters(luaContent, parameters);
-            File.WriteAllText(FilePaths.ParametersLua, modifiedContent, Encoding.UTF8);
+            int carrierCount = (GetSampleCount(parameters) + 95) / 96;
+            var updates = new List<(string Path, string Content)>();
+            // 先校验所有需要的模板并生成内容，避免缺文件或格式错误时部分覆盖。
+            for (int carrier = 0; carrier < carrierCount; carrier++)
+            {
+                string name = carrier == 0 ? "process_parameters.lua" : $"process_parameters_{carrier + 1}.lua";
+                string path = Path.Combine(FilePaths.SchedulerDirectory, name);
+                if (!File.Exists(path)) throw new FileNotFoundException($"调度参数文件不存在: {path}", path);
+                updates.Add((path, ApplyLuaParameters(File.ReadAllText(path), parameters, carrier)));
+            }
+            foreach (var update in updates)
+                File.WriteAllText(update.Path, update.Content, Encoding.UTF8);
         }
 
         /// <summary>
@@ -615,11 +628,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return -1;
         }
 
-        /// <summary>
-        /// 尝试解析初始状态
-        /// </summary>
-        /// <param name="trimmedLine">已裁剪行</param>
-        /// <param name="initialState">初始状态</param>
         private static bool TryParseInitialState(string trimmedLine, out int initialState)
         {
             var match = Regex.Match(trimmedLine, @"Init/Marked:\s*(\d+)\s*/\s*(\d+)");
@@ -645,10 +653,6 @@ namespace WindowBusiness.Model.AIModel.Services
             };
         }
 
-        /// <summary>
-        /// 构建移液完成计划
-        /// </summary>
-        /// <param name="lines">行</param>
         private static List<PipsCompletionPlan> BuildPipsCompletionPlans(string[] lines)
         {
             var plans = new List<PipsCompletionPlan>();
@@ -685,10 +689,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return plans;
         }
 
-        /// <summary>
-        /// 构建退火等待转运计划
-        /// </summary>
-        /// <param name="lines">行</param>
         private List<WftTranPlan> BuildWftTranPlans(string[] lines)
         {
             var plans = new List<WftTranPlan>();
@@ -737,14 +737,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return plans;
         }
 
-        /// <summary>
-        /// 尝试创建涂膜退火等待转运计划
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="coatIndex">涂膜索引</param>
-        /// <param name="coatEvent">涂膜事件</param>
-        /// <param name="consumedTransfers">已处理转运</param>
-        /// <param name="plan">计划</param>
         private bool TryCreateCoatWftTranPlan(string[] lines, int coatIndex, string coatEvent, HashSet<string> consumedTransfers, out WftTranPlan plan)
         {
             plan = null;
@@ -769,11 +761,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return true;
         }
 
-        /// <summary>
-        /// 查找打开涂膜退火等待转运作用域结束索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
         private static int FindOpenCoatWftTranScopeEndIndex(string[] lines, int startIndex)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -788,14 +775,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return lines.Length;
         }
 
-        /// <summary>
-        /// 尝试查找移液吸液之后转运内部作用域
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="pipAspEvent">移液吸液事件</param>
-        /// <param name="pipAspOriginalState">移液吸液原始状态</param>
         private static bool TryFindPipAspAfterTransferInsideScope(string[] lines, int startIndex, int endIndex, out string pipAspEvent, out int pipAspOriginalState)
         {
             for (int index = startIndex; index < endIndex; index++)
@@ -813,10 +792,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 构建涂膜退火计时器计划
-        /// </summary>
-        /// <param name="lines">行</param>
         private static List<CoatAnnealTimerPlan> BuildCoatAnnealTimerPlans(string[] lines)
         {
             var plans = new List<CoatAnnealTimerPlan>();
@@ -845,14 +820,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return plans;
         }
 
-        /// <summary>
-        /// 尝试查找真空干燥目标退火转运完成阶段内部零点时间窗口
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="transferFnIndex">转运完成阶段索引</param>
-        /// <param name="transferFnEvent">转运完成阶段的事件名称</param>
-        /// <param name="annealDestination">退火目标</param>
         private static bool TryFindVcdToAnnealTransferFnInZeroTimeWindow(string[] lines, int startIndex, out int transferFnIndex, out string transferFnEvent, out string annealDestination)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -883,14 +850,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找退火计时器内部零点时间窗口
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="annealDestination">退火目标</param>
-        /// <param name="annealTimerEvent">退火计时器事件</param>
-        /// <param name="annealTimerOriginalState">退火计时器原始状态</param>
         private static bool TryFindAnnealTimerInZeroTimeWindow(string[] lines, int startIndex, string annealDestination, out string annealTimerEvent, out int annealTimerOriginalState)
         {
             var expectedAnnealTimerEvent = $"Anneal_in_{annealDestination}";
@@ -919,20 +878,12 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 判断是否涂膜退火计时器零点时间事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsCoatAnnealTimerZeroTimeEvent(string eventName)
         {
             return eventName.EndsWith("_fn", StringComparison.OrdinalIgnoreCase)
                 && !Regex.IsMatch(eventName, @"^Coat_\d+_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 构建真空干燥转运计划
-        /// </summary>
-        /// <param name="lines">行</param>
         private List<VcdTransPlan> BuildVcdTransPlans(string[] lines)
         {
             var plans = new List<VcdTransPlan>();
@@ -961,16 +912,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return plans;
         }
 
-        /// <summary>
-        /// 尝试创建真空干燥转运计划
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="anchorOriginalState">锚点原始状态</param>
-        /// <param name="anchorEvent">锚点事件</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="consumedTransferStates">已处理转运状态</param>
-        /// <param name="plan">计划</param>
         private static bool TryCreateVcdTransPlan(string[] lines, int anchorOriginalState, string anchorEvent, int startIndex, int endIndex, HashSet<int> consumedTransferStates, out VcdTransPlan? plan)
         {
             plan = null;
@@ -1010,14 +951,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找转运来源真空干燥内部零点时间窗口
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="consumedTransferStates">已处理转运状态</param>
-        /// <param name="transferEvent">转运事件</param>
-        /// <param name="transferOriginalState">转运原始状态</param>
         private static bool TryFindTransferFromVcdInZeroTimeWindow(string[] lines, int startIndex, HashSet<int> consumedTransferStates, out string transferEvent, out int transferOriginalState)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -1050,17 +983,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找转运来源退火内部零点时间窗口
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="allowedAnchorIndex">允许锚点索引</param>
-        /// <param name="annealSource">退火来源</param>
-        /// <param name="consumedTransfers">已处理转运</param>
-        /// <param name="transferEvent">转运事件</param>
-        /// <param name="transferOriginalState">转运原始状态</param>
-        /// <param name="transferIndex">转运索引</param>
         private static bool TryFindTransferFromAnnealInZeroTimeWindow(string[] lines, int startIndex, int allowedAnchorIndex, string annealSource, HashSet<string> consumedTransfers, out string transferEvent, out int transferOriginalState, out int transferIndex)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -1100,16 +1022,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试创建退火等待转运计划
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="anchorOriginalState">锚点原始状态</param>
-        /// <param name="anchorEvent">锚点事件</param>
-        /// <param name="annealFnEvent">退火完成阶段事件</param>
-        /// <param name="annealFnOriginalState">退火完成阶段原始状态</param>
-        /// <param name="consumedTransfers">已处理转运</param>
-        /// <param name="plan">计划</param>
         private bool TryCreateWftTranPlan(string[] lines, int anchorOriginalState, string anchorEvent, string annealFnEvent, int annealFnOriginalState, HashSet<string> consumedTransfers, out WftTranPlan? plan)
         {
             plan = null;
@@ -1142,28 +1054,12 @@ namespace WindowBusiness.Model.AIModel.Services
             return true;
         }
 
-        /// <summary>
-        /// 尝试查找退火完成阶段用于退火等待转运锚点
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="anchorIndex">锚点索引</param>
-        /// <param name="anchorFnIndex">锚点完成阶段索引</param>
-        /// <param name="annealFnEvent">退火完成阶段事件</param>
-        /// <param name="annealFnOriginalState">退火完成阶段原始状态</param>
         private static bool TryFindAnnealFnForWftTranAnchor(string[] lines, int anchorIndex, int anchorFnIndex, out string annealFnEvent, out int annealFnOriginalState)
         {
             return TryFindAnnealFnInsideScope(lines, anchorIndex + 1, anchorFnIndex, out annealFnEvent, out annealFnOriginalState)
                 || TryFindAnnealFnBeforeAnchorInZeroTimeWindow(lines, anchorIndex, out annealFnEvent, out annealFnOriginalState);
         }
 
-        /// <summary>
-        /// 尝试查找退火完成阶段内部作用域
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="annealFnEvent">退火完成阶段事件</param>
-        /// <param name="annealFnOriginalState">退火完成阶段原始状态</param>
         private static bool TryFindAnnealFnInsideScope(string[] lines, int startIndex, int endIndex, out string annealFnEvent, out int annealFnOriginalState)
         {
             for (int index = startIndex; index < endIndex; index++)
@@ -1181,13 +1077,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找退火完成阶段之前锚点内部零点时间窗口
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="anchorIndex">锚点索引</param>
-        /// <param name="annealFnEvent">退火完成阶段事件</param>
-        /// <param name="annealFnOriginalState">退火完成阶段原始状态</param>
         private static bool TryFindAnnealFnBeforeAnchorInZeroTimeWindow(string[] lines, int anchorIndex, out string annealFnEvent, out int annealFnOriginalState)
         {
             for (int index = anchorIndex - 1; index >= 0; index--)
@@ -1217,11 +1106,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 查找下一项有效事件索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
         private static int FindNextEffectiveEventIndex(string[] lines, int startIndex)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -1237,33 +1121,17 @@ namespace WindowBusiness.Model.AIModel.Services
             return -1;
         }
 
-        /// <summary>
-        /// 获取退火来源来源完成阶段
-        /// </summary>
-        /// <param name="annealFnEvent">退火完成阶段事件</param>
         private static string GetAnnealSourceFromFn(string annealFnEvent)
         {
             var match = Regex.Match(annealFnEvent, @"^Anneal_in_(Anneal_Z_\d+_L_\d+_P_\d+)_fn$", RegexOptions.IgnoreCase);
             return match.Success ? match.Groups[1].Value : string.Empty;
         }
 
-        /// <summary>
-        /// 判断是否匹配退火转运启动
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="annealSource">退火来源</param>
         private static bool IsMatchingAnnealTransferStart(string eventName, string annealSource)
         {
             return Regex.IsMatch(eventName, $@"^Transfer_Glass_from_{Regex.Escape(annealSource)}_to_.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 尝试查找事件之后
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="targetEvent">目标事件</param>
-        /// <param name="originalState">原始状态</param>
         private static bool TryFindEventAfter(string[] lines, int startIndex, string targetEvent, out int originalState)
         {
             for (int index = startIndex; index < lines.Length; index++)
@@ -1279,12 +1147,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 绑定退火等待转运计划状态转换状态
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="plans">计划</param>
-        /// <param name="transitions">状态转换</param>
         private static void BindWftTranPlanTransitionStates(string[] lines, List<WftTranPlan> plans, List<StateTransition> transitions)
         {
             foreach (var plan in plans)
@@ -1296,12 +1158,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 绑定真空干燥转运计划状态转换状态
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="plans">计划</param>
-        /// <param name="transitions">状态转换</param>
         private static void BindVcdTransPlanTransitionStates(string[] lines, List<VcdTransPlan> plans, List<StateTransition> transitions)
         {
             foreach (var plan in plans)
@@ -1313,12 +1169,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 绑定涂膜退火计时器计划状态转换状态
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="plans">计划</param>
-        /// <param name="transitions">状态转换</param>
         private static void BindCoatAnnealTimerPlanTransitionStates(string[] lines, List<CoatAnnealTimerPlan> plans, List<StateTransition> transitions)
         {
             foreach (var plan in plans)
@@ -1329,13 +1179,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 解析状态转换状态按原始出现次数
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="transitions">状态转换</param>
-        /// <param name="originalState">原始状态</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private static int ResolveTransitionStateByOriginalOccurrence(string[] lines, List<StateTransition> transitions, int originalState, string eventName)
         {
             if (originalState <= 0 || string.IsNullOrWhiteSpace(eventName))
@@ -1343,49 +1186,11 @@ namespace WindowBusiness.Model.AIModel.Services
                 return 0;
             }
 
-            int originalOccurrence = 0;
-            foreach (var line in lines)
-            {
-                if (!TryGetEventName(line, out var lineEventName)
-                    || !string.Equals(lineEventName, eventName, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                originalOccurrence++;
-                if (TryGetCurrentState(line, out var currentState) && currentState == originalState)
-                {
-                    break;
-                }
-            }
-
-            if (originalOccurrence <= 0)
-            {
-                return 0;
-            }
-
-            int transitionOccurrence = 0;
-            foreach (var transition in transitions)
-            {
-                if (!string.Equals(transition.Event, eventName, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                transitionOccurrence++;
-                if (transitionOccurrence == originalOccurrence)
-                {
-                    return transition.CurrentState;
-                }
-            }
-
-            return 0;
+            var matches = transitions.Where(transition => transition.OriginalState == originalState
+                && string.Equals(transition.Event, eventName, StringComparison.OrdinalIgnoreCase)).ToList();
+            return matches.Count == 1 ? matches[0].CurrentState : 0;
         }
 
-        /// <summary>
-        /// 判断是否退火等待转运锚点事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWftTranAnchorEvent(string eventName)
         {
             return IsAspStartEvent(eventName)
@@ -1394,10 +1199,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Drop_tips$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否真空干燥转运锚点事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsVcdTransAnchorEvent(string eventName)
         {
             return IsAspStartEvent(eventName)
@@ -1406,28 +1207,16 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Drop_tips$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否真空干燥完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsVcdFnEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^VCD_\d+_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否转运来源真空干燥启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsTransferFromVcdStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Transfer_Glass_from_VCD_.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否真空干燥转运零点时间事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsVcdTransZeroTimeEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^AirPurge_\d+_fn$", RegexOptions.IgnoreCase)
@@ -1441,10 +1230,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Transfer_Glass_.*_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否退火等待转运零点时间事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWftTranZeroTimeEvent(string eventName)
         {
             return IsVcdTransZeroTimeEvent(eventName)
@@ -1452,10 +1237,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Transfer_Glass_.*_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否退火等待转运锚点之前零点时间事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWftTranAnchorBeforeZeroTimeEvent(string eventName)
         {
             return IsAnnealWaitFnEvent(eventName)
@@ -1469,31 +1250,16 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Drop_tips_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否吸液启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsAspStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Pip_.*Asp.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否分液启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsDispStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Pip_.*Disp.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 处理流程状态转换行
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
         private void ProcessTransitionLine(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model)
         {
             var trimmedLine = lines[lineIndex].Trim();
@@ -1542,18 +1308,10 @@ namespace WindowBusiness.Model.AIModel.Services
             }
             else if (ShouldKeepEvent(eventName) || ShouldKeepNestedAsyncFnEvent(lines, lineIndex, eventName))
             {
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
             }
         }
 
-        /// <summary>
-        /// 尝试处理流程退火启动事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool TryProcessAnnealStartEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName)
         {
             if (!IsAnnealTimerStartEvent(eventName))
@@ -1561,7 +1319,7 @@ namespace WindowBusiness.Model.AIModel.Services
                 return false;
             }
 
-            AddTransition(model, ref transitionIndex, eventName);
+            AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
 
             int timeCount = 0;
             for (int index = lineIndex + 1; index < lines.Length; index++)
@@ -1589,14 +1347,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return true;
         }
 
-        /// <summary>
-        /// 尝试处理流程气体吹扫事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private bool TryProcessAirPurgeEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName)
         {
             if (!Regex.IsMatch(eventName, @"^AirPurge_\d+$", RegexOptions.IgnoreCase)
@@ -1605,7 +1355,7 @@ namespace WindowBusiness.Model.AIModel.Services
                 return false;
             }
 
-            var effectiveEvents = new List<string>();
+            var effectiveEvents = new List<(string Event, int OriginalState)>();
 
             for (int index = lineIndex + 1; index < matchingFnIndex; index++)
             {
@@ -1617,35 +1367,27 @@ namespace WindowBusiness.Model.AIModel.Services
 
                 if (ShouldKeepEvent(innerEventName) || ShouldKeepNestedAsyncFnEvent(lines, index, innerEventName))
                 {
-                    effectiveEvents.Add(innerEventName);
+                    effectiveEvents.Add((innerEventName, TryGetCurrentState(lines[index], out var originalState) ? originalState : 0));
                 }
             }
 
-            if (!effectiveEvents.Any(IsAnnealWaitFnEvent))
+            if (!effectiveEvents.Any(x => IsAnnealWaitFnEvent(x.Event)))
             {
                 return false;
             }
 
-            AddTransition(model, ref transitionIndex, eventName);
+            AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
 
             foreach (var effectiveEvent in effectiveEvents)
             {
-                AddTransition(model, ref transitionIndex, effectiveEvent);
+                AddTransition(model, ref transitionIndex, effectiveEvent.Event, effectiveEvent.OriginalState);
             }
 
-            AddTransition(model, ref transitionIndex, eventName + "_fn");
+            AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[matchingFnIndex]);
             lineIndex = matchingFnIndex;
             return true;
         }
 
-        /// <summary>
-        /// 处理流程转运事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private void ProcessTransferEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName)
         {
             int matchingFnIndex = FindMatchingFnIndex(lines, lineIndex, eventName);
@@ -1655,27 +1397,21 @@ namespace WindowBusiness.Model.AIModel.Services
             {
                 if (TryGetEventName(lines[completionIndex], out var completionEvent))
                 {
-                    AddTransition(model, ref transitionIndex, completionEvent);
+                    AddOriginalTransition(model, ref transitionIndex, completionEvent, lines[completionIndex]);
                 }
             }
 
-            AddTransition(model, ref transitionIndex, eventName);
+            AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
             AddPairedInnerEvents(lines, lineIndex + 1, matchingFnIndex, ref transitionIndex, model, carryInCompletionIndices);
 
             if (ShouldAppendNestedAsyncWaitEvent(lines, lineIndex, eventName))
             {
-                AddTransition(model, ref transitionIndex, eventName + "_fn");
+                AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[matchingFnIndex]);
             }
 
             lineIndex = matchingFnIndex;
         }
 
-        /// <summary>
-        /// 查找搬运内部移液完成索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="transferStartIndex">转运启动索引</param>
-        /// <param name="transferFnIndex">转运完成阶段索引</param>
         private HashSet<int> FindCarryInPipsCompletionIndices(string[] lines, int transferStartIndex, int transferFnIndex)
         {
             var result = new HashSet<int>();
@@ -1697,12 +1433,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return result;
         }
 
-        /// <summary>
-        /// 判断是否移液启动内部已完成先前转运
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="pipsStartIndex">移液启动索引</param>
-        /// <param name="currentTransferStartIndex">当前转运启动索引</param>
         private static bool IsPipsStartInsideCompletedPriorTransfer(string[] lines, int pipsStartIndex, int currentTransferStartIndex)
         {
             for (int index = pipsStartIndex - 1; index >= 0; index--)
@@ -1724,49 +1454,26 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 处理流程释放吸头事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private void ProcessDropTipsEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName)
         {
             ProcessPairedEvent(lines, ref lineIndex, ref transitionIndex, model, eventName);
         }
 
-        /// <summary>
-        /// 处理流程成对事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="appendMatchingFnEvent">追加匹配完成阶段事件</param>
         private void ProcessPairedEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName, bool appendMatchingFnEvent = false)
         {
-            AddTransition(model, ref transitionIndex, eventName);
+            AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
 
             int matchingFnIndex = FindMatchingFnIndex(lines, lineIndex, eventName);
             AddPairedInnerEvents(lines, lineIndex + 1, matchingFnIndex, ref transitionIndex, model);
 
             if (appendMatchingFnEvent)
             {
-                AddTransition(model, ref transitionIndex, eventName + "_fn");
+                AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[matchingFnIndex]);
             }
 
             lineIndex = matchingFnIndex;
         }
 
-        /// <summary>
-        /// 查找匹配完成阶段索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private static int FindMatchingFnIndex(string[] lines, int startIndex, string eventName)
         {
             string matchingFnEventName = eventName + "_fn";
@@ -1782,20 +1489,11 @@ namespace WindowBusiness.Model.AIModel.Services
             throw new InvalidDataException($"未找到与 {eventName} 对应的结束事件 {matchingFnEventName}");
         }
 
-        /// <summary>
-        /// 添加成对内部事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="excludedIndices">排除索引</param>
         private void AddPairedInnerEvents(string[] lines, int startIndex, int endIndex, ref int transitionIndex, SchedulingModel model, HashSet<int>? excludedIndices = null)
         {
-            var timeEvents = new List<string>();
-            var effectiveEvents = new List<string>();
-            var deferredScopeCompletionEvents = new List<string>();
+            var timeEvents = new List<(string Event, int OriginalState)>();
+            var effectiveEvents = new List<(string Event, int OriginalState)>();
+            var deferredScopeCompletionEvents = new List<(string Event, int OriginalState)>();
 
             for (int index = startIndex; index < endIndex; index++)
             {
@@ -1806,7 +1504,7 @@ namespace WindowBusiness.Model.AIModel.Services
 
                 if (innerEventName.Contains("Time_1_second"))
                 {
-                    timeEvents.Add(innerEventName);
+                    timeEvents.Add((innerEventName, TryGetCurrentState(lines[index], out var originalState) ? originalState : 0));
                     continue;
                 }
 
@@ -1817,92 +1515,63 @@ namespace WindowBusiness.Model.AIModel.Services
 
                 if (IsCoatOrVcdFnEvent(innerEventName))
                 {
-                    deferredScopeCompletionEvents.Add(innerEventName);
+                    deferredScopeCompletionEvents.Add((innerEventName, TryGetCurrentState(lines[index], out var originalState) ? originalState : 0));
                     continue;
                 }
 
                 if (ShouldKeepEvent(innerEventName) || ShouldKeepNestedAsyncFnEvent(lines, index, innerEventName))
                 {
-                    effectiveEvents.Add(innerEventName);
+                    effectiveEvents.Add((innerEventName, TryGetCurrentState(lines[index], out var originalState) ? originalState : 0));
                 }
             }
 
-            var eventsToAdd = effectiveEvents.Count > 0 ? new List<string>(effectiveEvents) : new List<string>(timeEvents);
+            var eventsToAdd = effectiveEvents.Count > 0 ? new List<(string Event, int OriginalState)>(effectiveEvents) : new List<(string Event, int OriginalState)>(timeEvents);
             eventsToAdd.AddRange(deferredScopeCompletionEvents);
 
-            foreach (var eventName in eventsToAdd)
+            foreach (var transition in eventsToAdd)
             {
                 transitionIndex++;
                 model.Transitions.Add(new StateTransition
                 {
                     CurrentState = transitionIndex,
-                    Event = eventName,
+                    Event = transition.Event,
+                    OriginalState = transition.OriginalState,
                     NextState = transitionIndex + 1
                 });
             }
         }
 
-        /// <summary>
-        /// 判断是否涂膜或真空干燥完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsCoatOrVcdFnEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Coat_\d+_fn$", RegexOptions.IgnoreCase)
                 || Regex.IsMatch(eventName, @"^VCD_\d+_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否退火等待完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsAnnealWaitFnEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Anneal_in_Anneal_Z_\d+_L_\d+_P_\d+_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否退火计时器启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsAnnealTimerStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Anneal_in_Anneal_Z_\d+_L_\d+_P_\d+$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否转运启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsTransferStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Transfer_(Glass|Carrier)_.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否移液启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsPipsStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Pips_.*Get.*tips$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否移液完成事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsPipsCompletionEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Get_tips(_II)?_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 尝试获取移液完成计划按完成阶段行
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="fnLineIndex">完成阶段行索引</param>
-        /// <param name="plan">计划</param>
         private bool TryGetPipsCompletionPlanByFnLine(string[] lines, int fnLineIndex, out PipsCompletionPlan plan)
         {
             plan = null;
@@ -1917,12 +1586,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return plan != null;
         }
 
-        /// <summary>
-        /// 尝试查找行索引按原始状态
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="originalState">原始状态</param>
-        /// <param name="lineIndex">行索引</param>
         private static bool TryFindLineIndexByOriginalState(string[] lines, int originalState, out int lineIndex)
         {
             for (int index = 0; index < lines.Length; index++)
@@ -1938,11 +1601,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试获取事件名称
-        /// </summary>
-        /// <param name="line">行</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool TryGetEventName(string line, out string eventName)
         {
             var parts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1956,11 +1614,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return true;
         }
 
-        /// <summary>
-        /// 尝试获取当前状态
-        /// </summary>
-        /// <param name="line">行</param>
-        /// <param name="currentState">当前状态</param>
         private static bool TryGetCurrentState(string line, out int currentState)
         {
             var parts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1973,27 +1626,24 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 添加状态转换
-        /// </summary>
-        /// <param name="model">模型</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        private static void AddTransition(SchedulingModel model, ref int transitionIndex, string eventName)
+        private static void AddTransition(SchedulingModel model, ref int transitionIndex, string eventName, int originalState = 0)
         {
             transitionIndex++;
             model.Transitions.Add(new StateTransition
             {
                 CurrentState = transitionIndex,
                 Event = eventName,
+                OriginalState = originalState,
                 NextState = transitionIndex + 1
             });
         }
 
-        /// <summary>
-        /// 是否需要保持事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
+        private static void AddOriginalTransition(SchedulingModel model, ref int transitionIndex, string eventName, string originalLine)
+        {
+            var originalState = TryGetCurrentState(originalLine, out var currentState) ? currentState : 0;
+            AddTransition(model, ref transitionIndex, eventName, originalState);
+        }
+
         private static bool ShouldKeepEvent(string eventName)
         {
             return !eventName.Contains("fn")
@@ -2003,12 +1653,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Film_fn$");
         }
 
-        /// <summary>
-        /// 是否需要追加嵌套异步等待事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="eventLineIndex">事件行索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private bool ShouldAppendNestedAsyncWaitEvent(string[] lines, int eventLineIndex, string eventName)
         {
             if (!IsAsyncEventWithWait(eventName))
@@ -2037,12 +1681,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 是否需要保持嵌套异步完成阶段事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="fnLineIndex">完成阶段行索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private bool ShouldKeepNestedAsyncFnEvent(string[] lines, int fnLineIndex, string eventName)
         {
             if (!TryGetAsyncWaitTypeByFnEvent(eventName, out var asyncType))
@@ -2071,11 +1709,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 || IsNestedInsideTransferScope(lines, startIndex);
         }
 
-        /// <summary>
-        /// 判断是否嵌套内部转运作用域
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="eventLineIndex">事件行索引</param>
         private static bool IsNestedInsideTransferScope(string[] lines, int eventLineIndex)
         {
             for (int index = eventLineIndex - 1; index >= 0; index--)
@@ -2096,10 +1729,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 判断是否潜在外部事件启动
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsPotentialOuterEventStart(string eventName)
         {
             return !eventName.Contains("fn")
@@ -2107,19 +1736,11 @@ namespace WindowBusiness.Model.AIModel.Services
                 && !Regex.IsMatch(eventName, @"^Transfer_.*$");
         }
 
-        /// <summary>
-        /// 判断是否异步事件包含等待
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsAsyncEventWithWait(string eventName)
         {
             return GetAsyncWaitTypeByStartEvent(eventName) != null;
         }
 
-        /// <summary>
-        /// 判断是否涂膜真空干燥退火作用域
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsCoatVcdAnnealScope(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Coat_\d+$")
@@ -2127,23 +1748,12 @@ namespace WindowBusiness.Model.AIModel.Services
                 || Regex.IsMatch(eventName, @"^Anneal_in_Anneal_Z_\d+_L_\d+_P_\d+$");
         }
 
-        /// <summary>
-        /// 判断是否涂膜结束事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsCoatEndEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Coat_\d+_fn$", RegexOptions.IgnoreCase)
                 || Regex.IsMatch(eventName, @"^VCD_\d+_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 尝试查找匹配完成阶段索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="matchingFnIndex">匹配完成阶段索引</param>
         private static bool TryFindMatchingFnIndex(string[] lines, int startIndex, string eventName, out int matchingFnIndex)
         {
             string matchingFnEventName = eventName + "_fn";
@@ -2161,13 +1771,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找外部作用域完成阶段索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="matchingFnIndex">匹配完成阶段索引</param>
         private bool TryFindOuterScopeFnIndex(string[] lines, int startIndex, string eventName, out int matchingFnIndex)
         {
             if (TryFindMatchingFnIndex(lines, startIndex, eventName, out matchingFnIndex))
@@ -2215,20 +1818,11 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 获取异步等待类型按启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static string? GetAsyncWaitTypeByStartEvent(string eventName)
         {
             return TryGetAsyncWaitTypeByStartEvent(eventName, out var asyncType) ? asyncType : null;
         }
 
-        /// <summary>
-        /// 尝试获取异步等待类型按启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="asyncType">异步类型</param>
         private static bool TryGetAsyncWaitTypeByStartEvent(string eventName, out string asyncType)
         {
             asyncType = string.Empty;
@@ -2245,11 +1839,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return !string.IsNullOrEmpty(asyncType);
         }
 
-        /// <summary>
-        /// 尝试获取异步等待类型按完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="asyncType">异步类型</param>
         private static bool TryGetAsyncWaitTypeByFnEvent(string eventName, out string asyncType)
         {
             asyncType = string.Empty;
@@ -2301,12 +1890,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 是否异步启动匹配完成阶段事件
-        /// </summary>
-        /// <param name="startEventName">启动事件名称</param>
-        /// <param name="asyncType">异步类型</param>
-        /// <param name="fnEventName">完成阶段事件名称</param>
         private static bool DoesAsyncStartMatchFnEvent(string startEventName, string asyncType, string fnEventName)
         {
             return asyncType switch
@@ -2327,25 +1910,11 @@ namespace WindowBusiness.Model.AIModel.Services
             };
         }
 
-        /// <summary>
-        /// 是否移液启动匹配完成阶段事件
-        /// </summary>
-        /// <param name="startEventName">启动事件名称</param>
-        /// <param name="fnEventName">完成阶段事件名称</param>
         private static bool DoesPipsStartMatchFnEvent(string startEventName, string fnEventName)
         {
             return IsPipsStartEvent(startEventName) && IsPipsCompletionEvent(fnEventName);
         }
 
-        /// <summary>
-        /// 尝试查找匹配异步启动索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="fnLineIndex">完成阶段行索引</param>
-        /// <param name="asyncType">异步类型</param>
-        /// <param name="fnEventName">完成阶段事件名称</param>
-        /// <param name="matchingStartIndex">匹配启动索引</param>
-        /// <param name="matchingStartEvent">匹配启动事件</param>
         private static bool TryFindMatchingAsyncStartIndex(string[] lines, int fnLineIndex, string asyncType, string fnEventName, out int matchingStartIndex, out string matchingStartEvent)
         {
             for (int index = fnLineIndex - 1; index >= 0; index--)
@@ -2373,17 +1942,9 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 处理流程涂膜事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private void ProcessCoatEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model, string eventName)
         {
-            AddTransition(model, ref transitionIndex, eventName);
+            AddOriginalTransition(model, ref transitionIndex, eventName, lines[lineIndex]);
 
             var wftTranPlan = FindCoatWftTranPlan(model.WftTranPlans, lines, lineIndex, eventName);
             if (!TryFindMatchingFnIndex(lines, lineIndex, eventName, out var matchingFnIndex))
@@ -2401,19 +1962,12 @@ namespace WindowBusiness.Model.AIModel.Services
             }
 
             AddCoatScopedInnerEvents(lines, lineIndex + 1, matchingFnIndex, ref transitionIndex, model, wftTranPlan);
-            AddTransition(model, ref transitionIndex, eventName + "_fn");
+            AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[matchingFnIndex]);
 
             lineIndex = matchingFnIndex;
             TryAppendAdjacentVcdTransferFnAfterScope(lines, ref lineIndex, ref transitionIndex, model);
         }
 
-        /// <summary>
-        /// 尝试追加相邻真空干燥转运完成阶段之后作用域
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
         private static void TryAppendAdjacentVcdTransferFnAfterScope(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model)
         {
             for (int index = lineIndex + 1; index < lines.Length; index++)
@@ -2430,7 +1984,7 @@ namespace WindowBusiness.Model.AIModel.Services
 
                 if (IsTransferFromVcdFnEvent(eventName))
                 {
-                    AddTransition(model, ref transitionIndex, eventName);
+                    AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
                     lineIndex = index;
                 }
 
@@ -2438,13 +1992,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 添加首项等待时间之前下一项有效事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="lineIndex">行索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
         private static void AddFirstWaitTimeBeforeNextEffectiveEvent(string[] lines, ref int lineIndex, ref int transitionIndex, SchedulingModel model)
         {
             int waitTime = 0;
@@ -2478,13 +2025,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 查找涂膜退火等待转运计划
-        /// </summary>
-        /// <param name="plans">计划</param>
-        /// <param name="lines">行</param>
-        /// <param name="coatLineIndex">涂膜行索引</param>
-        /// <param name="coatEvent">涂膜事件</param>
         private static WftTranPlan? FindCoatWftTranPlan(List<WftTranPlan> plans, string[] lines, int coatLineIndex, string coatEvent)
         {
             if (!TryGetCurrentState(lines[coatLineIndex], out var coatOriginalState))
@@ -2497,15 +2037,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 && string.Equals(x.AnchorEvent, coatEvent, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>
-        /// 添加涂膜作用域内部事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="wftTranPlan">退火等待转运计划</param>
         private void AddCoatScopedInnerEvents(string[] lines, int startIndex, int endIndex, ref int transitionIndex, SchedulingModel model, WftTranPlan? wftTranPlan)
         {
             int pendingTimeCount = 0;
@@ -2542,7 +2073,7 @@ namespace WindowBusiness.Model.AIModel.Services
                 if (ShouldKeepEvent(innerEventName) || ShouldKeepNestedAsyncFnEvent(lines, index, innerEventName))
                 {
                     AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                    AddTransition(model, ref transitionIndex, innerEventName);
+                    AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
                     continue;
                 }
 
@@ -2550,13 +2081,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 判断是否退火等待转运转运完成阶段事件位置行
-        /// </summary>
-        /// <param name="plans">计划</param>
-        /// <param name="lines">行</param>
-        /// <param name="index">索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWftTranTransferFnEventAtLine(IEnumerable<WftTranPlan> plans, string[] lines, int index, string eventName)
         {
             if (!TryGetCurrentState(lines[index], out var currentState))
@@ -2568,13 +2092,6 @@ namespace WindowBusiness.Model.AIModel.Services
                 && string.Equals(x.TransferFnEvent, eventName, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>
-        /// 判断是否涂膜退火等待转运已处理事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="index">索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="wftTranPlan">退火等待转运计划</param>
         private static bool IsCoatWftTranConsumedEvent(string[] lines, int index, string eventName, WftTranPlan? wftTranPlan)
         {
             if (wftTranPlan == null || !TryGetCurrentState(lines[index], out var currentState))
@@ -2586,23 +2103,12 @@ namespace WindowBusiness.Model.AIModel.Services
                 || (currentState == wftTranPlan.TransferOriginalState && string.Equals(eventName, wftTranPlan.TransferEvent, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>
-        /// 尝试添加涂膜嵌套作用域事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="index">索引</param>
-        /// <param name="scopeEndIndex">作用域结束索引</param>
-        /// <param name="pendingTimeCount">待处理时间数量</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="wftTranPlan">退火等待转运计划</param>
         private bool TryAddCoatNestedScopedEvent(string[] lines, ref int index, int scopeEndIndex, ref int pendingTimeCount, ref int transitionIndex, SchedulingModel model, string eventName, WftTranPlan? wftTranPlan)
         {
             if (Regex.IsMatch(eventName, @"^Transfer_.*(?<!_fn)$", RegexOptions.IgnoreCase))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
                 if (TryFindMatchingFnIndexBefore(lines, index, scopeEndIndex, eventName, out var transferFnIndex))
                 {
@@ -2610,7 +2116,7 @@ namespace WindowBusiness.Model.AIModel.Services
 
                     if (ShouldAppendNestedAsyncWaitEvent(lines, index, eventName))
                     {
-                        AddTransition(model, ref transitionIndex, eventName + "_fn");
+                        AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[transferFnIndex]);
                     }
 
                     index = transferFnIndex;
@@ -2622,7 +2128,7 @@ namespace WindowBusiness.Model.AIModel.Services
             if (Regex.IsMatch(eventName, @"^AirPurge_\d+$", RegexOptions.IgnoreCase))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
                 if (TryFindMatchingFnIndexBefore(lines, index, scopeEndIndex, eventName, out var airPurgeFnIndex))
                 {
@@ -2630,7 +2136,7 @@ namespace WindowBusiness.Model.AIModel.Services
 
                     if (ShouldAppendNestedAsyncWaitEvent(lines, index, eventName))
                     {
-                        AddTransition(model, ref transitionIndex, eventName + "_fn");
+                        AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[airPurgeFnIndex]);
                     }
 
                     index = airPurgeFnIndex;
@@ -2639,16 +2145,28 @@ namespace WindowBusiness.Model.AIModel.Services
                 return true;
             }
 
-            if (eventName.StartsWith("Drop", StringComparison.OrdinalIgnoreCase))
+            if (eventName.StartsWith("Drop", StringComparison.OrdinalIgnoreCase)
+                && !eventName.EndsWith("_fn", StringComparison.OrdinalIgnoreCase))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
                 if (TryFindMatchingFnIndexBefore(lines, index, scopeEndIndex, eventName, out var dropFnIndex))
                 {
+                    // Drop 的区间可能与旋涂交叉，不能随游标跳转丢弃独立的旋涂事件。
+                    for (int innerIndex = index + 1; innerIndex < dropFnIndex; innerIndex++)
+                    {
+                        if (TryGetEventName(lines[innerIndex], out var innerEventName)
+                            && (IsCoatStartEvent(innerEventName)
+                                || Regex.IsMatch(innerEventName, @"^Coat_\d+_fn$", RegexOptions.IgnoreCase)))
+                        {
+                            AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[innerIndex]);
+                        }
+                    }
+
                     if (ShouldAppendNestedAsyncWaitEvent(lines, index, eventName))
                     {
-                        AddTransition(model, ref transitionIndex, eventName + "_fn");
+                        AddOriginalTransition(model, ref transitionIndex, eventName + "_fn", lines[dropFnIndex]);
                     }
 
                     index = dropFnIndex;
@@ -2660,7 +2178,7 @@ namespace WindowBusiness.Model.AIModel.Services
             if (string.Equals(eventName, "Film", StringComparison.OrdinalIgnoreCase))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
                 if (TryFindMatchingFnIndexBefore(lines, index, scopeEndIndex, eventName, out var filmFnIndex))
                 {
@@ -2674,9 +2192,9 @@ namespace WindowBusiness.Model.AIModel.Services
             if (IsAspStartEvent(eventName))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
-                if (TryFindLiquidAspFnIndex(lines, index, out var aspFnIndex))
+                if (TryFindLiquidAspFnIndex(lines, index, scopeEndIndex, out var aspFnIndex))
                 {
                     AddInternalTimeAndWftTranEvents(lines, index + 1, aspFnIndex, ref transitionIndex, model, wftTranPlan);
                     index = aspFnIndex;
@@ -2688,9 +2206,9 @@ namespace WindowBusiness.Model.AIModel.Services
             if (IsDispStartEvent(eventName))
             {
                 AddPendingWaitTimeIfNeeded(model, ref transitionIndex, ref pendingTimeCount);
-                AddTransition(model, ref transitionIndex, eventName);
+                AddOriginalTransition(model, ref transitionIndex, eventName, lines[index]);
 
-                if (TryFindMatchingFnIndex(lines, index, eventName, out var dispFnIndex))
+                if (TryFindMatchingFnIndexBefore(lines, index, scopeEndIndex, eventName, out var dispFnIndex))
                 {
                     AddInternalTimeAndWftTranEvents(lines, index + 1, dispFnIndex, ref transitionIndex, model, wftTranPlan);
                     index = dispFnIndex;
@@ -2702,15 +2220,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 添加嵌套作用域内部事件包含时间屏障
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="skipTimeBeforeFirstPips">跳过时间之前首项移液</param>
         private void AddNestedScopedInnerEventsWithTimeBarrier(string[] lines, int startIndex, int endIndex, ref int transitionIndex, SchedulingModel model, bool skipTimeBeforeFirstPips = false)
         {
             var pendingTimeEvents = 0;
@@ -2731,7 +2240,7 @@ namespace WindowBusiness.Model.AIModel.Services
                         continue;
                     }
 
-                    AddTransition(model, ref transitionIndex, innerEventName);
+                    AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
                     continue;
                 }
 
@@ -2758,7 +2267,7 @@ namespace WindowBusiness.Model.AIModel.Services
                     AddPendingTimeEvents(model, ref transitionIndex, ref pendingTimeEvents);
                 }
 
-                AddTransition(model, ref transitionIndex, innerEventName);
+                AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
 
                 if (isPipsStartEvent)
                 {
@@ -2770,14 +2279,6 @@ namespace WindowBusiness.Model.AIModel.Services
             AddPendingTimeEvents(model, ref transitionIndex, ref pendingTimeEvents);
         }
 
-        /// <summary>
-        /// 添加内部时间事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
         private static void AddInternalTimeEvents(string[] lines, int startIndex, int endIndex, ref int transitionIndex, SchedulingModel model)
         {
             for (int index = startIndex; index < endIndex; index++)
@@ -2785,20 +2286,11 @@ namespace WindowBusiness.Model.AIModel.Services
                 if (TryGetEventName(lines[index], out var innerEventName)
                     && innerEventName.Contains("Time_1_second"))
                 {
-                    AddTransition(model, ref transitionIndex, innerEventName);
+                    AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
                 }
             }
         }
 
-        /// <summary>
-        /// 添加内部时间与退火等待转运事件
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="model">模型</param>
-        /// <param name="wftTranPlan">退火等待转运计划</param>
         private static void AddInternalTimeAndWftTranEvents(string[] lines, int startIndex, int endIndex, ref int transitionIndex, SchedulingModel model, WftTranPlan? wftTranPlan)
         {
             var skipTimeAfterSpecialTransferFn = false;
@@ -2820,71 +2312,47 @@ namespace WindowBusiness.Model.AIModel.Services
                 {
                     if (!skipTimeAfterSpecialTransferFn)
                     {
-                        AddTransition(model, ref transitionIndex, innerEventName);
+                        AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
                     }
 
                     continue;
                 }
 
                 if (IsWftTranInnerEvent(innerEventName)
-                    || IsAnnealTimerStartEvent(innerEventName))
+                    || IsAnnealTimerStartEvent(innerEventName)
+                    || IsCoatStartEvent(innerEventName)
+                    || Regex.IsMatch(innerEventName, @"^Coat_\d+_fn$", RegexOptions.IgnoreCase))
                 {
-                    AddTransition(model, ref transitionIndex, innerEventName);
+                    AddOriginalTransition(model, ref transitionIndex, innerEventName, lines[index]);
                 }
             }
         }
 
-        /// <summary>
-        /// 判断是否退火等待转运内部事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsWftTranInnerEvent(string eventName)
         {
             return IsAnnealWaitFnEvent(eventName) || IsTransferFromAnnealStartEvent(eventName);
         }
 
-        /// <summary>
-        /// 判断是否转运来源退火启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsTransferFromAnnealStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Transfer_Glass_from_Anneal_.*(?<!_fn)$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否转运来源退火完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsTransferFromAnnealFnEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Transfer_Glass_from_Anneal_.*_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否涂膜启动事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsCoatStartEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Coat_\d+$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 判断是否转运来源真空干燥完成阶段事件
-        /// </summary>
-        /// <param name="eventName">待执行的事件名称</param>
         private static bool IsTransferFromVcdFnEvent(string eventName)
         {
             return Regex.IsMatch(eventName, @"^Transfer_Glass_from_VCD_.*_fn$", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>
-        /// 添加待处理时间事件
-        /// </summary>
-        /// <param name="model">模型</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="pendingTimeEvents">待处理时间事件</param>
         private static void AddPendingTimeEvents(SchedulingModel model, ref int transitionIndex, ref int pendingTimeEvents)
         {
             while (pendingTimeEvents > 0)
@@ -2894,14 +2362,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
         }
 
-        /// <summary>
-        /// 尝试查找匹配完成阶段索引之前
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="endIndex">结束索引</param>
-        /// <param name="eventName">待执行的事件名称</param>
-        /// <param name="matchingFnIndex">匹配完成阶段索引</param>
         private static bool TryFindMatchingFnIndexBefore(string[] lines, int startIndex, int endIndex, string eventName, out int matchingFnIndex)
         {
             var expectedFnEvent = eventName + "_fn";
@@ -2919,15 +2379,9 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 尝试查找液体吸液完成阶段索引
-        /// </summary>
-        /// <param name="lines">行</param>
-        /// <param name="startIndex">启动索引</param>
-        /// <param name="matchingFnIndex">匹配完成阶段索引</param>
-        private static bool TryFindLiquidAspFnIndex(string[] lines, int startIndex, out int matchingFnIndex)
+        private static bool TryFindLiquidAspFnIndex(string[] lines, int startIndex, int endIndex, out int matchingFnIndex)
         {
-            for (int index = startIndex + 1; index < lines.Length; index++)
+            for (int index = startIndex + 1; index < endIndex && index < lines.Length; index++)
             {
                 if (TryGetEventName(lines[index], out var innerEventName)
                     && string.Equals(innerEventName, "Liquid_Asp_fn", StringComparison.OrdinalIgnoreCase))
@@ -2941,12 +2395,6 @@ namespace WindowBusiness.Model.AIModel.Services
             return false;
         }
 
-        /// <summary>
-        /// 添加待处理等待时间条件所需
-        /// </summary>
-        /// <param name="model">模型</param>
-        /// <param name="transitionIndex">状态转换索引</param>
-        /// <param name="pendingTimeCount">待处理时间数量</param>
         private static void AddPendingWaitTimeIfNeeded(SchedulingModel model, ref int transitionIndex, ref int pendingTimeCount)
         {
             if (pendingTimeCount <= 0)
