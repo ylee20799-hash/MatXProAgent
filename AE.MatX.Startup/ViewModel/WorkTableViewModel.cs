@@ -53,17 +53,18 @@ namespace AE.MatX.Startup.ViewModel
             DoubleCommand = new DelegateCommand<MouseButtonEventArgs>(HandleDoubleClick);
             Toggle3DModeCommand = new DelegateCommand(() =>
             {
+                // The 3D worktable is optional. Load its large STL only when the user
+                // first requests 3D so a model import failure does not block 2D startup.
+                if (!Is3DMode && !_environmentInitialized && !Initialize_Environment())
+                {
+                    return;
+                }
+
                 Is3DMode = !Is3DMode;
 
             });
-            basePath = Path.Combine(Directory.GetCurrentDirectory(), "3D_Models");
-            List<string> modelsNames = new List<string>();
-            modelsNames.Add(MODEL_PATH1);
-            Model = new();
-            Model = Initialize_Environment(modelsNames);
-            R = new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1, 0, 0),
-                90), new Point3D(0, 0, 0));
-            joints[0].model.Transform = R;
+            basePath = Path.Combine(AppContext.BaseDirectory, "3D_Models");
+            Model = new Model3DGroup();
             DropFromSideCommand = new DelegateCommand<DropEventArgs>(LawareFromSideDrop);
             DropInWorkTableCommand = new DelegateCommand<DropEventArgs>(LawareInWorkTableDrop);
             SaveWorkTableCommand = new DelegateCommand(SaveWorkTable);
@@ -91,7 +92,8 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 保存关节
         /// </summary>
-        List<Joint> joints = null;
+        List<Joint> joints = new();
+        private bool _environmentInitialized;
 
         /// <summary>
         /// 保存切换关节
@@ -281,12 +283,108 @@ namespace AE.MatX.Startup.ViewModel
             {
                 Plates = JsonHelper.DeserializeObject<ObservableCollection<PlateModel>>(workTableData)
                         ?? new ObservableCollection<PlateModel>();
-                AppSession.Instance[0].PlateModels = workTableData.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
+                MoveThirdLaneLabware();
+                EnsureFiveSecondLaneSlots();
+                var currentLayout = JsonHelper.SerializeObject(Plates);
+                AppSession.Instance[0].PlateModels = currentLayout.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
             }
             catch (Exception ex)
             {
                 Plates = new ObservableCollection<PlateModel>();
             }
+        }
+
+        /// <summary>
+        /// Moves the three labware types from the removed third lane into their new slots.
+        /// Displaced slot contents remain in the serialized legacy collection.
+        /// </summary>
+        private void MoveThirdLaneLabware()
+        {
+            if (Plates.Count < 3)
+            {
+                return;
+            }
+
+            MoveLabware("200ul", Plates[0], 0);
+            MoveLabware("6-well Reagent Rack", Plates[1], 1);
+            MoveLabware("12-well Reagent Rack", Plates[1], 2);
+        }
+
+        /// <summary>
+        /// Keeps five second-lane slots after the Image station moves to the far-right lane.
+        /// </summary>
+        private void EnsureFiveSecondLaneSlots()
+        {
+            if (Plates.Count < 2)
+            {
+                return;
+            }
+
+            var secondLane = Plates[1].LabwareModels;
+            if (secondLane.Count < 5)
+            {
+                while (secondLane.Count < 5)
+                {
+                    secondLane.Add(new LabwareModel { Type = "Default", Position = secondLane.Count });
+                }
+                return;
+            }
+
+            if (secondLane.Count == 5)
+            {
+                return;
+            }
+
+            for (int i = secondLane.Count - 1; i >= 0; i--)
+            {
+                if (secondLane[i].Type != "Default")
+                {
+                    continue;
+                }
+
+                secondLane.RemoveAt(i);
+                for (int position = i; position < secondLane.Count; position++)
+                {
+                    secondLane[position].Position = position;
+                }
+                return;
+            }
+        }
+
+        private void MoveLabware(string type, PlateModel targetPlate, int targetPosition)
+        {
+            var sourcePlate = Plates[2];
+            if (targetPlate.LabwareModels.Count <= targetPosition)
+            {
+                return;
+            }
+
+            var currentTarget = targetPlate.LabwareModels[targetPosition];
+            if (currentTarget.Type == type)
+            {
+                return;
+            }
+
+            int sourcePosition = -1;
+            for (int i = 0; i < sourcePlate.LabwareModels.Count; i++)
+            {
+                if (sourcePlate.LabwareModels[i].Type == type)
+                {
+                    sourcePosition = i;
+                    break;
+                }
+            }
+
+            if (sourcePosition < 0)
+            {
+                return;
+            }
+
+            var movedLabware = sourcePlate.LabwareModels[sourcePosition];
+            sourcePlate.LabwareModels[sourcePosition] = currentTarget;
+            currentTarget.Position = sourcePosition;
+            targetPlate.LabwareModels[targetPosition] = movedLabware;
+            movedLabware.Position = targetPosition;
         }
 
         /// <summary>
@@ -384,41 +482,50 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 初始化环境
         /// </summary>
-        /// <param name="modelsNames">模型名称</param>
-        private Model3DGroup Initialize_Environment(List<string> modelsNames)
+        private bool Initialize_Environment()
         {
+            string fullName = Path.Combine(basePath, MODEL_PATH1);
             try
             {
                 ModelImporter import = new ModelImporter();
-                joints = new List<Joint>();
-                foreach (string modelName in modelsNames)
+                Model3DGroup link = import.Load(fullName);
+                if (link.Children.Count == 0 || link.Children[0] is not GeometryModel3D geometry)
                 {
-                    var materialGroup = new MaterialGroup();
-                    Color mainColor = Colors.White;
-                    EmissiveMaterial emissMat = new EmissiveMaterial(new SolidColorBrush(mainColor));
-                    DiffuseMaterial diffMat = new DiffuseMaterial(new SolidColorBrush(mainColor));
-                    SpecularMaterial specMat = new SpecularMaterial(new SolidColorBrush(mainColor), 200);
-                    materialGroup.Children.Add(emissMat);
-                    materialGroup.Children.Add(diffMat);
-                    materialGroup.Children.Add(specMat);
-                    string fullName = Path.Combine(basePath, modelName);
-                    Model3DGroup link = null;
-                    GeometryModel3D model = null;
-                    link = import.Load(fullName);
-                    model = link.Children[0] as GeometryModel3D;
-                    model.Material = materialGroup;
-                    model.BackMaterial = materialGroup;
-                    joints.Add(new Joint(link));
+                    throw new InvalidDataException("STL 文件中没有可显示的三角网格。");
                 }
-                Model.Children.Add(joints[0].model);
+
+                var materialGroup = new MaterialGroup();
                 Color cableColor = Colors.Gray;
-                changeModelColor(joints[0], cableColor);
+                EmissiveMaterial emissMat = new EmissiveMaterial(new SolidColorBrush(Colors.White));
+                DiffuseMaterial diffMat = new DiffuseMaterial(new SolidColorBrush(Colors.White));
+                SpecularMaterial specMat = new SpecularMaterial(new SolidColorBrush(Colors.White), 200);
+                materialGroup.Children.Add(emissMat);
+                materialGroup.Children.Add(diffMat);
+                materialGroup.Children.Add(specMat);
+                geometry.Material = materialGroup;
+                geometry.BackMaterial = materialGroup;
+
+                var loadedJoints = new List<Joint> { new Joint(link) };
+                var loadedModel = new Model3DGroup();
+                loadedModel.Children.Add(link);
+                changeModelColor(loadedJoints[0], cableColor);
+
+                R = new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1, 0, 0), 90), new Point3D(0, 0, 0));
+                loadedJoints[0].model.Transform = R;
+                joints = loadedJoints;
+                Model = loadedModel;
+                _environmentInitialized = true;
+                return true;
             }
             catch (Exception e)
             {
-                MessageBox.Show("Exception Error:" + e.StackTrace);
+                MessageBox.Show(
+                    $"3D 工作台模型加载失败，2D 工作台仍可使用。\n\n文件：{fullName}\n异常：{e.GetType().Name}\n{e.Message}",
+                    "3D 模型加载失败",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                return false;
             }
-            return Model;
         }
         /// <summary>
         /// 变更模型颜色

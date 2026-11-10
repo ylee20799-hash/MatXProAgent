@@ -33,7 +33,9 @@ namespace AE.MatX.Model.Entities.DeviceSettingEntites.LiquidClassEntites
         /// <summary>
         /// 创建时间
         /// </summary>
-        [SugarColumn(ColumnDescription = "创建时间", DefaultValue = "CURRENT_TIMESTAMP")]
+        // DateTime is initialized by the entity; avoid SqlSugar emitting
+        // DEFAULT (CURRENT_TIMESTAMP), which older MySQL versions reject.
+        [SugarColumn(ColumnDescription = "创建时间")]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 }

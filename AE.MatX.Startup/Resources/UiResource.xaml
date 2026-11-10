@@ -736,6 +736,9 @@
             <!--  选中行的背景颜色  -->
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Background" Value="#DCEEFF" />
+                <Setter Property="BorderBrush" Value="{StaticResource CommonBlue}" />
+                <Setter Property="BorderThickness" Value="1" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -743,7 +746,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">
-                    <Grid Background=" Transparent">
+                    <Grid Background="{TemplateBinding Background}">
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
@@ -754,7 +757,8 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Foreground" Value="Black" />
+                <Setter Property="Background" Value="#DCEEFF" />
+                <Setter Property="Foreground" Value="{StaticResource TextBlueDark}" />
             </Trigger>
         </Style.Triggers>
     </Style>

@@ -272,13 +272,6 @@ namespace AE.MatX.Startup.View
         {
             InitializeComponent();
             InitializeDragEvents();
-             this.Loaded += (s, e) => 
-    {
-        Canvas.SetLeft(LeftPanel, 0);
-        Canvas.SetTop(LeftPanel, 0);
-        Canvas.SetLeft(SlidePanel, 10); // 滑出面板在左侧面板右侧
-        Canvas.SetTop(SlidePanel, 0);
-    };
             //basePath = Path.Combine(Directory.GetCurrentDirectory(), "3D_Models");
             //List<string> modelsNames = new List<string>();
             //modelsNames.Add(MODEL_PATH1);
@@ -614,7 +607,7 @@ namespace AE.MatX.Startup.View
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
 
-            LeftPanel.BeginAnimation(Canvas.LeftProperty, animation);
+            LeftPanelTranslateTransform.BeginAnimation(TranslateTransform.XProperty, animation);
         }
         /// <summary>
         /// 隐藏容器面板移动到右侧
@@ -629,7 +622,7 @@ namespace AE.MatX.Startup.View
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
 
-            LeftPanel.BeginAnimation(Canvas.LeftProperty, animation);
+            LeftPanelTranslateTransform.BeginAnimation(TranslateTransform.XProperty, animation);
         }
     }
 }

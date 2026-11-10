@@ -46,7 +46,7 @@
             <Button Content="Save" Visibility="{Binding SaveButtonVisible, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}" Command="{Binding SaveCommand, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}" CommandParameter="{Binding SaveParameter, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}" Margin="5" />
         </StackPanel>
         <DataGrid x:Name="MyDataGrid" 
-                  SelectedItem="{Binding DataItem, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
+                  SelectedItem="{Binding DataItem, ElementName=arrayDataView, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   ItemsSource="{Binding DataSource, ElementName=arrayDataView, UpdateSourceTrigger=PropertyChanged}"
                   Grid.Column="1"
                   AutoGenerateColumns="False"
