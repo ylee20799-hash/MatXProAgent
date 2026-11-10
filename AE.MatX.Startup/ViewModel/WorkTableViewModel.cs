@@ -52,8 +52,7 @@ namespace AE.MatX.Startup.ViewModel
             DoubleCommand = new DelegateCommand<MouseButtonEventArgs>(HandleDoubleClick);
             Toggle3DModeCommand = new DelegateCommand(() =>
             {
-                // The 3D worktable is optional. Load its large STL only when the user
-                // first requests 3D so a model import failure does not block 2D startup.
+                // 3D台面是可选的，首次进入3D时才加载模型，加载失败不影响2D台面使用
                 if (!Is3DMode && !_environmentInitialized && !Initialize_Environment())
                 {
                     return;
@@ -62,8 +61,6 @@ namespace AE.MatX.Startup.ViewModel
                 Is3DMode = !Is3DMode;
 
             });
-            // 台面模型由进程级缓存提供，多个页面共享同一份已冻结的模型
-            Model = WorkTableModelCache.GetWorkTableModel();
             DropFromSideCommand = new DelegateCommand<DropEventArgs>(LawareFromSideDrop);
             DropInWorkTableCommand = new DelegateCommand<DropEventArgs>(LawareInWorkTableDrop);
             SaveWorkTableCommand = new DelegateCommand(SaveWorkTable);
@@ -85,6 +82,10 @@ namespace AE.MatX.Startup.ViewModel
             set => SetProperty(ref model, value);
         }
 
+        /// <summary>
+        /// 保存3D环境是否已初始化
+        /// </summary>
+        private bool _environmentInitialized;
         /// <summary>
         /// 保存是否3数据模式
         /// </summary>
@@ -400,6 +401,25 @@ namespace AE.MatX.Startup.ViewModel
             border.BorderBrush = Brushes.Green;
             EventAggregatorContainer.Instance3.GetEvent<MouseButtonEvent>()
                             .Publish(args);
+        }
+
+        /// <summary>
+        /// 初始化3D环境，首次进入3D模式时调用
+        /// </summary>
+        private bool Initialize_Environment()
+        {
+            // 台面模型由进程级缓存提供，多个页面共享同一份已冻结的模型
+            Model3DGroup cachedModel = WorkTableModelCache.GetWorkTableModel();
+            if (cachedModel == null)
+            {
+                MessageBox.Show("3D工作台模型加载失败，2D工作台仍可使用。", "3D模型加载失败",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+
+            Model = cachedModel;
+            _environmentInitialized = true;
+            return true;
         }
 
         #endregion
