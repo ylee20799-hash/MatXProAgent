@@ -1,4 +1,4 @@
-using Dm.util;
+﻿using Dm.util;
 using SqlSugar;
 using System.Text;
 using System.Windows;
@@ -19,6 +19,8 @@ using WindowBusiness.Interfaces;
 using GongSolutions.Wpf.DragDrop;
 using WindowBusiness.CodeGenerator;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Threading;
 using System.Collections.Specialized;
 using AE.MatX.Startup.View.LogicCommandsView;
 using WindowBusiness.Model.LogicCommandsModel;
@@ -497,7 +499,7 @@ namespace AE.MatX.Startup.ViewModel
             SystemStatus status = registerService.GetSystemStatus();
             if (status is SystemStatus.Pause)
             {
-                registerService.ContinueExecution();
+                registerService.TryContinueExecution();
             }
         }
 
@@ -925,6 +927,76 @@ namespace AE.MatX.Startup.ViewModel
         /// 记录已订阅的节点集合，避免重复注册变化事件
         /// </summary>
         private readonly HashSet<ObservableCollection<TreeNodeBase>> numberedCollections = new();
+        private readonly HashSet<TreeNodeBase> validationNodes = new();
+        private readonly HashSet<INotifyCollectionChanged> validationCollections = new();
+        private bool contextValidationPending;
+        private bool contextValidationRunning;
+
+        private void RequestContextValidation()
+        {
+            if (contextValidationPending || contextValidationRunning) return;
+            contextValidationPending = true;
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+            {
+                contextValidationPending = false;
+                ValidateContext();
+            }));
+        }
+
+        private void ValidateContext()
+        {
+            if (contextValidationRunning) return;
+            contextValidationRunning = true;
+            try { TreeHelper<TreeNodeBase>.ValidateContext(TreeNodes); }
+            finally { contextValidationRunning = false; }
+        }
+
+        private void ValidationPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(TreeNodeBase.IsVerification) or nameof(TreeNodeBase.ErrorMsg)
+                or nameof(TreeNodeBase.ContextError) or nameof(TreeNodeBase.Number) or nameof(TreeNodeBase.ShouldFocus)) return;
+            if (!contextValidationRunning) RefreshValidationSubscriptions();
+        }
+
+        private void ValidationCollectionChanged(object sender, NotifyCollectionChangedEventArgs e) => RequestContextValidation();
+
+        private void RefreshValidationSubscriptions()
+        {
+            var current = new HashSet<TreeNodeBase>();
+            var collections = new HashSet<INotifyCollectionChanged>();
+            void Visit(IEnumerable<TreeNodeBase> nodes)
+            {
+                foreach (var node in nodes)
+                {
+                    if (!current.Add(node)) continue;
+                    foreach (var property in node.GetType().GetProperties())
+                    {
+                        if (property.GetIndexParameters().Length == 0 && property.CanRead
+                            && typeof(INotifyCollectionChanged).IsAssignableFrom(property.PropertyType)
+                            && property.GetValue(node) is INotifyCollectionChanged collection) collections.Add(collection);
+                    }
+                    Visit(node.Children);
+                }
+            }
+            Visit(TreeNodes);
+            foreach (var node in validationNodes.Except(current))
+            {
+                node.PropertyChanged -= ValidationPropertyChanged;
+                node.ContextValidationRequested = null;
+            }
+            foreach (var node in current.Except(validationNodes))
+            {
+                node.PropertyChanged += ValidationPropertyChanged;
+                node.ContextValidationRequested = RequestContextValidation;
+            }
+            foreach (var collection in validationCollections.Except(collections)) collection.CollectionChanged -= ValidationCollectionChanged;
+            foreach (var collection in collections.Except(validationCollections)) collection.CollectionChanged += ValidationCollectionChanged;
+            validationNodes.Clear();
+            validationNodes.UnionWith(current);
+            validationCollections.Clear();
+            validationCollections.UnionWith(collections);
+            RequestContextValidation();
+        }
 
         /// <summary>
         /// 节点新增、删除、移动或重置后同步显示序号
@@ -957,6 +1029,7 @@ namespace AE.MatX.Startup.ViewModel
                 nodes.CollectionChanged += NodeCollectionChanged;
             numberedCollections.Clear();
             numberedCollections.UnionWith(currentCollections);
+            RefreshValidationSubscriptions();
         }
         /// <summary>
         /// 重新加载编号
@@ -1100,7 +1173,7 @@ namespace AE.MatX.Startup.ViewModel
             {
                 return;
             }
-            bool canExecuted = TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes);
+            bool canExecuted = TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes, out string validationMessage);
             if (canExecuted)
             {
                 TreeHelper<SubroutineModel>.RemoveTypeNodes(TreeNodes,
@@ -1139,7 +1212,7 @@ namespace AE.MatX.Startup.ViewModel
             }
             else
             {
-                MessageBox.Show("校验未通过，请检查脚本是否填写正确", "Failure", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(validationMessage, "节点校验失败", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             //Thread.Sleep(5000);
             //AppSession.Instance[0].SystemStatus = SystemStatus.Pause;

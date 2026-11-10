@@ -53,6 +53,7 @@ namespace WindowBusiness.Model.AIModel.Services
             /// 保存调度输出
             /// </summary>
             public static readonly string SchedulingOutput = SchedulerDirectory + @"\outputs\Scheduling_String.gen";
+            public static readonly string SchedulerLog = Path.Combine(SchedulerDirectory, "MatX_Scheduler.log");
         }
 
         /// <summary>
@@ -423,11 +424,45 @@ namespace WindowBusiness.Model.AIModel.Services
         }
 
         /// <summary>
-        /// 尝试启动调度器异步
+        /// 解析本次日志中的计划总时长，小时数可超过24。
         /// </summary>
+        internal static TimeSpan? ParseMakespan(string content)
+        {
+            var matches = Regex.Matches(content, @"^\s*Makespan\s*\(hh:mm:ss\)\s*:\s*(\d+):([0-5]\d):([0-5]\d)\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+            if (matches.Count == 0) return null;
+            var match = matches[^1];
+            if (!long.TryParse(match.Groups[1].Value, out long hours)) return null;
+            try
+            {
+                long ticks = checked(hours * TimeSpan.TicksPerHour
+                    + int.Parse(match.Groups[2].Value) * TimeSpan.TicksPerMinute
+                    + int.Parse(match.Groups[3].Value) * TimeSpan.TicksPerSecond);
+                return ticks > 0 ? TimeSpan.FromTicks(ticks) : null;
+            }
+            catch (OverflowException) { return null; }
+        }
+
+        private static TimeSpan? ReadCurrentMakespan()
+        {
+            try
+            {
+                return File.Exists(FilePaths.SchedulerLog) ? ParseMakespan(File.ReadAllText(FilePaths.SchedulerLog)) : null;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
         private async Task<SchedulerProcessResult> TryStartSchedulerAsync()
         {
             DateTime startedAt = DateTime.UtcNow;
+            bool canReadCurrentLog = true;
+            try
+            {
+                // 清除上次日志；无法清除时本次不提供估算，不影响调度执行。
+                File.Delete(FilePaths.SchedulerLog);
+            }
+            catch (IOException) { canReadCurrentLog = false; }
+            catch (UnauthorizedAccessException) { canReadCurrentLog = false; }
 
             try
             {
@@ -473,6 +508,7 @@ namespace WindowBusiness.Model.AIModel.Services
                 return new SchedulerProcessResult
                 {
                     IsSuccess = success,
+                    Makespan = success && canReadCurrentLog ? ReadCurrentMakespan() : null,
                     ExitCode = process.ExitCode,
                     OutputUpdated = outputUpdated,
                     StandardOutput = stdout,

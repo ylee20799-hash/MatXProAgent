@@ -90,5 +90,35 @@ namespace AE.MatX.Model.Enums
         /// </summary>
         [Description("Liquid")]
         Liquid = 12,
+
+        /// <summary>
+        /// 摄像头
+        /// </summary>
+        [Description("摄像头")]
+        Camera = 13,
+
+        /// <summary>
+        /// 振荡器
+        /// </summary>
+        [Description("振荡器")]
+        Oscillation = 14,
+
+        /// <summary>
+        /// 热台
+        /// </summary>
+        [Description("热台")]
+        HeatStage = 15,
+
+        /// <summary>
+        /// 扫码器
+        /// </summary>
+        [Description("扫码器")]
+        Decoder = 16,
+
+        /// <summary>
+        /// 温度计
+        /// </summary>
+        [Description("温度计")]
+        Thermometer = 17,
     }
 }

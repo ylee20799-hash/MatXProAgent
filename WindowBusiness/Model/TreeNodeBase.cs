@@ -30,7 +30,7 @@ namespace WindowBusiness.Model
         /// </summary>
         protected TreeNodeBase()
         {
-            IsCheckCommand = new DelegateCommand(Check);
+            IsCheckCommand = new DelegateCommand(() => { Check(); ContextValidationRequested?.Invoke(); });
             HandleKeyDownCommand = new DelegateCommand<KeyEventArgs>(HandleKeyDown);
             MenuCommand = new DelegateCommand<MenuType?>(MenuClick);
             RightDragDropCommand = new DelegateCommand<DropEventArgs>(Drop);
@@ -82,7 +82,7 @@ namespace WindowBusiness.Model
         [JsonIgnore]
         public bool IsVerification
         {
-            get => isCheck;
+            get => isCheck && string.IsNullOrEmpty(ContextError);
             set
             {
                 SetProperty(ref isCheck, value);
@@ -116,7 +116,7 @@ namespace WindowBusiness.Model
         [JsonIgnore]
         public string ErrorMsg
         {
-            get => errorMsg;
+            get => string.IsNullOrEmpty(ContextError) ? errorMsg : string.IsNullOrEmpty(errorMsg) ? ContextError : errorMsg + Environment.NewLine + ContextError;
             set
             {
                 SetProperty(ref errorMsg, value);
@@ -209,6 +209,24 @@ namespace WindowBusiness.Model
         /// <summary>
         /// 检查
         /// </summary>
+        private string contextError = "";
+        [JsonIgnore]
+        public string ContextError
+        {
+            get => contextError;
+            set
+            {
+                if (SetProperty(ref contextError, value))
+                {
+                    RaisePropertyChanged(nameof(IsVerification));
+                    RaisePropertyChanged(nameof(ErrorMsg));
+                }
+            }
+        }
+
+        [JsonIgnore]
+        public Action? ContextValidationRequested { get; set; }
+
         public abstract void Check();
         /// <summary>
         /// 创建当前对象的浅表副本
@@ -216,6 +234,8 @@ namespace WindowBusiness.Model
         public virtual object Clone()
         {
             var memberwiseClone = this.MemberwiseClone() as TreeNodeBase;
+            memberwiseClone.ContextValidationRequested = null;
+            memberwiseClone.IsCheckCommand = new DelegateCommand(() => { memberwiseClone.Check(); memberwiseClone.ContextValidationRequested?.Invoke(); });
             memberwiseClone.Children = new();
             memberwiseClone.Uid = Guid.NewGuid().ToString();
             return memberwiseClone;
@@ -292,7 +312,8 @@ namespace WindowBusiness.Model
                 }
             }
            
-            clone.IsCheckCommand = new DelegateCommand(clone.Check);
+            clone.ContextValidationRequested = null;
+            clone.IsCheckCommand = new DelegateCommand(() => { clone.Check(); clone.ContextValidationRequested?.Invoke(); });
             clone.HandleKeyDownCommand = new DelegateCommand<KeyEventArgs>(clone.HandleKeyDown);
             clone.MenuCommand = new DelegateCommand<MenuType?>(clone.MenuClick);
             clone.Children = new ObservableCollection<TreeNodeBase>();

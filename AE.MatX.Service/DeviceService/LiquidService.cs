@@ -62,7 +62,7 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 保存初始化超时时间毫秒
         /// </summary>
-        private const int InitTimeoutMs = 30000;
+        private const int InitTimeoutMs = 90000;
         /// <summary>
         /// 保存初始化轮询间隔毫秒
         /// </summary>

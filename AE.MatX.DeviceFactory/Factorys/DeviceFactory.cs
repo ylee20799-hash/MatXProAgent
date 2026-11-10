@@ -137,7 +137,6 @@ namespace AE.MatX.DeviceFactory.Factorys
                         object instance = CreateInstance(moduleKey) ?? new LiquidDevice();
                         return (T)instance;
                     }
-
                 default:
                     throw new NotSupportedException($"类型不支持工厂创建: {typeof(T).Name}");
             }
@@ -150,20 +149,18 @@ namespace AE.MatX.DeviceFactory.Factorys
         /// <returns>创建的实例</returns>
         private object? CreateInstance(string fullTypeName, params object[] args)
         {
-            // 只有未配置模块时才使用默认实现；配置错误必须向上传播。
-            if (string.IsNullOrWhiteSpace(fullTypeName)) return null;
             string assemblyName = "AE.MatX.HardWare";
             Assembly assembly = Assembly.Load(assemblyName);
             Type type = assembly.GetType($"{assemblyName}.{fullTypeName}");
             if (type == null)
             {
-                throw new TypeLoadException($"设备模块不存在: {fullTypeName}");
+                return null;
             }
 
             ConstructorInfo[] constructors = type.GetConstructors();
             if (constructors.Length == 0)
             {
-                throw new MissingMethodException($"设备模块没有公共构造函数: {fullTypeName}");
+                return null;
             }
 
             ConstructorInfo ctor = null;
@@ -194,17 +191,11 @@ namespace AE.MatX.DeviceFactory.Factorys
 
             if (ctor == null)
             {
-                throw new MissingMethodException($"设备模块构造参数不匹配: {fullTypeName}");
+                return null;
             }
 
-            try
-            {
-                return ctor.Invoke(args);
-            }
-            catch (TargetInvocationException ex)
-            {
-                throw new InvalidOperationException($"设备模块{fullTypeName}构造失败: {ex.GetBaseException().Message}", ex.InnerException ?? ex);
-            }
+            object invoke = ctor.Invoke(args);
+            return invoke;
         }
     }
 }

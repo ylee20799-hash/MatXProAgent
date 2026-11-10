@@ -31,7 +31,7 @@ namespace WindowBusiness.Model.PGACommandsModel
         {
             CanHaveChildren = false;
             CommandType = CommandsTypeEnum.Dispense; 
-            CurrentMode = AE.MatX.Model.Enums.InputMode.Multiple;
+            CurrentMode = AE.MatX.Model.Enums.InputMode.Single;
             SelectWell = new Dictionary<int, int>();
             SelectTips = new HashSet<int>();
             Volumes = new ObservableCollection<int>(Enumerable.Repeat(0, 8));

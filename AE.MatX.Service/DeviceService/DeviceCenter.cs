@@ -120,11 +120,11 @@ namespace AE.MatX.Service.DeviceService
         public DeviceCenter()
         {
 
-            canDevice = new CanDevice();
+            //canDevice = new CanDevice();
             deviceParameter = new DeviceParameter();
             deviceFactory = new DeviceFactoryByData();
             CollisionAvoidanceManager = new CollisionAvoidanceManager();
-            CanIdInit();
+            //CanIdInit();
             DeviceParameterInfo();
 
             CameraDevice = deviceFactory.CreateDevice<ICameraDevice>();

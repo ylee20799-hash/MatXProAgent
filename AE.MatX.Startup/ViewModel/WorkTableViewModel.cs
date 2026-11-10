@@ -12,13 +12,12 @@ using AE.MatX.Model.Entities;
 using System.Windows.Controls;
 using WindowBusiness.Utillity;
 using AE.MatX.Service.Register;
+using AE.MatX.Startup.Utility;
 using AE.MatX.Common.DataCenter;
 using System.Windows.Media.Media3D;
 using System.Collections.ObjectModel;
 using System.Windows.Media.Animation;
 using WindowBusiness.Model.LabWareDropHelerModel;
-
-
 
 namespace AE.MatX.Startup.ViewModel
 {
@@ -56,14 +55,8 @@ namespace AE.MatX.Startup.ViewModel
                 Is3DMode = !Is3DMode;
 
             });
-            basePath = Path.Combine(Directory.GetCurrentDirectory(), "3D_Models");
-            List<string> modelsNames = new List<string>();
-            modelsNames.Add(MODEL_PATH1);
-            Model = new();
-            Model = Initialize_Environment(modelsNames);
-            R = new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(1, 0, 0),
-                90), new Point3D(0, 0, 0));
-            joints[0].model.Transform = R;
+            // 台面模型由进程级缓存提供，多个页面共享同一份已冻结的模型
+            Model = WorkTableModelCache.GetWorkTableModel();
             DropFromSideCommand = new DelegateCommand<DropEventArgs>(LawareFromSideDrop);
             DropInWorkTableCommand = new DelegateCommand<DropEventArgs>(LawareInWorkTableDrop);
             SaveWorkTableCommand = new DelegateCommand(SaveWorkTable);
@@ -84,79 +77,6 @@ namespace AE.MatX.Startup.ViewModel
             get => model;
             set => SetProperty(ref model, value);
         }
-        /// <summary>
-        /// 保存几何模型
-        /// </summary>
-        Model3D geom = null;
-        /// <summary>
-        /// 保存关节
-        /// </summary>
-        List<Joint> joints = null;
-
-        /// <summary>
-        /// 保存切换关节
-        /// </summary>
-        bool switchingJoint = false;
-        /// <summary>
-        /// 保存是否动画播放
-        /// </summary>
-        bool isAnimating = false;
-
-        /// <summary>
-        /// 保存原有颜色
-        /// </summary>
-        Color oldColor = Colors.White;
-        /// <summary>
-        /// 保存原有选中模型
-        /// </summary>
-        GeometryModel3D oldSelectedModel = null;
-        /// <summary>
-        /// 保存基类路径
-        /// </summary>
-        string basePath = "";
-        /// <summary>
-        /// 保存可视化
-        /// </summary>
-        ModelVisual3D visual;
-        /// <summary>
-        /// 保存采样距离
-        /// </summary>
-        double SamplingDistance = 0.15;
-        /// <summary>
-        /// 保存距离阈值
-        /// </summary>
-        double DistanceThreshold = 20;
-
-        /// <summary>
-        /// 保存系数1
-        /// </summary>
-        Transform3DGroup F1;
-        /// <summary>
-        /// 保存系数2
-        /// </summary>
-        Transform3DGroup F2;
-        /// <summary>
-        /// 保存系数3
-        /// </summary>
-        Transform3DGroup F3;
-        /// <summary>
-        /// 保存系数4
-        /// </summary>
-        Transform3DGroup F4;
-        /// <summary>
-        /// 保存半径
-        /// </summary>
-        RotateTransform3D R;
-        /// <summary>
-        /// 保存对象
-        /// </summary>
-        TranslateTransform3D T;
-
-        //���� stl �ļ���Ŀ¼
-        /// <summary>
-        /// 保存模型路径1
-        /// </summary>
-        private const string MODEL_PATH1 = "WorkTable2.stl";
 
         /// <summary>
         /// 保存是否3数据模式
@@ -379,90 +299,9 @@ namespace AE.MatX.Startup.ViewModel
                             .Publish(args);
         }
 
-        #region 3D
-
-        /// <summary>
-        /// 初始化环境
-        /// </summary>
-        /// <param name="modelsNames">模型名称</param>
-        private Model3DGroup Initialize_Environment(List<string> modelsNames)
-        {
-            try
-            {
-                ModelImporter import = new ModelImporter();
-                joints = new List<Joint>();
-                foreach (string modelName in modelsNames)
-                {
-                    var materialGroup = new MaterialGroup();
-                    Color mainColor = Colors.White;
-                    EmissiveMaterial emissMat = new EmissiveMaterial(new SolidColorBrush(mainColor));
-                    DiffuseMaterial diffMat = new DiffuseMaterial(new SolidColorBrush(mainColor));
-                    SpecularMaterial specMat = new SpecularMaterial(new SolidColorBrush(mainColor), 200);
-                    materialGroup.Children.Add(emissMat);
-                    materialGroup.Children.Add(diffMat);
-                    materialGroup.Children.Add(specMat);
-                    string fullName = Path.Combine(basePath, modelName);
-                    Model3DGroup link = null;
-                    GeometryModel3D model = null;
-                    link = import.Load(fullName);
-                    model = link.Children[0] as GeometryModel3D;
-                    model.Material = materialGroup;
-                    model.BackMaterial = materialGroup;
-                    joints.Add(new Joint(link));
-                }
-                Model.Children.Add(joints[0].model);
-                Color cableColor = Colors.Gray;
-                changeModelColor(joints[0], cableColor);
-            }
-            catch (Exception e)
-            {
-                MessageBox.Show("Exception Error:" + e.StackTrace);
-            }
-            return Model;
-        }
-        /// <summary>
-        /// 变更模型颜色
-        /// </summary>
-        /// <param name="pJoint">参数关节</param>
-        /// <param name="newColor">新建颜色</param>
-        private Color changeModelColor(Joint pJoint, Color newColor)
-        {
-            Model3DGroup models = ((Model3DGroup)pJoint.model);
-            return changeModelColor(models.Children[0] as GeometryModel3D, newColor);
-        }
-
-        /// <summary>
-        /// 变更模型颜色
-        /// </summary>
-        /// <param name="pModel">参数模型</param>
-        /// <param name="newColor">新建颜色</param>
-        private Color changeModelColor(GeometryModel3D pModel, Color newColor)
-        {
-            if (pModel == null)
-                return oldColor;
-            Color previousColor = Colors.Black;
-            MaterialGroup mg = (MaterialGroup)pModel.Material;
-            if (mg.Children.Count > 0)
-            {
-                try
-                {
-                    previousColor = ((EmissiveMaterial)mg.Children[0]).Color;
-                    ((EmissiveMaterial)mg.Children[0]).Color = newColor;
-                    ((DiffuseMaterial)mg.Children[1]).Color = newColor;
-                }
-                catch (Exception exc)
-                {
-                    previousColor = oldColor;
-                }
-            }
-            return previousColor;
-        }
-
-        #endregion
         #endregion
 
         #region 辅助函数
-
 
         #endregion
     }

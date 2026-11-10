@@ -901,19 +901,67 @@ namespace AE.MatX.Service.Register
         /// 运行错误
         /// </summary>
         /// <param name="msg">消息</param>
-        private void RunError(string msg)
+        public event Action<ActionRecoveryRequest>? ActionRecoveryRequested;
+        private readonly List<ActionRecoveryRequest> actionRecoveryRequests = new();
+        private readonly AsyncLocal<string?> currentNodeUid = new();
+
+        public IReadOnlyList<ActionRecoveryRequest> GetPendingActionRecoveries()
         {
+            lock (executionStateLock) return actionRecoveryRequests.ToArray();
+        }
+
+        private void PublishRecovery(ActionRecoveryRequest request)
+        {
+            var handlers = ActionRecoveryRequested;
+            if (handlers == null) return;
+            foreach (Action<ActionRecoveryRequest> handler in handlers.GetInvocationList())
+            {
+                try { handler(request); }
+                catch (Exception error) { MyLogHelper.Script("异常窗口通知失败，保持暂停:" + error, LoggerTypeEnum.Error); }
+            }
+        }
+
+        private bool ConfirmActionSkip(ActionRecoveryRequest request)
+        {
+            bool resumed;
+            lock (executionStateLock)
+            {
+                if (!request.CanSkip || request.Completion.IsCompleted || request.ExecutionGeneration != executionGeneration
+                    || AppSession.Instance[0].SystemStatus != SystemStatus.Pause
+                    || deviceCenter?.CollisionAvoidanceManager.HasRecoveryBlock == true
+                    || !actionRecoveryRequests.Remove(request)) return false;
+                resumed = actionRecoveryRequests.Count == 0;
+                if (resumed) AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
+                request.Complete(true);
+            }
+            MyLogHelper.Script($"人工确认跳过节点 {request.NodeUid}，不会重试：{request.Error}", LoggerTypeEnum.Warning);
+            if (resumed)
+            {
+                try { ContinueExecutionCallback?.Invoke(SystemStatus.Runing); }
+                catch (Exception error) { MyLogHelper.Script("继续通知失败:" + error, LoggerTypeEnum.Error); }
+            }
+            return true;
+        }
+
+        private void RunError(string msg, bool canSkip = true)
+        {
+            ActionRecoveryRequest request;
             lock (executionStateLock)
             {
                 var execution = currentExecution.Value;
-                if (execution != null)
-                {
-                    if (execution.Generation != executionGeneration) return;
-                    execution.Error = string.IsNullOrEmpty(execution.Error) ? msg : execution.Error + Environment.NewLine + msg;
-                }
+                if (execution == null || execution.Generation != executionGeneration || AppSession.Instance[0].SystemStatus == SystemStatus.Stop) return;
+                execution.Error = string.IsNullOrEmpty(execution.Error) ? msg : execution.Error + Environment.NewLine + msg;
+                request = new ActionRecoveryRequest(execution.Generation, currentNodeUid.Value ?? string.Empty, msg, canSkip && deviceCenter?.CollisionAvoidanceManager.HasRecoveryBlock != true, ConfirmActionSkip);
+                actionRecoveryRequests.Add(request);
                 AppSession.Instance[0].SystemStatus = SystemStatus.Pause;
-                MyLogHelper.Script("遇到异常，切换为暂停状态:" + msg, LoggerTypeEnum.Error);
-                PauseExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
+            }
+            try { PauseExecutionCallback?.Invoke(SystemStatus.Pause); }
+            catch (Exception error) { MyLogHelper.Script(error.ToString(), LoggerTypeEnum.Error); }
+            MyLogHelper.Script(msg, LoggerTypeEnum.Error);
+            PublishRecovery(request);
+            if (request.Completion.GetAwaiter().GetResult())
+            {
+                while (AppSession.Instance[0].SystemStatus == SystemStatus.Pause && request.ExecutionGeneration == Interlocked.Read(ref executionGeneration)) Thread.Sleep(100);
             }
         }
 
@@ -1822,21 +1870,13 @@ namespace AE.MatX.Service.Register
                 return await Task.Run(() =>
                 {
                     string stage = "数据中心";
-                    try
-                    {
                         _ = DataCenter;
-                        stage = "设备及PLC";
-                        var result = DeviceInit();
-                        if (!result.IsSuccessful) return result;
                         stage = "脚本委托";
                         DelegateInit();
+                        stage = "设备及PLC";
+                       DeviceInit();
                         initialized = true;
                         return MethodResult<bool>.Success(true);
-                    }
-                    catch (Exception ex)
-                    {
-                        return MethodResult<bool>.Fail($"{stage}初始化失败: {ex.Message}");
-                    }
                 }).ConfigureAwait(false);
             }
             finally
@@ -1906,6 +1946,7 @@ namespace AE.MatX.Service.Register
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 var execution = new ExecutionState { Generation = generation };
                 currentExecution.Value = execution;
+                actionRecoveryRequests.Clear();
                 bool success = false;
                 string message = "执行未完成";
                 try
@@ -1967,6 +2008,8 @@ namespace AE.MatX.Service.Register
             lock (executionStateLock)
             {
                 ++executionGeneration;
+                foreach (var request in actionRecoveryRequests) request.Complete(false);
+                actionRecoveryRequests.Clear();
                 codeExecutor.StopExecute();
                 AppSession.Instance[0].SystemStatus = SystemStatus.Stop;
                 StopExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
@@ -1987,16 +2030,30 @@ namespace AE.MatX.Service.Register
         /// </summary>
         public void ContinueExecution()
         {
-            if (AppSession.Instance[0].SystemStatus == SystemStatus.Pause)
+            if (AppSession.Instance[0].SystemStatus != SystemStatus.Pause) return;
+            lock (executionStateLock)
             {
+                if (actionRecoveryRequests.Count > 0)
+                {
+                    foreach (var request in actionRecoveryRequests.ToArray()) PublishRecovery(request);
+                    return;
+                }
                 MyLogHelper.Script("继续执行", LoggerTypeEnum.Success);
                 AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
-                ContinueExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
             }
+            ContinueExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
         }
-        /// <summary>
-        /// 保存移动机械臂信号量
-        /// </summary>
+
+        public MethodResult<bool> TryContinueExecution()
+        {
+            lock (executionStateLock)
+            {
+                if (actionRecoveryRequests.Count > 0)
+                    return MethodResult<bool>.Fail("存在待人工确认的异常恢复请求，请在恢复窗口确认后继续");
+            }
+            ContinueExecution();
+            return MethodResult<bool>.Success();
+        }
         private readonly SemaphoreSlim _moveArmSemaphore = new SemaphoreSlim(1, 1);
         /// <summary>
         /// 保存索引

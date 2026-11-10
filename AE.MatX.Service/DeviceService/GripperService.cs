@@ -237,7 +237,7 @@ namespace AE.MatX.Service.DeviceService
                 //if (!endresult.IsSuccessful)
                 //    return MethodResult<bool>.Fail("R轴移动失败" + $",{startresult.Msg}");
 
-                var endresult = ZAxisWithSafeRetract(endCoordinate.Z, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
+                var endresult = ZAxisWithSafeRetract(endCoordinate.Z-20, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (endresult.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
@@ -245,7 +245,14 @@ namespace AE.MatX.Service.DeviceService
                 }
                 if (!endresult.IsSuccessful)
                     return MethodResult<bool>.Fail("Z轴移动失败" + $",{startresult.Msg}", endresult.Code);
-
+                endresult = ZAxisWithSafeRetract(endCoordinate.Z, 50);
+                if (endresult.Code == MotionErrorCodes.RetractedToSafeHeight)
+                {
+                    /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
+                    return endresult;
+                }
+                if (!endresult.IsSuccessful)
+                    return MethodResult<bool>.Fail("Z轴移动失败" + $",{startresult.Msg}", endresult.Code);
                 collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 endresult = gripperDevice.GAxis(endCoordinate.G1, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!endresult.IsSuccessful)

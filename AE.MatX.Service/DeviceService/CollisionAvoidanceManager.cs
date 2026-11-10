@@ -91,6 +91,14 @@ namespace AE.MatX.Service.DeviceService
             }
         }
 
+        public bool HasRecoveryBlock
+        {
+            get
+            {
+                lock (collisionLock) return initializing || faults.Count > 0 || unknownAxes.Count > 0;
+            }
+        }
+
         public void ThrowIfBusinessInvalid()
         {
             lock (collisionLock)

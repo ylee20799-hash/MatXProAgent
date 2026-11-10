@@ -20,6 +20,8 @@ namespace WindowBusiness.Model.AIModel
         /// </summary>
         public bool IsSuccess { get; set; }
 
+        public TimeSpan? Makespan { get; set; }
+
         /// <summary>
         /// 获取或设置错误消息
         /// </summary>

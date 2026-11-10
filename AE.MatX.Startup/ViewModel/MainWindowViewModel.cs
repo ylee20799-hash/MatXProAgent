@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using AE.MatX.Startup.Helper;
 using AE.MatX.Model;
 using System.Windows;
@@ -756,7 +756,7 @@ namespace AE.MatX.Startup.ViewModel
             SystemStatus status = registerService.GetSystemStatus();
             if (status is SystemStatus.Pause)
             {
-                registerService.ContinueExecution();
+                registerService.TryContinueExecution();
             }
         }
 

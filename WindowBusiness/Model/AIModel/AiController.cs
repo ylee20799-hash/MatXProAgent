@@ -1390,7 +1390,7 @@ namespace WindowBusiness.Model.AIModel
         /// <param name="aspirateModelString">吸液模型字符串</param>
         private AspirateModel GetAspirateModel(string aspirateModelString)
         {
-            AspirateModel aspirateModel = new();
+            AspirateModel aspirateModel = new() { CurrentMode = InputMode.Single };
             var parts = aspirateModelString.Split('_');
             string selectTips = parts[1];
             string volume = parts[3];

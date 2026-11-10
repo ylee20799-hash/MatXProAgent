@@ -23,6 +23,8 @@ namespace AE.MatX.Service.DeviceService
         Task<MethodResult<bool>> ExecuteBusinessAsync(ArmType arm, Func<Task<MethodResult<bool>>> execute);
         void ThrowIfBusinessInvalid();
         void InvalidatePendingMoves();
+        /// <summary>只检查运动故障，不清除故障或下发设备指令。</summary>
+        bool HasRecoveryBlock { get; }
         MethodResult<bool> ExecuteInitialization(ArmType arm, Func<MethodResult<bool>> initialize);
         Task<MethodResult<bool>> ExecuteInitializationAsync(ArmType[] arms, Func<Task<MethodResult<bool>>> initialize);
 
