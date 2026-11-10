@@ -251,7 +251,7 @@ internal class Program
         //MethodResult<bool> methodResult = siemensModbus.WriteRegister(0, (Int16)255).GetAwaiter().GetResult();
         //Console.WriteLine(methodResult.Data);
         //Console.WriteLine(siemensModbus.ReadRegister<int>(0));
-        string sql = "server = 127.0.0.1; uid = root; pwd = 111111; database = mixdb;SslMode=Required;charset=utf8mb4;";
+        string sql = "server = 127.0.0.1; uid = root; pwd = 123456; database = matx;SslMode=Required;charset=utf8mb4;";
         string encryptWithPassword = sql.EncryptWithPassword("d41d8cd98f00b204e9800998ecf8427e");
         Console.WriteLine(encryptWithPassword);
         string slatHex = "31 CB C8 57 9F 35 C7 1D A6 BA F8 DC 98 B1 70 43";

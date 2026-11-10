@@ -52,6 +52,13 @@ namespace AE.MatX.Startup.ViewModel
             DoubleCommand = new DelegateCommand<MouseButtonEventArgs>(HandleDoubleClick);
             Toggle3DModeCommand = new DelegateCommand(() =>
             {
+                // The 3D worktable is optional. Load its large STL only when the user
+                // first requests 3D so a model import failure does not block 2D startup.
+                if (!Is3DMode && !_environmentInitialized && !Initialize_Environment())
+                {
+                    return;
+                }
+
                 Is3DMode = !Is3DMode;
 
             });
@@ -201,12 +208,108 @@ namespace AE.MatX.Startup.ViewModel
             {
                 Plates = JsonHelper.DeserializeObject<ObservableCollection<PlateModel>>(workTableData)
                         ?? new ObservableCollection<PlateModel>();
-                AppSession.Instance[0].PlateModels = workTableData.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
+                MoveThirdLaneLabware();
+                EnsureFiveSecondLaneSlots();
+                var currentLayout = JsonHelper.SerializeObject(Plates);
+                AppSession.Instance[0].PlateModels = currentLayout.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
             }
             catch (Exception ex)
             {
                 Plates = new ObservableCollection<PlateModel>();
             }
+        }
+
+        /// <summary>
+        /// Moves the three labware types from the removed third lane into their new slots.
+        /// Displaced slot contents remain in the serialized legacy collection.
+        /// </summary>
+        private void MoveThirdLaneLabware()
+        {
+            if (Plates.Count < 3)
+            {
+                return;
+            }
+
+            MoveLabware("200ul", Plates[0], 0);
+            MoveLabware("6-well Reagent Rack", Plates[1], 1);
+            MoveLabware("12-well Reagent Rack", Plates[1], 2);
+        }
+
+        /// <summary>
+        /// Keeps five second-lane slots after the Image station moves to the far-right lane.
+        /// </summary>
+        private void EnsureFiveSecondLaneSlots()
+        {
+            if (Plates.Count < 2)
+            {
+                return;
+            }
+
+            var secondLane = Plates[1].LabwareModels;
+            if (secondLane.Count < 5)
+            {
+                while (secondLane.Count < 5)
+                {
+                    secondLane.Add(new LabwareModel { Type = "Default", Position = secondLane.Count });
+                }
+                return;
+            }
+
+            if (secondLane.Count == 5)
+            {
+                return;
+            }
+
+            for (int i = secondLane.Count - 1; i >= 0; i--)
+            {
+                if (secondLane[i].Type != "Default")
+                {
+                    continue;
+                }
+
+                secondLane.RemoveAt(i);
+                for (int position = i; position < secondLane.Count; position++)
+                {
+                    secondLane[position].Position = position;
+                }
+                return;
+            }
+        }
+
+        private void MoveLabware(string type, PlateModel targetPlate, int targetPosition)
+        {
+            var sourcePlate = Plates[2];
+            if (targetPlate.LabwareModels.Count <= targetPosition)
+            {
+                return;
+            }
+
+            var currentTarget = targetPlate.LabwareModels[targetPosition];
+            if (currentTarget.Type == type)
+            {
+                return;
+            }
+
+            int sourcePosition = -1;
+            for (int i = 0; i < sourcePlate.LabwareModels.Count; i++)
+            {
+                if (sourcePlate.LabwareModels[i].Type == type)
+                {
+                    sourcePosition = i;
+                    break;
+                }
+            }
+
+            if (sourcePosition < 0)
+            {
+                return;
+            }
+
+            var movedLabware = sourcePlate.LabwareModels[sourcePosition];
+            sourcePlate.LabwareModels[sourcePosition] = currentTarget;
+            currentTarget.Position = sourcePosition;
+            targetPlate.LabwareModels[targetPosition] = movedLabware;
+            movedLabware.Position = targetPosition;
         }
 
         /// <summary>
