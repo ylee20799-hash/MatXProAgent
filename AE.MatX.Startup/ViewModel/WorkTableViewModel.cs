@@ -16,6 +16,8 @@ using AE.MatX.Startup.Utility;
 using AE.MatX.Common.DataCenter;
 using System.Windows.Media.Media3D;
 using System.Collections.ObjectModel;
+using AE.MatX.Model.Enums;
+using WorkTableLayoutSnapshot = AE.MatX.Model.Models.WorkTableLayoutSnapshot;
 using System.Windows.Media.Animation;
 using WindowBusiness.Model.LabWareDropHelerModel;
 
@@ -64,6 +66,7 @@ namespace AE.MatX.Startup.ViewModel
             DropFromSideCommand = new DelegateCommand<DropEventArgs>(LawareFromSideDrop);
             DropInWorkTableCommand = new DelegateCommand<DropEventArgs>(LawareInWorkTableDrop);
             SaveWorkTableCommand = new DelegateCommand(SaveWorkTable);
+            RepairCalibrationReferencesCommand = new DelegateCommand(RepairCalibrationReferences);
             MouseLeaveCommand = new DelegateCommand<MouseEventArgs>(MouseLeaveLabware);
             DeleteLabwareCommand=new DelegateCommand<LabwareModel>(DeleteLabware);
         }
@@ -157,6 +160,10 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         public ICommand SaveWorkTableCommand { get; set; }
         /// <summary>
+        /// 获取或设置修正原标定参考命令
+        /// </summary>
+        public ICommand RepairCalibrationReferencesCommand { get; set; }
+        /// <summary>
         /// 获取或设置删除实验器皿命令
         /// </summary>
         public ICommand DeleteLabwareCommand { get; set; }
@@ -170,14 +177,14 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="args">事件参数</param>
         private void DeleteLabware(LabwareModel args)
         {
-            for (int i = 0; i < Plates.Count; i++)
+            if (!CanEditWorkTable() || args == null)
             {
-                var plate = Plates[i];
-                int labwareIndex = plate.LabwareModels.IndexOf(args);
-                if (labwareIndex >= 0)
-                {
-                    Plates[i].LabwareModels[labwareIndex] = (new LabwareModel { Type = "Default", Position = labwareIndex });
-                }
+                return;
+            }
+
+            if (TryFindLabware(args, out int plateIndex, out int labwareIndex))
+            {
+                Plates[plateIndex].LabwareModels[labwareIndex] = new LabwareModel { Type = "Default", Position = labwareIndex };
             }
         }
 
@@ -196,121 +203,168 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         private void InitializePlates()
         {
-            var workTableData = registerService.DataCenter.GetWorkTableData(MatX.Model.Enums.ScriptType.SmallGlass).WorkTableData;
-
-            if (string.IsNullOrEmpty(workTableData))
-            {
-                Plates = new ObservableCollection<PlateModel>();
-
-                return;
-            }
-
             try
             {
-                Plates = JsonHelper.DeserializeObject<ObservableCollection<PlateModel>>(workTableData)
-                        ?? new ObservableCollection<PlateModel>();
-                MoveThirdLaneLabware();
-                EnsureFiveSecondLaneSlots();
-                var currentLayout = JsonHelper.SerializeObject(Plates);
-                AppSession.Instance[0].PlateModels = currentLayout.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
+                var workTableData = registerService.DataCenter.GetWorkTableData(ScriptType.SmallGlass)?.WorkTableData;
+                if (string.IsNullOrWhiteSpace(workTableData))
+                {
+                    Plates = new ObservableCollection<PlateModel>();
+                    MessageBox.Show("工作台布局为空，请先配置台面。", "工作台加载失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var draft = JsonHelper.DeserializeObject<ObservableCollection<PlateModel>>(workTableData);
+                if (draft == null || draft.Count == 0 || draft.Any(plate => plate == null || plate.LabwareModels == null
+                    || plate.LabwareModels.Any(item => item == null)))
+                {
+                    throw new InvalidOperationException("工作台布局数据无效。");
+                }
+                Plates = draft;
+                if (draft[0].LayoutVersion is 0 or 1)
+                {
+                    MessageBox.Show("旧参考可能把隐藏集合当成物理轨道，请点击修正标定参考逐项指定原绝对标定对应的物理槽位，保存后生效",
+                        "请修正标定参考", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
             catch (Exception ex)
             {
                 Plates = new ObservableCollection<PlateModel>();
+                MessageBox.Show($"工作台布局加载失败：{ex.Message}", "工作台加载失败", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         /// <summary>
-        /// Moves the three labware types from the removed third lane into their new slots.
-        /// Displaced slot contents remain in the serialized legacy collection.
+        /// 修正原绝对标定对应的物理参考槽位，仅更新草稿
         /// </summary>
-        private void MoveThirdLaneLabware()
+        private void RepairCalibrationReferences()
         {
-            if (Plates.Count < 3)
-            {
-                return;
-            }
+            if (!CanEditWorkTable()) return;
 
-            MoveLabware("200ul", Plates[0], 0);
-            MoveLabware("6-well Reagent Rack", Plates[1], 1);
-            MoveLabware("12-well Reagent Rack", Plates[1], 2);
-        }
-
-        /// <summary>
-        /// Keeps five second-lane slots after the Image station moves to the far-right lane.
-        /// </summary>
-        private void EnsureFiveSecondLaneSlots()
-        {
-            if (Plates.Count < 2)
+            try
             {
-                return;
-            }
+                var runtimePlates = JsonHelper.DeserializeObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>(
+                    JsonHelper.SerializeObject(Plates));
+                if (runtimePlates == null || runtimePlates.Count < 2
+                    || runtimePlates.Any(plate => plate == null || plate.LabwareModels == null
+                        || plate.LabwareModels.Any(item => item == null)))
+                    throw new InvalidOperationException("工作台布局不完整或存在无效槽位。");
 
-            var secondLane = Plates[1].LabwareModels;
-            if (secondLane.Count < 5)
-            {
-                while (secondLane.Count < 5)
+                var types = runtimePlates.SelectMany(plate => plate.LabwareModels)
+                    .Where(item => WorkTableLayoutSnapshot.IsMovable(item.Type)).Select(item => item.Type)
+                    .Concat(runtimePlates.Where(plate => plate.CalibrationReferences != null)
+                        .SelectMany(plate => plate.CalibrationReferences.Keys))
+                    .Distinct(StringComparer.Ordinal).OrderBy(type => type, StringComparer.Ordinal).ToList();
+                var dialog = new Window
                 {
-                    secondLane.Add(new LabwareModel { Type = "Default", Position = secondLane.Count });
-                }
-                return;
-            }
-
-            if (secondLane.Count == 5)
-            {
-                return;
-            }
-
-            for (int i = secondLane.Count - 1; i >= 0; i--)
-            {
-                if (secondLane[i].Type != "Default")
+                    Title = "修正标定参考",
+                    Width = 680,
+                    Height = 500,
+                    MinWidth = 560,
+                    MinHeight = 300,
+                    Owner = Application.Current?.MainWindow,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                var panel = new DockPanel { Margin = new Thickness(16) };
+                var explanation = new TextBlock
                 {
-                    continue;
-                }
-
-                secondLane.RemoveAt(i);
-                for (int position = i; position < secondLane.Count; position++)
+                    Text = "填写原绝对标定坐标对应的位置，不是本次拖动后的位置；不会修改耗材当前位置或原标定坐标；保存台面后生效",
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 16)
+                };
+                DockPanel.SetDock(explanation, Dock.Top);
+                panel.Children.Add(explanation);
+                var buttons = new StackPanel
                 {
-                    secondLane[position].Position = position;
-                }
-                return;
-            }
-        }
-
-        private void MoveLabware(string type, PlateModel targetPlate, int targetPosition)
-        {
-            var sourcePlate = Plates[2];
-            if (targetPlate.LabwareModels.Count <= targetPosition)
-            {
-                return;
-            }
-
-            var currentTarget = targetPlate.LabwareModels[targetPosition];
-            if (currentTarget.Type == type)
-            {
-                return;
-            }
-
-            int sourcePosition = -1;
-            for (int i = 0; i < sourcePlate.LabwareModels.Count; i++)
-            {
-                if (sourcePlate.LabwareModels[i].Type == type)
+                    Orientation = Orientation.Horizontal,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Margin = new Thickness(0, 16, 0, 0)
+                };
+                var confirmButton = new Button { Content = "确定", Width = 80, IsDefault = true };
+                var cancelButton = new Button { Content = "取消", Width = 80, Margin = new Thickness(12, 0, 0, 0), IsCancel = true };
+                buttons.Children.Add(confirmButton);
+                buttons.Children.Add(cancelButton);
+                DockPanel.SetDock(buttons, Dock.Bottom);
+                panel.Children.Add(buttons);
+                var rows = new StackPanel();
+                panel.Children.Add(new ScrollViewer
                 {
-                    sourcePosition = i;
-                    break;
+                    Content = rows,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+                });
+                dialog.Content = panel;
+                var selections = new List<(string Type, ComboBox Lane, ComboBox Position)>();
+                foreach (var type in types)
+                {
+                    var row = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+                    row.Children.Add(new TextBlock { Text = type, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
+                    var laneBox = new ComboBox
+                    {
+                        ItemsSource = new[] { "活动板1", "活动板2" },
+                        ToolTip = "原物理轨道",
+                        Margin = new Thickness(0, 0, 12, 0)
+                    };
+                    var positionBox = new ComboBox { ToolTip = "原物理槽号（从1开始）" };
+                    Grid.SetColumn(laneBox, 1);
+                    Grid.SetColumn(positionBox, 2);
+                    row.Children.Add(laneBox);
+                    row.Children.Add(positionBox);
+                    laneBox.SelectionChanged += (_, _) =>
+                    {
+                        positionBox.SelectedIndex = -1;
+                        positionBox.ItemsSource = laneBox.SelectedIndex < 0 ? null
+                            : Enumerable.Range(1, laneBox.SelectedIndex == 0 ? runtimePlates[0].LabwareModels.Count : 5).ToList();
+                        positionBox.SelectedIndex = -1;
+                    };
+                    if (runtimePlates[0].LayoutVersion == WorkTableLayoutSnapshot.CurrentVersion
+                        && runtimePlates[0].CalibrationReferences != null
+                        && runtimePlates[0].CalibrationReferences.TryGetValue(type, out var reference)
+                        && reference != null && reference.Lane is 0 or 1 && reference.Position >= 0
+                        && reference.Position < (reference.Lane == 0 ? runtimePlates[0].LabwareModels.Count : 5))
+                    {
+                        laneBox.SelectedIndex = reference.Lane;
+                        positionBox.SelectedIndex = reference.Position;
+                    }
+                    selections.Add((type, laneBox, positionBox));
+                    rows.Children.Add(row);
                 }
-            }
 
-            if (sourcePosition < 0)
+                Dictionary<string, AE.MatX.Model.Models.WorkTableReference> confirmedReferences = null;
+                confirmButton.Click += (_, _) =>
+                {
+                    if (selections.Any(selection => selection.Lane.SelectedIndex < 0 || selection.Position.SelectedIndex < 0))
+                    {
+                        MessageBox.Show(dialog, "请为每种耗材明确选择原物理轨道和槽号。", "参考未填写完整", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    if (MessageBox.Show(dialog, "是否已逐项确认这些槽位对应原绝对标定坐标，而不是耗材当前位置？\n确认后仅更新草稿，保存台面后生效。",
+                        "确认原标定参考", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                        return;
+                    confirmedReferences = selections.ToDictionary(selection => selection.Type,
+                        selection => new AE.MatX.Model.Models.WorkTableReference
+                        {
+                            Lane = selection.Lane.SelectedIndex,
+                            Position = (int)selection.Position.SelectedItem - 1
+                        }, StringComparer.Ordinal);
+                    dialog.DialogResult = true;
+                };
+                if (dialog.ShowDialog() != true || !CanEditWorkTable()) return;
+
+                WorkTableLayoutSnapshot.PrepareLegacyLayout(runtimePlates, confirmedReferences);
+                _ = new WorkTableLayoutSnapshot(runtimePlates);
+                var repairedDraft = JsonHelper.DeserializeObject<ObservableCollection<PlateModel>>(JsonHelper.SerializeObject(runtimePlates));
+                if (repairedDraft == null || repairedDraft.Count == 0)
+                    throw new InvalidOperationException("修正后的台面草稿无效。");
+                Plates = repairedDraft;
+                MessageBox.Show("标定参考已修正到草稿，请保存台面后生效。", "修正完成", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
             {
-                return;
+                MessageBox.Show($"标定参考修正失败，原草稿已保留：{ex.Message}", "修正失败", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            var movedLabware = sourcePlate.LabwareModels[sourcePosition];
-            sourcePlate.LabwareModels[sourcePosition] = currentTarget;
-            currentTarget.Position = sourcePosition;
-            targetPlate.LabwareModels[targetPosition] = movedLabware;
-            movedLabware.Position = targetPosition;
         }
 
         /// <summary>
@@ -318,14 +372,31 @@ namespace AE.MatX.Startup.ViewModel
         /// </summary>
         private void SaveWorkTable()
         {
-            var workTableData = registerService.DataCenter.GetWorkTableData(MatX.Model.Enums.ScriptType.SmallGlass);
-            var txt = JsonHelper.SerializeObject(Plates);
-            var workTableEntity = new WorkTableEntites();
-            workTableEntity.WorkTableData = txt;
-            workTableEntity.WorkbenchType = MatX.Model.Enums.ScriptType.SmallGlass;
-            workTableEntity.Id = workTableData.Id;
-            bool issuccess = registerService.DataCenter.UpdateWorkTable(workTableEntity);
-            AppSession.Instance[0].PlateModels = txt.JsonToObject<ObservableCollection<AE.MatX.Model.Models.PlateModel>>();
+            if (!CanEditWorkTable())
+            {
+                return;
+            }
+
+            try
+            {
+                var workTableEntity = new WorkTableEntites
+                {
+                    WorkTableData = JsonHelper.SerializeObject(Plates),
+                    WorkbenchType = ScriptType.SmallGlass
+                };
+                if (!registerService.DataCenter.UpdateWorkTable(workTableEntity))
+                {
+                    MessageBox.Show("工作台保存失败，请确认设备已停止且没有正在执行的操作。", "保存失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                InitializePlates();
+                MessageBox.Show("工作台保存成功。", "保存成功", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"工作台保存失败：{ex.Message}", "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         /// <summary>
@@ -334,23 +405,42 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="args">事件参数</param>
         private void LawareFromSideDrop(DropEventArgs args)
         {
-            Border dragSource = args.DragSource as Border;
-            Border dropTarget = args.DropTarget as Border;
-            var labwareModel = dropTarget.DataContext as LabwareModel;
-            int plateIndex = -1;
-            int labwareIndex = -1;
-
-            for (int i = 0; i < Plates.Count; i++)
+            if (!CanEditWorkTable())
             {
-                var plate = Plates[i];
-                labwareIndex = plate.LabwareModels.IndexOf(labwareModel);
-                if (labwareIndex != -1)
-                {
-                    plateIndex = i;
-                    break;
-                }
+                return;
             }
-            Plates[plateIndex].LabwareModels[labwareModel.Position] = (new LabwareModel { Type = dragSource.ToolTip.ToString(), Position = labwareModel.Position });
+
+            if (args?.DragSource is not Border dragSource || args.DropTarget is not Border dropTarget
+                || dropTarget.DataContext is not LabwareModel target || target.Type != "Default"
+                || !TryFindLabware(target, out int plateIndex, out int labwareIndex))
+            {
+                return;
+            }
+
+            if (dragSource.ToolTip is not string type || !WorkTableLayoutSnapshot.IsMovable(type))
+            {
+                MessageBox.Show("不支持的耗材类型。", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (Plates.FirstOrDefault()?.CalibrationReferences?.ContainsKey(type) != true)
+            {
+                MessageBox.Show("该耗材没有已确认的原标定参考槽位，不能推测位置或添加。", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (Plates.Any(plate => plate?.LabwareModels?.Any(item => item?.Type == type) == true))
+            {
+                MessageBox.Show("当前流程按类型引用耗材，请移动已有耗材", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            Plates[plateIndex].LabwareModels[labwareIndex] = new LabwareModel
+            {
+                Type = type,
+                Position = labwareIndex,
+                LabwareInstanceId = Guid.NewGuid().ToString("N")
+            };
         }
         /// <summary>
         /// 实验器皿内部工作表格释放
@@ -358,38 +448,23 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="args">事件参数</param>
         private void LawareInWorkTableDrop(DropEventArgs args)
         {
-            Border dragSource = args.DragSource as Border;
-            Border dropTarget = args.DropTarget as Border;
-            var labwareModelSource = dragSource.DataContext as LabwareModel;
-            var labwareModelTarget = dropTarget.DataContext as LabwareModel;
-
-            int plateSourceIndex = -1;
-            int labwareSourceIndex = -1;
-            int plateTargetIndex = -1;
-            int labwareTargetIndex = -1;
-            for (int i = 0; i < Plates.Count; i++)
+            if (!CanEditWorkTable())
             {
-                var plate = Plates[i];
-                labwareSourceIndex = plate.LabwareModels.IndexOf(labwareModelSource);
-                if (labwareSourceIndex != -1)
-                {
-                    plateSourceIndex = i;
-                    break;
-                }
-            }
-            Plates[plateSourceIndex].LabwareModels[labwareModelSource.Position] = (new LabwareModel { Type = "Default", Position = labwareModelSource.Position });
-            for (int i = 0; i < Plates.Count; i++)
-            {
-                var plate = Plates[i];
-                labwareTargetIndex = plate.LabwareModels.IndexOf(labwareModelTarget);
-                if (labwareTargetIndex != -1)
-                {
-                    plateTargetIndex = i;
-                    break;
-                }
+                return;
             }
 
-            Plates[plateTargetIndex].LabwareModels[labwareModelTarget.Position] = (new LabwareModel { Type = labwareModelSource.Type, Position = labwareModelTarget.Position });
+            if (args?.DragSource is not Border dragSource || args.DropTarget is not Border dropTarget
+                || dragSource.DataContext is not LabwareModel source || dropTarget.DataContext is not LabwareModel target
+                || ReferenceEquals(source, target) || !WorkTableLayoutSnapshot.IsMovable(source.Type) || target.Type != "Default"
+                || !TryFindLabware(source, out int sourcePlateIndex, out int sourceIndex)
+                || !TryFindLabware(target, out int targetPlateIndex, out int targetIndex))
+            {
+                return;
+            }
+
+            source.Position = targetIndex;
+            Plates[sourcePlateIndex].LabwareModels[sourceIndex] = new LabwareModel { Type = "Default", Position = sourceIndex };
+            Plates[targetPlateIndex].LabwareModels[targetIndex] = source;
         }
         /// <summary>
         /// 句柄双击点击
@@ -425,6 +500,52 @@ namespace AE.MatX.Startup.ViewModel
         #endregion
 
         #region 辅助函数
+
+        private bool CanEditWorkTable()
+        {
+            var context = AppSession.Instance[0];
+            lock (context.WorkTableSyncRoot)
+            {
+                if (registerService.GetSystemStatus() is SystemStatus.None or SystemStatus.Stop
+                    && context.WorkTableActiveOperations == 0)
+                {
+                    return true;
+                }
+            }
+
+            MessageBox.Show("仅在设备未运行或已停止时允许编辑和保存工作台。", "工作台不可编辑", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
+        private bool TryFindLabware(LabwareModel labware, out int plateIndex, out int labwareIndex)
+        {
+            plateIndex = -1;
+            labwareIndex = -1;
+            if (labware == null || Plates == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < Plates.Count; i++)
+            {
+                var slots = Plates[i]?.LabwareModels;
+                if (slots == null)
+                {
+                    continue;
+                }
+
+                for (int j = 0; j < slots.Count; j++)
+                {
+                    if (ReferenceEquals(slots[j], labware))
+                    {
+                        plateIndex = i;
+                        labwareIndex = j;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
 
         #endregion
     }

@@ -1770,9 +1770,9 @@ namespace WindowBusiness.Model.AIModel
                 {
                     TipTypeId = group.Key switch
                     {
-                        TipTypeEnum.Fifty => new ShareProperty { ID = 1, Name = "50ul" },
-                        TipTypeEnum.TwoHundred => new ShareProperty { ID = 2, Name = "200ul" },
-                        _ => new ShareProperty { ID = 3, Name = "1000ul" }
+                        TipTypeEnum.Fifty => new ShareProperty { ID = 1, Name = "50µL" },
+                        TipTypeEnum.TwoHundred => new ShareProperty { ID = 2, Name = "200µL" },
+                        _ => new ShareProperty { ID = 3, Name = "1000µL" }
                     }
                 };
 

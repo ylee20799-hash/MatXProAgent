@@ -1935,10 +1935,15 @@ namespace AE.MatX.Service.Register
             MyLogHelper.Script(code, LoggerTypeEnum.Info, false);
             MyLogHelper.Script($"*********************************代码尾部*********************************", LoggerTypeEnum.Info, false);
             long generation;
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot layout;
             lock (executionStateLock)
             {
-                generation = ++executionGeneration;
-                AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
+                lock (AppSession.Instance[0].WorkTableSyncRoot)
+                {
+                    generation = ++executionGeneration;
+                    layout = AppSession.Instance[0].WorkTableLayout;
+                    AppSession.Instance[0].SystemStatus = SystemStatus.Runing;
+                }
                 StartExecutionCallback?.Invoke(AppSession.Instance[0].SystemStatus);
             }
             Task.Run((async () =>
@@ -1946,6 +1951,7 @@ namespace AE.MatX.Service.Register
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 var execution = new ExecutionState { Generation = generation };
                 currentExecution.Value = execution;
+                AppSession.Instance[0].ExecutionWorkTableLayout.Value = layout;
                 actionRecoveryRequests.Clear();
                 bool success = false;
                 string message = "执行未完成";

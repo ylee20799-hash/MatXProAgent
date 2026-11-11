@@ -15,6 +15,290 @@ namespace WindowBusiness.Tests
     public class SchedulerFileServiceTests
     {
         [TestMethod]
+        public void WorkTable_MoveUsesReferenceDeltaAndDoesNotMutateCalibration()
+        {
+            var plates = WorkTableTestLayout();
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 }
+            });
+            string id = plates[0].LabwareModels[0].LabwareInstanceId;
+            var item = plates[0].LabwareModels[0];
+            plates[0].LabwareModels[0] = new() { Type = "Default", Position = 0 };
+            item.Position = 2;
+            plates[1].LabwareModels[2] = item;
+            var snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates);
+            var original = new AE.MatX.Model.Entities.DeviceSettingEntites.PipettingVectors.PipettingCoordinateEntity
+                { SubAreaId = 1, X = 100, Y = 200, Z1 = 10, Z2 = 20, Z3 = 30 };
+            var areas = new[] { new AE.MatX.Model.Entities.DeviceSettingEntites.SubAreasEntity
+                { SubAreaId = 1, SubAreaName = "200µL" } };
+            for (int i = 0; i < 3; i++)
+            {
+                var result = snapshot.ResolveCoordinate("200µL", areas, new[] { original });
+                Assert.AreEqual(250f, result.X);
+                Assert.AreEqual(390f, result.Y);
+                Assert.AreEqual(20f, result.Z2!.Value);
+                Assert.AreNotSame(original, result);
+            }
+            Assert.AreEqual(100f, original.X);
+            Assert.AreEqual(200f, original.Y);
+            Assert.AreEqual(id, snapshot.ResolveStateKey("200µL"));
+            Assert.AreEqual("200µL", snapshot.ResolveAreaName(id));
+            item.Position = 3;
+            Assert.AreEqual(390f, snapshot.ResolveCoordinate(id, areas, new[] { original }).Y);
+        }
+
+        [TestMethod]
+        public void WorkTable_RejectsMissingAndAmbiguousLabware()
+        {
+            var plates = WorkTableTestLayout();
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 }
+            });
+            var snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates);
+            Assert.ThrowsException<InvalidOperationException>(() => snapshot.ResolveStateKey("50µL"));
+            plates[1].LabwareModels[0] = new() { Type = "200µL", Position = 0, LabwareInstanceId = "second" };
+            snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates);
+            Assert.ThrowsException<InvalidOperationException>(() => snapshot.ResolveStateKey("200µL"));
+            Assert.AreEqual("second", snapshot.ResolveStateKey("second"));
+            Assert.AreEqual("GarbageBox", snapshot.ResolveAreaName("GarbageBox"));
+        }
+
+        [TestMethod]
+        public void WorkTable_ReferencesAndInstanceSurviveSerializationAndReload()
+        {
+            var plates = WorkTableTestLayout();
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 }
+            });
+            var item = plates[0].LabwareModels[0];
+            plates[0].LabwareModels[0] = new() { Type = "Default", Position = 0 };
+            item.Position = 4;
+            plates[1].LabwareModels[4] = item;
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+            var loaded = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AE.MatX.Model.Models.PlateModel>>(json)!;
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(loaded);
+            Assert.AreEqual(item.LabwareInstanceId, loaded[1].LabwareModels[4].LabwareInstanceId);
+            Assert.AreEqual("Default", loaded[0].LabwareModels[0].Type);
+            Assert.AreEqual(0, loaded[0].CalibrationReferences["200µL"].Lane);
+            Assert.AreEqual(0, loaded[0].CalibrationReferences["200µL"].Position);
+            _ = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(loaded);
+        }
+
+        [TestMethod]
+        public void WorkTable_LegacyReferencesRequireExplicitConfirmation()
+        {
+            var plates = WorkTableTestLayout();
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+            var error = Assert.ThrowsException<InvalidOperationException>(() =>
+                AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates));
+            Assert.AreEqual("工作台标定参考未经确认，请在工作台重新指定原标定物理槽位后保存", error.Message);
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(plates));
+        }
+
+        [TestMethod]
+        public void WorkTable_ThreeLaneMigrationPreservesAllLabwareWhenPreferredSlotsAreOccupied()
+        {
+            var plates = WorkTableTestLayout();
+            plates[0].LabwareModels[0].Type = "50µL";
+            plates[1].LabwareModels[1].Type = "4ml 96-well Microplate";
+            plates[1].LabwareModels[2].Type = "1000µL";
+            plates.Add(new() { Name = "Lane3", LabwareModels = new()
+            {
+                new() { Type = "200µL", Position = 0 },
+                new() { Type = "6-well Reagent Rack", Position = 1 },
+                new() { Type = "12-well Reagent Rack", Position = 2 }
+            } });
+            var original = plates.SelectMany(p => p.LabwareModels)
+                .Where(p => AE.MatX.Model.Models.WorkTableLayoutSnapshot.IsMovable(p.Type)).ToArray();
+
+            var confirmedReferences = new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["50µL"] = new() { Lane = 0, Position = 0 },
+                ["200µL"] = new() { Lane = 0, Position = 1 },
+                ["1000µL"] = new() { Lane = 1, Position = 0 },
+                ["4ml 96-well Microplate"] = new() { Lane = 1, Position = 1 },
+                ["6-well Reagent Rack"] = new() { Lane = 1, Position = 2 },
+                ["12-well Reagent Rack"] = new() { Lane = 1, Position = 3 }
+            };
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, confirmedReferences);
+
+            var visible = plates.Take(2).SelectMany(p => p.LabwareModels)
+                .Where(p => AE.MatX.Model.Models.WorkTableLayoutSnapshot.IsMovable(p.Type)).ToArray();
+            CollectionAssert.AreEquivalent(original, visible);
+            Assert.IsTrue(plates[2].LabwareModels.All(p => p.Type == "Default"));
+            Assert.AreEqual("50µL", plates[0].LabwareModels[0].Type);
+            Assert.AreEqual("4ml 96-well Microplate", plates[1].LabwareModels[1].Type);
+            Assert.AreEqual("1000µL", plates[1].LabwareModels[2].Type);
+            Assert.AreEqual(0, plates[0].CalibrationReferences["200µL"].Lane);
+            Assert.AreNotEqual(2, plates[0].CalibrationReferences["200µL"].Lane);
+            Assert.AreEqual(1, plates[0].CalibrationReferences["200µL"].Position);
+            var snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates);
+            foreach (var item in original) Assert.AreEqual(item.LabwareInstanceId, snapshot.ResolveStateKey(item.Type));
+        }
+
+        [TestMethod]
+        public void WorkTable_LegacyMigrationRejectsInsufficientVisibleSlotsWithoutLosingLabware()
+        {
+            var plates = WorkTableTestLayout();
+            plates[0].LabwareModels[1].Type = "50µL";
+            foreach (var item in plates[1].LabwareModels) item.Type = "GarbageBox";
+            plates.Add(new() { Name = "Lane3", LabwareModels = new()
+                { new() { Type = "6-well Reagent Rack", Position = 0 } } });
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+
+            var confirmedReferences = new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 },
+                ["50µL"] = new() { Lane = 0, Position = 1 },
+                ["6-well Reagent Rack"] = new() { Lane = 1, Position = 0 }
+            };
+            var error = Assert.ThrowsException<InvalidOperationException>(() =>
+                AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, confirmedReferences));
+
+            StringAssert.Contains(error.Message, "空槽不足");
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(plates));
+        }
+
+        [TestMethod]
+        public void WorkTable_VersionOneLaneTwoReferenceRequiresExplicitCorrection()
+        {
+            var plates = WorkTableTestLayout();
+            plates[0].LayoutVersion = 1;
+            plates[0].CalibrationReferences["200µL"] = new() { Lane = 2, Position = 0 };
+            plates[0].LabwareModels[0].LabwareInstanceId = "existing-instance";
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+
+            Assert.ThrowsException<InvalidOperationException>(() =>
+                AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates));
+            Assert.ThrowsException<InvalidOperationException>(() =>
+                new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates));
+
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(plates));
+        }
+
+        [TestMethod]
+        public void WorkTable_VersionOneCorrectionPreservesPlacementInstanceAndCalibration()
+        {
+            var plates = WorkTableTestLayout();
+            plates[0].LayoutVersion = 1;
+            var oldReferences = plates[0].CalibrationReferences;
+            oldReferences["200µL"] = new() { Lane = 2, Position = 0 };
+            var item = plates[0].LabwareModels[0];
+            item.LabwareInstanceId = "existing-instance";
+            plates[0].LabwareModels[0] = new() { Type = "Default", Position = 0 };
+            item.Position = 1;
+            plates[0].LabwareModels[1] = item;
+            var confirmedReferences = new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 }
+            };
+            string beforeReferences = Newtonsoft.Json.JsonConvert.SerializeObject(confirmedReferences);
+            string beforeOldReferences = Newtonsoft.Json.JsonConvert.SerializeObject(oldReferences);
+            var original = new AE.MatX.Model.Entities.DeviceSettingEntites.PipettingVectors.PipettingCoordinateEntity
+                { SubAreaId = 1, X = 100, Y = 200, Z1 = 10, Z2 = 20, Z3 = 30 };
+            string beforeCoordinate = Newtonsoft.Json.JsonConvert.SerializeObject(original);
+            var areas = new[] { new AE.MatX.Model.Entities.DeviceSettingEntites.SubAreasEntity
+                { SubAreaId = 1, SubAreaName = "200µL" } };
+
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, confirmedReferences);
+
+            Assert.AreEqual(2, plates[0].LayoutVersion);
+            Assert.AreSame(item, plates[0].LabwareModels[1]);
+            Assert.AreEqual("Default", plates[0].LabwareModels[0].Type);
+            Assert.AreEqual(1, item.Position);
+            Assert.AreEqual("existing-instance", item.LabwareInstanceId);
+            Assert.AreEqual(0, plates[0].CalibrationReferences["200µL"].Lane);
+            Assert.AreEqual(0, plates[0].CalibrationReferences["200µL"].Position);
+            Assert.AreNotSame(confirmedReferences, plates[0].CalibrationReferences);
+            Assert.AreNotSame(confirmedReferences["200µL"], plates[0].CalibrationReferences["200µL"]);
+            Assert.AreNotSame(oldReferences, plates[0].CalibrationReferences);
+            var snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates);
+            var result = snapshot.ResolveCoordinate(item.LabwareInstanceId, areas, new[] { original });
+            Assert.AreEqual(100f, result.X);
+            Assert.AreEqual(295f, result.Y);
+            Assert.AreNotSame(original, result);
+            Assert.AreEqual(beforeCoordinate, Newtonsoft.Json.JsonConvert.SerializeObject(original));
+            Assert.AreEqual(beforeReferences, Newtonsoft.Json.JsonConvert.SerializeObject(confirmedReferences));
+            Assert.AreEqual(beforeOldReferences, Newtonsoft.Json.JsonConvert.SerializeObject(oldReferences));
+        }
+
+        [TestMethod]
+        public void WorkTable_VersionTwoReloadAndDragDoNotResetReferences()
+        {
+            var plates = WorkTableTestLayout();
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates,
+                new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+                {
+                    ["200µL"] = new() { Lane = 0, Position = 0 }
+                });
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+            var loaded = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AE.MatX.Model.Models.PlateModel>>(json)!;
+            var references = loaded[0].CalibrationReferences;
+            var reference = references["200µL"];
+            var item = loaded[0].LabwareModels[0];
+            string id = item.LabwareInstanceId;
+            loaded[0].LabwareModels[0] = new() { Type = "Default", Position = 0 };
+            item.Position = 3;
+            loaded[1].LabwareModels[3] = item;
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(loaded);
+
+            AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(loaded);
+
+            Assert.AreEqual(2, loaded[0].LayoutVersion);
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(loaded));
+            Assert.AreSame(references, loaded[0].CalibrationReferences);
+            Assert.AreSame(reference, loaded[0].CalibrationReferences["200µL"]);
+            Assert.AreEqual(0, reference.Lane);
+            Assert.AreEqual(0, reference.Position);
+            Assert.AreSame(item, loaded[1].LabwareModels[3]);
+            Assert.AreEqual(id, item.LabwareInstanceId);
+            var snapshot = new AE.MatX.Model.Models.WorkTableLayoutSnapshot(loaded);
+            Assert.AreEqual(id, snapshot.ResolveStateKey("200µL"));
+        }
+
+        [DataTestMethod]
+        [DataRow(2, 0)]
+        [DataRow(0, -1)]
+        [DataRow(0, 2)]
+        [DataRow(1, 5)]
+        public void WorkTable_RejectsInvalidReferencesEvenForUnplacedTypes(int lane, int position)
+        {
+            var plates = WorkTableTestLayout();
+            var confirmedReferences = new Dictionary<string, AE.MatX.Model.Models.WorkTableReference>
+            {
+                ["200µL"] = new() { Lane = 0, Position = 0 },
+                ["50µL"] = new() { Lane = lane, Position = position }
+            };
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(plates);
+            string beforeReferences = Newtonsoft.Json.JsonConvert.SerializeObject(confirmedReferences);
+
+            Assert.ThrowsException<InvalidOperationException>(() =>
+                AE.MatX.Model.Models.WorkTableLayoutSnapshot.PrepareLegacyLayout(plates, confirmedReferences));
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(plates));
+            Assert.AreEqual(beforeReferences, Newtonsoft.Json.JsonConvert.SerializeObject(confirmedReferences));
+
+            plates[0].LayoutVersion = 2;
+            plates[0].LabwareModels[0].LabwareInstanceId = "existing-instance";
+            plates[0].CalibrationReferences = confirmedReferences;
+            Assert.ThrowsException<InvalidOperationException>(() =>
+                new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates));
+        }
+
+        private static List<AE.MatX.Model.Models.PlateModel> WorkTableTestLayout()
+        {
+            return new()
+            {
+                new() { Name = "Lane1", LabwareModels = new()
+                    { new() { Type = "200µL", Position = 0 }, new() { Type = "Default", Position = 1 } } },
+                new() { Name = "Lane2", LabwareModels = new(Enumerable.Range(0, 5).Select(i =>
+                    new AE.MatX.Model.Models.LabwareModel { Type = "Default", Position = i })) }
+            };
+        }
+
+        [TestMethod]
         public void NodeValidation_ReportsAllFailedNodesAndContextErrors()
         {
             var parent = new WindowBusiness.Model.LogicCommandsModel.GroupModel

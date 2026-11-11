@@ -82,6 +82,16 @@ namespace AE.MatX.Common.DataCenter
         /// 获取或设置孔板模型
         /// </summary>
         public ObservableCollection<PlateModel> PlateModels { get; set; } = new ObservableCollection<PlateModel>();
+
+        public object WorkTableSyncRoot { get; } = new();
+        public int WorkTableActiveOperations { get; set; }
+        private WorkTableLayoutSnapshot workTableLayout = WorkTableLayoutSnapshot.Empty;
+        public AsyncLocal<WorkTableLayoutSnapshot> ExecutionWorkTableLayout { get; } = new();
+        public WorkTableLayoutSnapshot WorkTableLayout
+        {
+            get => ExecutionWorkTableLayout.Value ?? Volatile.Read(ref workTableLayout);
+            set => Volatile.Write(ref workTableLayout, value);
+        }
         /// <summary>
         /// 获取或设置是否机械臂移动
         /// </summary>

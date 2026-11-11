@@ -337,7 +337,7 @@
         </DataTemplate>
         <DataTemplate x:Key="TwoHundredTipBoxTemplate">
             <Grid>
-                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="200ul">
+                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="200µL">
                     <Border.ContextMenu>
                         <ContextMenu>
                             <MenuItem
@@ -701,6 +701,15 @@
                 Template="{StaticResource TitleBarTemplate}" />
             <Button
                 Grid.Row="0"
+                Width="120"
+                Height="25"
+                Margin="5,0,160,1"
+                HorizontalAlignment="Right"
+                Command="{Binding RepairCalibrationReferencesCommand}"
+                Content="修正标定参考"
+                Style="{StaticResource WorktableSaveButtonStyle}" />
+            <Button
+                Grid.Row="0"
                 Width="70"
                 Height="25"
                 Margin="5,0,80,1"
@@ -979,7 +988,7 @@
 
                                                 </Grid>
                                                 <Grid x:Name="FiftyTipBox">
-                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50ul">
+                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50µL">
                                                         <ig:DragDropManager.DragSource>
                                                             <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
                                                                 <hc:Interaction.Triggers>
@@ -1016,10 +1025,10 @@
                                                     <TextBlock
                                                         Grid.Row="1"
                                                         Style="{StaticResource PlateTextStyle}"
-                                                        Text="50ul" />
+                                                        Text="50µL" />
 
                                                 </Grid>
-                                                <Grid x:Name="TwoHunTipBox" ToolTip="200ul">
+                                                <Grid x:Name="TwoHunTipBox" ToolTip="200µL">
                                                     <Border Style="{StaticResource PlateBoxStyle}">
                                                         <ig:DragDropManager.DragSource>
                                                             <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
@@ -1056,10 +1065,10 @@
                                                     <TextBlock
                                                         Grid.Row="1"
                                                         Style="{StaticResource PlateTextStyle}"
-                                                        Text="200ul" />
+                                                        Text="200µL" />
                                                 </Grid>
                                                 <Grid x:Name="OneThTipBox">
-                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="1000ul">
+                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="1000µL">
                                                         <ig:DragDropManager.DragSource>
                                                             <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
                                                                 <hc:Interaction.Triggers>
@@ -1096,7 +1105,7 @@
                                                     <TextBlock
                                                         Grid.Row="1"
                                                         Style="{StaticResource PlateTextStyle}"
-                                                        Text="1000ul" />
+                                                        Text="1000µL" />
 
                                                 </Grid>
                                             </StackPanel>

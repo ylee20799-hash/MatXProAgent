@@ -17,6 +17,10 @@ namespace WindowBusiness.Model.LabWareDropHelerModel
     /// </summary>
     public class PlateModel : BindableBase
     {
+        public int LayoutVersion { get; set; }
+
+        public Dictionary<string, AE.MatX.Model.Models.WorkTableReference> CalibrationReferences { get; set; } = new();
+
         /// <summary>
         /// 保存名称
         /// </summary>
