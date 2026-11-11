@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using AE.MatX.Startup.Helper;
 using AE.MatX.Model;
 using System.Windows;
@@ -70,6 +70,7 @@ namespace AE.MatX.Startup.ViewModel
             FishNodes = new();
             ItemClickCommand = new DelegateCommand<ProcessParameterItem>(GeneFishboneDiagram);
             parsingTimer.Tick += (_, _) => ElapsedText = $"已耗时 {parsingWatch.Elapsed:mm\\:ss}";
+            estimateTimer.Tick += (_, _) => RefreshEstimatedEnd(Stopwatch.GetTimestamp());
         }
 
 
@@ -82,6 +83,130 @@ namespace AE.MatX.Startup.ViewModel
         private bool solutionExecutionActive;
         private readonly Stopwatch parsingWatch = new();
         private readonly System.Windows.Threading.DispatcherTimer parsingTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private readonly System.Windows.Threading.DispatcherTimer estimateTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private TimeSpan? plannedMakespan;
+        private DateTimeOffset estimateStart;
+        private bool estimatePending;
+        private bool estimateActive;
+        private long? pauseTimestamp;
+        private double pausedSeconds;
+        private long estimateGeneration;
+        private int subscriptionVersion;
+        private string plannedDurationText = "不可用";
+        public string PlannedDurationText { get => plannedDurationText; private set => SetProperty(ref plannedDurationText, value); }
+        private string estimatedEndText = "待启动";
+        public string EstimatedEndText { get => estimatedEndText; private set => SetProperty(ref estimatedEndText, value); }
+
+        private void ResetEstimate()
+        {
+            EndEstimate("待启动");
+            plannedMakespan = null;
+            PlannedDurationText = "不可用";
+        }
+
+        private void BeginEstimate()
+        {
+            EndEstimate("待启动");
+            pausedSeconds = 0;
+            estimatePending = true;
+            // 仅本页面智能启动建立会话，起点紧邻真正的启动调用。
+            estimateStart = DateTimeOffset.Now;
+        }
+
+        private void EndEstimate(string text)
+        {
+            System.Threading.Interlocked.Increment(ref estimateGeneration);
+            estimatePending = false;
+            estimateActive = false;
+            pauseTimestamp = null;
+            estimateTimer.Stop();
+            EstimatedEndText = text;
+        }
+
+        private void RefreshEstimatedEnd(long timestamp)
+        {
+            if (!estimateActive) return;
+            if (plannedMakespan is not TimeSpan makespan || makespan < TimeSpan.Zero)
+            {
+                EstimatedEndText = "不可用";
+                return;
+            }
+            double pause = pausedSeconds + (pauseTimestamp is long start
+                ? Math.Max(0, (timestamp - start) / (double)Stopwatch.Frequency) : 0);
+            try
+            {
+                EstimatedEndText = estimateStart.Add(makespan).AddSeconds(pause).ToString("yyyy-MM-dd HH:mm:ss");
+            }
+            catch (ArgumentOutOfRangeException) { EstimatedEndText = "不可用"; }
+            catch (OverflowException) { EstimatedEndText = "不可用"; }
+        }
+
+        private void QueueExecutionStatus(SystemStatus status, Action<long> updateEstimate = null)
+        {
+            long timestamp = Stopwatch.GetTimestamp();
+            long generation = System.Threading.Volatile.Read(ref estimateGeneration);
+            int version = System.Threading.Volatile.Read(ref subscriptionVersion);
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!isSubscribed || version != subscriptionVersion || generation != estimateGeneration) return;
+                ExecutionStatus = status;
+                if (generation == estimateGeneration) updateEstimate?.Invoke(timestamp);
+            }));
+        }
+
+        private void OnExecutionStarted(SystemStatus status)
+        {
+            QueueExecutionStatus(status, timestamp =>
+            {
+                if (!estimatePending || status != SystemStatus.Runing) return;
+                estimatePending = false;
+                estimateActive = true;
+                RefreshEstimatedEnd(timestamp);
+            });
+        }
+
+        private void OnExecutionPaused(SystemStatus status)
+        {
+            QueueExecutionStatus(status, timestamp =>
+            {
+                if (!estimateActive || status != SystemStatus.Pause || pauseTimestamp.HasValue) return;
+                pauseTimestamp = timestamp;
+                RefreshEstimatedEnd(timestamp);
+                estimateTimer.Start();
+            });
+        }
+
+        private void OnExecutionContinued(SystemStatus status)
+        {
+            QueueExecutionStatus(status, timestamp =>
+            {
+                if (!estimateActive || status != SystemStatus.Runing || pauseTimestamp is not long start) return;
+                pausedSeconds += Math.Max(0, (timestamp - start) / (double)Stopwatch.Frequency);
+                pauseTimestamp = null;
+                estimateTimer.Stop();
+                RefreshEstimatedEnd(timestamp);
+            });
+        }
+
+        private void OnExecutionStopped(SystemStatus status)
+        {
+            QueueExecutionStatus(status, _ =>
+            {
+                if (estimateActive || estimatePending) EndEstimate("已停止");
+            });
+        }
+
+        private void OnExecutionOver(SystemStatus status)
+        {
+            QueueExecutionStatus(status, timestamp =>
+            {
+                if (!estimateActive && !estimatePending) return;
+                RefreshEstimatedEnd(timestamp);
+                estimateTimer.Stop();
+                // 完成与失败只由带有结果的 ExecutionFinished 判定。
+            });
+        }
+
         public int SelectedModeIndex
         {
             get => selectedModeIndex;
@@ -130,6 +255,7 @@ namespace AE.MatX.Startup.ViewModel
         }
         private void ResetParsedResult()
         {
+            ResetEstimate();
             extractedRequest = null;
             TreeNodes = null;
             ProcessParametersDic.Clear();
@@ -351,14 +477,17 @@ namespace AE.MatX.Startup.ViewModel
                 return;
             }
 
+            System.Threading.Interlocked.Increment(ref subscriptionVersion);
             isSubscribed = true;
-            registerService.StartExecutionCallback += OnExecutionStatusChanged;
-            registerService.StopExecutionCallback += OnExecutionStatusChanged;
-            registerService.PauseExecutionCallback += OnExecutionStatusChanged;
-            registerService.ContinueExecutionCallback += OnExecutionStatusChanged;
-            registerService.ExecutionOverCallback += OnExecutionStatusChanged;
+            registerService.StartExecutionCallback += OnExecutionStarted;
+            registerService.StopExecutionCallback += OnExecutionStopped;
+            registerService.PauseExecutionCallback += OnExecutionPaused;
+            registerService.ContinueExecutionCallback += OnExecutionContinued;
+            registerService.ExecutionOverCallback += OnExecutionOver;
             registerService.NodeExecuting += OnNodeExecuting;
             registerService.ExecutionFinished += OnExecutionFinished;
+            registerService.ActionRecoveryRequested += OnActionRecoveryRequested;
+            foreach (var request in registerService.GetPendingActionRecoveries()) OnActionRecoveryRequested(request);
             if (IsResolving) parsingTimer.Start();
             ExecutionStatus = registerService.GetSystemStatus();
         }
@@ -366,19 +495,23 @@ namespace AE.MatX.Startup.ViewModel
         private void Unloaded()
         {
             parsingTimer.Stop();
+            estimateTimer.Stop();
+            if (estimateActive || estimatePending) EndEstimate("不可用");
+            System.Threading.Interlocked.Increment(ref subscriptionVersion);
             if (!isSubscribed)
             {
                 return;
             }
 
             isSubscribed = false;
-            registerService.StartExecutionCallback -= OnExecutionStatusChanged;
-            registerService.StopExecutionCallback -= OnExecutionStatusChanged;
-            registerService.PauseExecutionCallback -= OnExecutionStatusChanged;
-            registerService.ContinueExecutionCallback -= OnExecutionStatusChanged;
-            registerService.ExecutionOverCallback -= OnExecutionStatusChanged;
+            registerService.StartExecutionCallback -= OnExecutionStarted;
+            registerService.StopExecutionCallback -= OnExecutionStopped;
+            registerService.PauseExecutionCallback -= OnExecutionPaused;
+            registerService.ContinueExecutionCallback -= OnExecutionContinued;
+            registerService.ExecutionOverCallback -= OnExecutionOver;
             registerService.NodeExecuting -= OnNodeExecuting;
             registerService.ExecutionFinished -= OnExecutionFinished;
+            registerService.ActionRecoveryRequested -= OnActionRecoveryRequested;
         }
 
         private void RefreshOperationAvailability()
@@ -387,6 +520,17 @@ namespace AE.MatX.Startup.ViewModel
             RaisePropertyChanged(nameof(CanEditSchedule));
             RaisePropertyChanged(nameof(CanImport));
             RaisePropertyChanged(nameof(CanResolve));
+        }
+
+        private void OnActionRecoveryRequested(ActionRecoveryRequest request)
+        {
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!isSubscribed || registerService.GetSystemStatus() != SystemStatus.Pause) return;
+                var choice = MessageBox.Show($"动作执行失败，流程已暂停。\n节点：{request.NodeUid}\n错误：{request.Error}\n\n请确认设备现场安全；选择“是”将跳过此动作并继续后续流程（不会重试）。", "异常恢复确认", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (choice == MessageBoxResult.Yes && !request.ConfirmSkip())
+                    MessageBox.Show("恢复请求已失效或设备状态未解除，流程仍保持暂停。", "无法恢复", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }));
         }
 
         private void OnNodeExecuting(string uid)
@@ -401,10 +545,15 @@ namespace AE.MatX.Startup.ViewModel
 
         private void OnExecutionFinished(bool success, string message)
         {
+            var status = registerService.GetSystemStatus();
+            long generation = System.Threading.Volatile.Read(ref estimateGeneration);
+            int version = System.Threading.Volatile.Read(ref subscriptionVersion);
             Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!isSubscribed) return;
-                ExecutionStatus = registerService.GetSystemStatus();
+                if (!isSubscribed || version != subscriptionVersion || generation != estimateGeneration) return;
+                ExecutionStatus = status;
+                if (generation == estimateGeneration && (estimateActive || estimatePending))
+                    EndEstimate(success ? "已完成" : "执行未完成");
                 if (solutionExecutionActive) return;
                 StatusMessage = string.IsNullOrWhiteSpace(message) ? (success ? "执行完成" : "执行未完成或已停止") : message;
                 if (IsSolutionMode) SolutionStatus = StatusMessage;
@@ -477,6 +626,7 @@ namespace AE.MatX.Startup.ViewModel
         {
             if (!CanResolve || registerService.GetSystemStatus() is not (SystemStatus.None or SystemStatus.Stop)) return;
             SetParsing(true);
+            ResetEstimate();
             TreeNodes = null;
             ProcessParametersDic.Clear();
             ProcessParametersItems.Clear();
@@ -501,6 +651,9 @@ namespace AE.MatX.Startup.ViewModel
                 TreeNodes = result.TreeNodes;
                 if (IsSchedulingMode)
                 {
+                    plannedMakespan = result.Makespan;
+                    PlannedDurationText = plannedMakespan is TimeSpan total
+                        ? $"{(long)total.TotalHours:00}:{total.Minutes:00}:{total.Seconds:00}" : "不可用";
                     ProcessParametersDic = new Dictionary<int, ProcessParameters>(result.ProcessParametersDic);
                     ApplySchedulerParameters(result.SchedulerParameterModel);
                     LoadDataFromDictionary();
@@ -624,7 +777,8 @@ namespace AE.MatX.Startup.ViewModel
         {
             if (registerService.GetSystemStatus() is SystemStatus.Pause)
             {
-                registerService.ContinueExecution();
+                var result = registerService.TryContinueExecution();
+                if (!result.IsSuccessful) MessageBox.Show(result.Msg, "异常恢复待确认", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -971,9 +1125,11 @@ namespace AE.MatX.Startup.ViewModel
                 MessageBox.Show("请先导入文件并完成解析", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            if (!TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes))
+            if (!TreeHelper<TreeNodeBase>.IsCanExecuted(TreeNodes, out string validationMessage))
             {
-                MessageBox.Show("校验未通过，请检查脚本是否填写正确", "Failure", MessageBoxButton.OK, MessageBoxImage.Error);
+                StatusMessage = "节点校验未通过，详细原因请查看日志";
+                if (IsSolutionMode) SolutionStatus = StatusMessage;
+                MessageBox.Show(validationMessage, "节点校验失败", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
             TreeHelper<SubroutineModel>.RemoveTypeNodes(TreeNodes, out var filteredNodes, out var subroutineNodes);
@@ -1032,11 +1188,13 @@ namespace AE.MatX.Startup.ViewModel
                 else
                 {
                     StatusMessage = "正在启动智能调度";
+                    BeginEstimate();
                     registerService.StartExecution(code);
                 }
             }
             catch (Exception ex)
             {
+                if (IsSchedulingMode && (estimatePending || estimateActive)) EndEstimate("启动失败");
                 StatusMessage = ex.Message;
                 if (IsSolutionMode)
                 {

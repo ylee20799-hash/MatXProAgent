@@ -172,15 +172,6 @@ namespace WindowBusiness.Model.PGACommandsModel
                 ErrorMsg = "Must select Tip";
                 return;
             }
-            foreach (var tip in SelectTips)
-            {
-                if (AppSession.Instance[0].TipsClassInfo.TryGetValue(tip, out var tipInfo) && this.Uid != tipInfo.Uid)
-                {
-                    IsVerification = false;
-                    ErrorMsg = "Current Tip has been selected";
-                    return;
-                }
-            }
             IsVerification = true;
             ErrorMsg = "";
         }

@@ -77,6 +77,10 @@ namespace AE.MatX.Service.Register
         /// 继续运行脚本
         /// </summary>
         public void ContinueExecution();
+        /// <summary>异常未处理时重新展示请求，不允许普通继续绕过确认。</summary>
+        public MethodResult<bool> TryContinueExecution();
+        public event Action<ActionRecoveryRequest>? ActionRecoveryRequested;
+        public IReadOnlyList<ActionRecoveryRequest> GetPendingActionRecoveries();
         /// <summary>
         /// 停止当前执行的操作，清理并释放相关资源
         /// </summary>

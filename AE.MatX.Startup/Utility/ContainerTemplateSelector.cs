@@ -64,9 +64,9 @@ namespace AE.MatX.Startup.Utility
             {
                 return model.Type switch
                 {
-                    "50ul" => FiftyTipBoxTemplate,
-                    "200ul" => TwoHundredTipBoxTemplate,
-                    "1000ul" => OneThousandTipBoxTemplate,
+                    "50µL" => FiftyTipBoxTemplate,
+                    "200µL" => TwoHundredTipBoxTemplate,
+                    "1000µL" => OneThousandTipBoxTemplate,
                     "4ml 96-well Microplate" => NinetySixWellTemplate,
                     "6-well Reagent Rack" => SixWellTemplate,
                     "12-well Reagent Rack" => TwelveWellTemplate

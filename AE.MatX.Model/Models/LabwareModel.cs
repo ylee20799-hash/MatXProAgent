@@ -32,5 +32,7 @@
         /// 保存或提供名称
         /// </summary>
         public string Name { get; set; }
+
+        public string LabwareInstanceId { get; set; }
     }
 }

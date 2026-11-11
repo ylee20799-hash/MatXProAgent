@@ -1390,7 +1390,7 @@ namespace WindowBusiness.Model.AIModel
         /// <param name="aspirateModelString">吸液模型字符串</param>
         private AspirateModel GetAspirateModel(string aspirateModelString)
         {
-            AspirateModel aspirateModel = new();
+            AspirateModel aspirateModel = new() { CurrentMode = InputMode.Single };
             var parts = aspirateModelString.Split('_');
             string selectTips = parts[1];
             string volume = parts[3];
@@ -1770,9 +1770,9 @@ namespace WindowBusiness.Model.AIModel
                 {
                     TipTypeId = group.Key switch
                     {
-                        TipTypeEnum.Fifty => new ShareProperty { ID = 1, Name = "50ul" },
-                        TipTypeEnum.TwoHundred => new ShareProperty { ID = 2, Name = "200ul" },
-                        _ => new ShareProperty { ID = 3, Name = "1000ul" }
+                        TipTypeEnum.Fifty => new ShareProperty { ID = 1, Name = "50µL" },
+                        TipTypeEnum.TwoHundred => new ShareProperty { ID = 2, Name = "200µL" },
+                        _ => new ShareProperty { ID = 3, Name = "1000µL" }
                     }
                 };
 

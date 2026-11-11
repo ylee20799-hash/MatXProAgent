@@ -41,10 +41,10 @@ namespace AE.MatX.HardWare
         {
             try
             {
-                //m_CameraHelper = new CameraHelper();
-                //m_stFrameInfo = new CameraHelper.MV_FRAME_OUT_INFO_EX();
-                //BufForDriverLock = new object();
-                //m_stDeviceList = new CameraHelper.MV_CC_DEVICE_INFO_LIST();
+                m_CameraHelper = new CameraHelper();
+                m_stFrameInfo = new CameraHelper.MV_FRAME_OUT_INFO_EX();
+                BufForDriverLock = new object();
+                m_stDeviceList = new CameraHelper.MV_CC_DEVICE_INFO_LIST();
                 //nRet = CameraHelper.MV_CC_EnumDevices_NET(CameraHelper.MV_GIGE_DEVICE | CameraHelper.MV_USB_DEVICE, ref m_stDeviceList);
                 //device = (CameraHelper.MV_CC_DEVICE_INFO)Marshal.PtrToStructure(m_stDeviceList.pDeviceInfo[0], typeof(CameraHelper.MV_CC_DEVICE_INFO));
                 //gigeInfo = (CameraHelper.MV_GIGE_DEVICE_INFO)CameraHelper.ByteToStruct(device.stSpecialInfo.stGigEInfo, typeof(CameraHelper.MV_GIGE_DEVICE_INFO));
@@ -92,6 +92,7 @@ namespace AE.MatX.HardWare
         /// <summary>
         /// 保存缓冲区用于驱动锁定
         /// </summary>
+        private readonly object takePhotoLock = new object();
         private Object BufForDriverLock;
         /// <summary>
         /// 保存千兆以太网信息
@@ -153,88 +154,96 @@ namespace AE.MatX.HardWare
         /// <param name="path">路径</param>
         public MethodResult<bool> TakePhoto(string path)
         {
-            //System.GC.Collect();
-            //m_stDeviceList.nDeviceNum = 0;
-            //int nRet = CameraHelper.MV_CC_EnumDevices_NET(CameraHelper.MV_GIGE_DEVICE | CameraHelper.MV_USB_DEVICE, ref m_stDeviceList);
-            ////打开设备
-            //nRet = m_CameraHelper.MV_CC_CreateDevice_NET(ref device);
-            //if (CameraHelper.MV_OK != nRet)
-            //{
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Create device fail!", nRet));
-            //}
-            //nRet = m_CameraHelper.MV_CC_OpenDevice_NET();
-            //if (CameraHelper.MV_OK != nRet)
-            //{
-            //    m_CameraHelper.MV_CC_DestroyDevice_NET();
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Device open fail!", nRet));
-            //}
-            ////设置为软件触发模式
-            //m_CameraHelper.MV_CC_SetEnumValue_NET("TriggerMode", (uint)CameraHelper.MV_CAM_TRIGGER_MODE.MV_TRIGGER_MODE_ON);
+            lock (takePhotoLock)
+            {
+                bool created = false;
+                bool opened = false;
+                bool grabbing = false;
+                var cleanupErrors = new List<string>();
+                var result = MethodResult<bool>.Fail("Take photo did not complete");
+                try
+                {
+                    result = Capture();
+                }
+                catch (Exception e)
+                {
+                    result = MethodResult<bool>.Fail($"Take photo failed: {e.Message}");
+                }
+                finally
+                {
+                    m_bGrabbing = false;
+                    if (grabbing)
+                        CleanupGrabResource("Stop Grabbing Fail!", () => CheckCleanupResult("Stop Grabbing Fail!", m_CameraHelper.MV_CC_StopGrabbing_NET()), cleanupErrors);
+                    if (opened)
+                        CleanupGrabResource("Close Device Fail!", () => CheckCleanupResult("Close Device Fail!", m_CameraHelper.MV_CC_CloseDevice_NET()), cleanupErrors);
+                    if (created)
+                        CleanupGrabResource("Destroy Device Fail!", () => CheckCleanupResult("Destroy Device Fail!", m_CameraHelper.MV_CC_DestroyDevice_NET()), cleanupErrors);
+                    ReleaseGrabResources(cleanupErrors);
+                }
+                if (cleanupErrors.Count > 0)
+                    return MethodResult<bool>.Fail(string.Join("; ", new[] { result.Msg }.Concat(cleanupErrors).Where(x => !string.IsNullOrEmpty(x))));
+                return result;
 
-            //m_CameraHelper.MV_CC_SetEnumValue_NET("TriggerSource", (uint)CameraHelper.MV_CAM_TRIGGER_SOURCE.MV_TRIGGER_SOURCE_SOFTWARE);
-            ////采集设置
-            //nRet = NecessaryOperBeforeGrab();
-            //if (CameraHelper.MV_OK != nRet)
-            //{
-            //    Console.WriteLine("Start fail!");
-            //}
-            //// ch:标志位置true | en:Set position bit true
-            //m_bGrabbing = true;
+                MethodResult<bool> Capture()
+                {
+                    if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+                        return MethodResult<bool>.Fail("Photo directory is empty or does not exist");
+                    int number = checked(Directory.GetFiles(path, "*.jpg").Length + 1);
+                    string fullPath = Path.Combine(path, $"{number}.jpg");
+                    while (File.Exists(fullPath))
+                    {
+                        number = checked(number + 1);
+                        fullPath = Path.Combine(path, $"{number}.jpg");
+                    }
 
-            //m_stFrameInfo.nFrameLen = 0;//取流之前先清除帧长度
-            //m_stFrameInfo.enPixelType = CameraHelper.MvGvspPixelType.PixelType_Gvsp_Undefined;
-            //var lightbyte = SerialMessageHelper.CameraTopLightSwitch(true);
-            //CameraLight1?.Send(lightbyte);
-            //// ch:开始采集 | en:Start Grabbing
-            //nRet = m_CameraHelper.MV_CC_StartGrabbing_NET();
-            //if (CameraHelper.MV_OK != nRet)
-            //{
-            //    m_bGrabbing = false;
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Start Grabbing Fail!", nRet));
-            //}
-            ////采集一次
-            //nRet = m_CameraHelper.MV_CC_SetCommandValue_NET("TriggerSoftware");
-            //if (CameraHelper.MV_OK != nRet)
-            //{
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Trigger Software Fail!", nRet));
-            //}
-            //lightbyte = SerialMessageHelper.CameraTopLightSwitch(false);
-            //CameraLight1?.Send(lightbyte);
-            //var res = ReceiveImge();
-            //if (!res.IsSuccessful)
-            //{
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Receive Image Fail!", 0));
-            //}
-            //int count = Directory.GetFiles(path, "*.jpg").Length;
-            //string fileName = $"{count + 1}.jpg";
-            //string fullPath = Path.Combine(path, fileName);
-
-            //res = SaveBmp(fullPath);
-            //if (!res.IsSuccessful)
-            //{
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Save Image Fail!", 0));
-            //}
-
-            //// 停止采集
-            //// ch:标志位设为false | en:Set flag bit false
-            //m_bGrabbing = false;
-
-            //// ch:停止采集 | en:Stop Grabbing
-            //nRet = m_CameraHelper.MV_CC_StopGrabbing_NET();
-            //if (nRet != CameraHelper.MV_OK)
-            //{
-            //    return MethodResult<bool>.Fail(ShowErrorMsg("Stop Grabbing Fail!", nRet));
-            //}
-            //// 关闭设备
-            //// ch:取流标志位清零 | en:Reset flow flag bit
-            //if (m_bGrabbing == true)
-            //{
-            //    m_bGrabbing = false;
-            //}
-            //// ch:关闭设备 | en:Close Device
-            //m_CameraHelper.MV_CC_CloseDevice_NET();
-            //m_CameraHelper.MV_CC_DestroyDevice_NET();
-            return MethodResult<bool>.Success();
+                    if (m_CameraHelper == null)
+                        m_CameraHelper = new CameraHelper();
+                    m_stDeviceList.nDeviceNum = 0;
+                    int ret = CameraHelper.MV_CC_EnumDevices_NET(CameraHelper.MV_GIGE_DEVICE | CameraHelper.MV_USB_DEVICE, ref m_stDeviceList);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Enum devices fail!", ret));
+                    if (m_stDeviceList.nDeviceNum == 0)
+                        return MethodResult<bool>.Fail("No camera device found");
+                    device = (CameraHelper.MV_CC_DEVICE_INFO)Marshal.PtrToStructure(m_stDeviceList.pDeviceInfo[0], typeof(CameraHelper.MV_CC_DEVICE_INFO));
+                    //打开设备
+                    ret = m_CameraHelper.MV_CC_CreateDevice_NET(ref device);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Create device fail!", ret));
+                    created = true;
+                    ret = m_CameraHelper.MV_CC_OpenDevice_NET();
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Device open fail!", ret));
+                    opened = true;
+                    //设置为软件触发模式
+                    ret = m_CameraHelper.MV_CC_SetEnumValue_NET("TriggerMode", (uint)CameraHelper.MV_CAM_TRIGGER_MODE.MV_TRIGGER_MODE_ON);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Set TriggerMode fail!", ret));
+                    ret = m_CameraHelper.MV_CC_SetEnumValue_NET("TriggerSource", (uint)CameraHelper.MV_CAM_TRIGGER_SOURCE.MV_TRIGGER_SOURCE_SOFTWARE);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Set TriggerSource fail!", ret));
+                    //采集设置
+                    ret = NecessaryOperBeforeGrab();
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Prepare grabbing fail!", ret));
+                    m_stFrameInfo.nFrameLen = 0;//取流之前先清除帧长度
+                    m_stFrameInfo.enPixelType = CameraHelper.MvGvspPixelType.PixelType_Gvsp_Undefined;
+                    // ch:开始采集 | en:Start Grabbing
+                    ret = m_CameraHelper.MV_CC_StartGrabbing_NET();
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Start Grabbing Fail!", ret));
+                    grabbing = true;
+                    m_bGrabbing = true;
+                    //采集一次
+                    ret = m_CameraHelper.MV_CC_SetCommandValue_NET("TriggerSoftware");
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Trigger Software Fail!", ret));
+                    System.Threading.Thread.Sleep(500);
+                    var res = ReceiveImge();
+                    if (!res.IsSuccessful)
+                        return MethodResult<bool>.Fail(res.Msg);
+                    return SaveBmp(fullPath);
+                }
+            }
         }
 
         #endregion
@@ -285,37 +294,59 @@ namespace AE.MatX.HardWare
         /// </summary>
         public MethodResult<bool> ReceiveImge()
         {
-            CameraHelper.MV_FRAME_OUT stFrameInfo = new CameraHelper.MV_FRAME_OUT();
-
-            CameraHelper.MV_CC_PIXEL_CONVERT_PARAM stConvertInfo = new CameraHelper.MV_CC_PIXEL_CONVERT_PARAM();
-            int nRet = CameraHelper.MV_OK;
-
-            if (m_bGrabbing)
+            lock (takePhotoLock)
             {
-                nRet = m_CameraHelper.MV_CC_GetImageBuffer_NET(ref stFrameInfo, 1000);
-                if (nRet == CameraHelper.MV_OK)
+                if (!m_bGrabbing)
+                    return MethodResult<bool>.Fail("Not Start Grabbing");
+                CameraHelper.MV_FRAME_OUT stFrameInfo = new CameraHelper.MV_FRAME_OUT();
+                bool acquired = false;
+                var cleanupErrors = new List<string>();
+                var result = MethodResult<bool>.Fail("Receive image did not complete");
+                try
                 {
+                    result = ReceiveFrame();
+                }
+                catch (Exception e)
+                {
+                    result = MethodResult<bool>.Fail($"Receive image failed: {e.Message}");
+                }
+                finally
+                {
+                    if (acquired)
+                        CleanupGrabResource("Free Image Buffer Fail!", () => CheckCleanupResult("Free Image Buffer Fail!", m_CameraHelper.MV_CC_FreeImageBuffer_NET(ref stFrameInfo)), cleanupErrors);
+                }
+                if (cleanupErrors.Count > 0)
+                    return MethodResult<bool>.Fail(string.Join("; ", new[] { result.Msg }.Concat(cleanupErrors).Where(x => !string.IsNullOrEmpty(x))));
+                return result;
 
+                MethodResult<bool> ReceiveFrame()
+                {
+                    System.Threading.Thread.Sleep(500);
+                    int ret = m_CameraHelper.MV_CC_GetImageBuffer_NET(ref stFrameInfo, 1000);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Grab image fail!", ret));
+                    acquired = true;
+                    if (stFrameInfo.pBufAddr == IntPtr.Zero || stFrameInfo.stFrameInfo.nFrameLen == 0)
+                        return MethodResult<bool>.Fail("Grab image returned an empty buffer");
                     if (m_BufForDriver == IntPtr.Zero || stFrameInfo.stFrameInfo.nFrameLen > m_nBufSizeForDriver)
                     {
                         if (m_BufForDriver != IntPtr.Zero)
                         {
-                            Marshal.Release(m_BufForDriver);
+                            Marshal.FreeHGlobal(m_BufForDriver);
                             m_BufForDriver = IntPtr.Zero;
                         }
-
-                        m_BufForDriver = Marshal.AllocHGlobal((Int32)stFrameInfo.stFrameInfo.nFrameLen);
+                        m_BufForDriver = Marshal.AllocHGlobal(checked((Int32)stFrameInfo.stFrameInfo.nFrameLen));
                         if (m_BufForDriver == IntPtr.Zero)
-                        {
-                            return MethodResult<bool>.Fail(); ;
-                        }
+                            return MethodResult<bool>.Fail("Allocate driver buffer fail!");
                         m_nBufSizeForDriver = stFrameInfo.stFrameInfo.nFrameLen;
                     }
-
                     m_stFrameInfo = stFrameInfo.stFrameInfo;
                     CopyMemory(m_BufForDriver, stFrameInfo.pBufAddr, stFrameInfo.stFrameInfo.nFrameLen);
 
                     // ch:转换像素格式 | en:Convert Pixel Format
+                    if (m_bitmap == null || m_ConvertDstBuf == IntPtr.Zero)
+                        return MethodResult<bool>.Fail("Image conversion resources are not initialized");
+                    CameraHelper.MV_CC_PIXEL_CONVERT_PARAM stConvertInfo = new CameraHelper.MV_CC_PIXEL_CONVERT_PARAM();
                     stConvertInfo.nWidth = stFrameInfo.stFrameInfo.nWidth;
                     stConvertInfo.nHeight = stFrameInfo.stFrameInfo.nHeight;
                     stConvertInfo.enSrcPixelType = stFrameInfo.stFrameInfo.enPixelType;
@@ -323,33 +354,89 @@ namespace AE.MatX.HardWare
                     stConvertInfo.nSrcDataLen = stFrameInfo.stFrameInfo.nFrameLen;
                     stConvertInfo.pDstBuffer = m_ConvertDstBuf;
                     stConvertInfo.nDstBufferSize = m_nConvertDstBufLen;
-                    if (PixelFormat.Format8bppIndexed == m_bitmap.PixelFormat)
-                    {
-                        stConvertInfo.enDstPixelType = CameraHelper.MvGvspPixelType.PixelType_Gvsp_Mono8;
-                        m_CameraHelper.MV_CC_ConvertPixelType_NET(ref stConvertInfo);
-                    }
-                    else
-                    {
-                        stConvertInfo.enDstPixelType = CameraHelper.MvGvspPixelType.PixelType_Gvsp_BGR8_Packed;
-                        m_CameraHelper.MV_CC_ConvertPixelType_NET(ref stConvertInfo);
-                    }
+                    int bytesPerPixel = m_bitmap.PixelFormat == PixelFormat.Format8bppIndexed ? 1 : 3;
+                    stConvertInfo.enDstPixelType = bytesPerPixel == 1
+                        ? CameraHelper.MvGvspPixelType.PixelType_Gvsp_Mono8
+                        : CameraHelper.MvGvspPixelType.PixelType_Gvsp_BGR8_Packed;
+                    int rowBytes = checked(stConvertInfo.nWidth * bytesPerPixel);
+                    int dataLength = checked(rowBytes * stConvertInfo.nHeight);
+                    if (stConvertInfo.nWidth != m_bitmap.Width || stConvertInfo.nHeight != m_bitmap.Height || dataLength > m_nConvertDstBufLen)
+                        return MethodResult<bool>.Fail("Image dimensions exceed conversion resources");
+                    ret = m_CameraHelper.MV_CC_ConvertPixelType_NET(ref stConvertInfo);
+                    if (ret != CameraHelper.MV_OK)
+                        return MethodResult<bool>.Fail(ShowErrorMsg("Convert pixel type fail!", ret));
+                    if (stConvertInfo.nDstLen < dataLength)
+                        return MethodResult<bool>.Fail("Converted image buffer is too short");
 
                     // ch:保存Bitmap数据 | en:Save Bitmap Data
                     BitmapData bitmapData = m_bitmap.LockBits(new Rectangle(0, 0, stConvertInfo.nWidth, stConvertInfo.nHeight), ImageLockMode.ReadWrite, m_bitmap.PixelFormat);
-                    CopyMemory(bitmapData.Scan0, stConvertInfo.pDstBuffer, (UInt32)(bitmapData.Stride * m_bitmap.Height));
-                    m_bitmap.UnlockBits(bitmapData);
-
-
-
-                    m_CameraHelper.MV_CC_FreeImageBuffer_NET(ref stFrameInfo);
+                    try
+                    {
+                        for (int row = 0; row < stConvertInfo.nHeight; row++)
+                        {
+                            CopyMemory(IntPtr.Add(bitmapData.Scan0, checked(row * bitmapData.Stride)),
+                                IntPtr.Add(stConvertInfo.pDstBuffer, checked(row * rowBytes)), (UInt32)rowBytes);
+                        }
+                    }
+                    finally
+                    {
+                        m_bitmap.UnlockBits(bitmapData);
+                    }
                     return MethodResult<bool>.Success();
                 }
-                else
+            }
+        }
+
+        private void CheckCleanupResult(string message, int ret)
+        {
+            if (ret != CameraHelper.MV_OK)
+                throw new InvalidOperationException(ShowErrorMsg(message, ret));
+        }
+
+        private void CleanupGrabResource(string name, Action cleanup, List<string> errors)
+        {
+            try
+            {
+                cleanup();
+            }
+            catch (Exception e)
+            {
+                string message = $"{name}: {e.Message}";
+                errors.Add(message);
+                try
                 {
-                    return MethodResult<bool>.Fail("Grab image fail!");
+                    MyLogHelper.Device(message, "相机", LoggerTypeEnum.Error);
+                }
+                catch (Exception logException)
+                {
+                    errors.Add($"Log cleanup error failed: {logException.Message}");
                 }
             }
-            return null;
+        }
+
+        private void ReleaseGrabResources(List<string> errors)
+        {
+            if (m_BufForDriver != IntPtr.Zero)
+                CleanupGrabResource("Free driver buffer fail!", () =>
+                {
+                    Marshal.FreeHGlobal(m_BufForDriver);
+                    m_BufForDriver = IntPtr.Zero;
+                }, errors);
+            if (m_ConvertDstBuf != IntPtr.Zero)
+                CleanupGrabResource("Free conversion buffer fail!", () =>
+                {
+                    Marshal.FreeHGlobal(m_ConvertDstBuf);
+                    m_ConvertDstBuf = IntPtr.Zero;
+                }, errors);
+            m_nBufSizeForDriver = 0;
+            m_nConvertDstBufLen = 0;
+            m_stFrameInfo.nFrameLen = 0;
+            if (m_bitmap != null)
+                CleanupGrabResource("Dispose bitmap fail!", () =>
+                {
+                    m_bitmap.Dispose();
+                    m_bitmap = null;
+                }, errors);
         }
 
         /// <summary>
@@ -419,7 +506,7 @@ namespace AE.MatX.HardWare
 
                 if (IntPtr.Zero != m_ConvertDstBuf)
                 {
-                    Marshal.Release(m_ConvertDstBuf);
+                    Marshal.FreeHGlobal(m_ConvertDstBuf);
                     m_ConvertDstBuf = IntPtr.Zero;
                 }
 

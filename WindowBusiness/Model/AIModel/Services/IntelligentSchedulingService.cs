@@ -105,6 +105,7 @@ namespace WindowBusiness.Model.AIModel.Services
                     return new IntelligentSchedulingResult
                     {
                         IsSuccess = true, Mode = extracted.Mode, ProcessParametersDic = extracted.ProcessParametersDic,
+                        Makespan = processResult.Makespan,
                         SchedulerParameterModel = parameters, SchedulingModel = scheduling, TreeNodes = treeNodes
                     };
                 }

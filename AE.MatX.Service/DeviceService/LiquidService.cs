@@ -62,7 +62,7 @@ namespace AE.MatX.Service.DeviceService
         /// <summary>
         /// 保存初始化超时时间毫秒
         /// </summary>
-        private const int InitTimeoutMs = 30000;
+        private const int InitTimeoutMs = 90000;
         /// <summary>
         /// 保存初始化轮询间隔毫秒
         /// </summary>
@@ -81,17 +81,20 @@ namespace AE.MatX.Service.DeviceService
             TipPoint = new Dictionary<string, int>();
             AspLabWareOffset = new Dictionary<string, int>();
             DisLabWareOffset = new Dictionary<string, int>();
-            foreach (var subArea in AppSession.Instance[0].LiquidContext.SubAreas)
-            {
-                TipPoint[subArea.SubAreaName] = 1;
-                AspLabWareOffset[subArea.SubAreaName] = 0;
-                DisLabWareOffset[subArea.SubAreaName] = 0;
-            }
         }
 
-        private Task<MethodResult<bool>> RunBusiness(Func<Task<MethodResult<bool>>> execute)
+        private async Task<MethodResult<bool>> RunBusiness(Func<Task<MethodResult<bool>>> execute)
         {
-            return collisionAvoidanceManager.ExecuteBusinessAsync(ArmType.Liquid, async () =>
+            var session = AppSession.Instance[0];
+            var previousLayout = session.ExecutionWorkTableLayout.Value;
+            lock (session.WorkTableSyncRoot)
+            {
+                session.ExecutionWorkTableLayout.Value = session.WorkTableLayout;
+                session.WorkTableActiveOperations++;
+            }
+            try
+            {
+                return await collisionAvoidanceManager.ExecuteBusinessAsync(ArmType.Liquid, async () =>
             {
                 var result = await execute();
                 if (!result.IsSuccessful) return result;
@@ -113,7 +116,13 @@ namespace AE.MatX.Service.DeviceService
                         return MethodResult<bool>.Fail($"移液Z轴{channels[index]}未确认安全高度，禁止被动避让，请重新初始化");
                 }
                 return result;
-            });
+                });
+            }
+            finally
+            {
+                lock (session.WorkTableSyncRoot) session.WorkTableActiveOperations--;
+                session.ExecutionWorkTableLayout.Value = previousLayout;
+            }
         }
 
         public Task<MethodResult<bool>> AspirateExecute(string labWare, string liquidClass, HashSet<int> TipChannels, IList<int> volumes, int volume, Dictionary<int, int> selectWell, int wellOffset, InputMode inputMode)
@@ -147,36 +156,11 @@ namespace AE.MatX.Service.DeviceService
             HashSet<int> allChannelY = new();
             List<int> channelPioint = new();
             var tipCoordinate = GetCoordinate(labWare);
+            var stateKey = AppSession.Instance[0].WorkTableLayout.ResolveStateKey(labWare);
             var y = tipCoordinate.Y;
             Dictionary<int, int> channels2WellPoint = new();/* canID wellpoint */
             Dictionary<int, float> channels2Volume = new();
             Dictionary<int, float> channelsGPos = liquidDevice.GetGAxis().Data;
-            Dictionary<int, TipTypeEnum> tipType = new Dictionary<int, TipTypeEnum>();
-            foreach (var channel in TipChannels)
-            {
-                if (AppSession.Instance[0].TipsClassInfo.ContainsKey(channel))
-                {
-                    tipType[channel] = AppSession.Instance[0].TipsClassInfo[channel].TipTypeEnum;
-                    switch (tipType[channel])
-                    {
-                        case TipTypeEnum.Fifty:
-                            tipCoordinate.Z1 = tipCoordinate.Z1 + 0.2f;
-                            tipCoordinate.Z2 = tipCoordinate.Z2 + 0.2f;
-                            tipCoordinate.Z3 = tipCoordinate.Z3 + 0.2f;
-                            break;
-                        case TipTypeEnum.TwoHundred:
-                            tipCoordinate.Z1 = tipCoordinate.Z1;
-                            tipCoordinate.Z2 = tipCoordinate.Z2;
-                            tipCoordinate.Z3 = tipCoordinate.Z3;
-                            break;
-                        case TipTypeEnum.Thousand:
-                            tipCoordinate.Z1 = tipCoordinate.Z1 - 37.3f;
-                            tipCoordinate.Z2 = tipCoordinate.Z2 - 37.3f;
-                            tipCoordinate.Z3 = tipCoordinate.Z3 - 37.3f;
-                            break;
-                    }
-                }
-            }
             IList<float> distanceG;
             if (inputMode == InputMode.Single)
             {
@@ -227,7 +211,8 @@ namespace AE.MatX.Service.DeviceService
             int j = 0;
             foreach (var channely in channelsY)
             {
-                channels2WellPoint[channely] = channelPioint[j] + AspLabWareOffset[labWare] * wellOffset;
+                AspLabWareOffset.TryAdd(stateKey, 0);
+                channels2WellPoint[channely] = channelPioint[j] + AspLabWareOffset[stateKey] * wellOffset;
                 channels2Volume[channely] = distanceG[j];
                 j++;
             }
@@ -237,12 +222,12 @@ namespace AE.MatX.Service.DeviceService
                 float yoffset;
 
                 GetSubAreaXYFromPoint(labWare, channels2WellPoint[channely], out xoffset, out yoffset);
-                tipCoordinate.Y = tipCoordinate.Y + yoffset;
+                var targetY = y + yoffset;
                 var currentXPosition = liquidDevice.GetXAxis();
                 var currentYPosition = liquidDevice.GetYAxis();
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, tipCoordinate.X + xoffset, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, targetY - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
 
                 await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
@@ -260,7 +245,21 @@ namespace AE.MatX.Service.DeviceService
                 //{
                 //    return MethodResult<bool>.Fail("Z 移动错误");
                 //}
-                isSuccess = ZAxisWithSafeRetract(channelz, (float)tipCoordinate.Z2, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
+                var channel = TipChannels.ToList()[count];
+                float zOffset = 0f;
+                if (AppSession.Instance[0].TipsClassInfo.TryGetValue(channel, out var tipInfo))
+                {
+                    zOffset = tipInfo.TipTypeEnum switch
+                    {
+                        TipTypeEnum.Fifty => 0.2f,
+                        TipTypeEnum.Thousand => -37.3f,
+                        _ => 0f
+                    };
+                }
+                if (!tipCoordinate.Z2.HasValue || !float.IsFinite(tipCoordinate.Z2.Value)
+                    || !float.IsFinite(tipCoordinate.Z2.Value + zOffset))
+                    return MethodResult<bool>.Fail($"区域 {labWare} 通道 {channel} 的Z2下探坐标无效");
+                isSuccess = ZAxisWithSafeRetract(channelz, tipCoordinate.Z2.Value + zOffset, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
                 if (isSuccess.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全高度，跳过当前动作剩余步骤 */
@@ -295,10 +294,9 @@ namespace AE.MatX.Service.DeviceService
                 {
                     return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
                 }
-                tipCoordinate.Y = y;
                 count++;
             }
-            AspLabWareOffset[labWare]++;
+            if (count > 0) AspLabWareOffset[stateKey]++;
             return MethodResult<bool>.Success();
         }
         /// <summary>
@@ -322,38 +320,11 @@ namespace AE.MatX.Service.DeviceService
             HashSet<int> allChannelY = new();
             List<int> channelPioint = new();
             var tipCoordinate = GetCoordinate(labWare);
+            var stateKey = AppSession.Instance[0].WorkTableLayout.ResolveStateKey(labWare);
             var y = tipCoordinate.Y;
             Dictionary<int, int> channels2WellPoint = new();/* canID wellpoint */
             Dictionary<int, float> channels2Volume = new();
             Dictionary<int, float> channelsGPos = liquidDevice.GetGAxis().Data;
-            Dictionary<int, TipTypeEnum> tipType = new Dictionary<int, TipTypeEnum>();
-            Dictionary<int, List<float>> tipZ = new Dictionary<int, List<float>>();
-
-            foreach (var channel in TipChannels)
-            {
-                if (AppSession.Instance[0].TipsClassInfo.ContainsKey(channel))
-                {
-                    tipType[channel] = AppSession.Instance[0].TipsClassInfo[channel].TipTypeEnum;//todo
-                    switch (tipType[channel])
-                    {
-                        case TipTypeEnum.Fifty:
-                            tipCoordinate.Z1 = tipCoordinate.Z1 + 0.2f;
-                            tipCoordinate.Z2 = tipCoordinate.Z2 + 0.2f;
-                            tipCoordinate.Z3 = tipCoordinate.Z3 + 0.2f;
-                            break;
-                        case TipTypeEnum.TwoHundred:
-                            tipCoordinate.Z1 = tipCoordinate.Z1;
-                            tipCoordinate.Z2 = tipCoordinate.Z2;
-                            tipCoordinate.Z3 = tipCoordinate.Z3;
-                            break;
-                        case TipTypeEnum.Thousand:
-                            tipCoordinate.Z1 = tipCoordinate.Z1 - 37.3f;
-                            tipCoordinate.Z2 = tipCoordinate.Z2 - 37.3f;
-                            tipCoordinate.Z3 = tipCoordinate.Z3 - 37.3f;
-                            break;
-                    }
-                }
-            }
             IList<float> distanceG;
             if (inputMode == InputMode.Single)
             {
@@ -434,7 +405,8 @@ namespace AE.MatX.Service.DeviceService
             int j = 0;
             foreach (var channely in channelsY)
             {
-                channels2WellPoint[channely] = channelPioint[j] + DisLabWareOffset[labWare] * wellOffset;
+                DisLabWareOffset.TryAdd(stateKey, 0);
+                channels2WellPoint[channely] = channelPioint[j] + DisLabWareOffset[stateKey] * wellOffset;
                 channels2Volume[channely] = distanceG[j];
                 j++;
             }
@@ -443,11 +415,11 @@ namespace AE.MatX.Service.DeviceService
                 float xoffset;
                 float yoffset;
                 GetSubAreaXYFromPoint(labWare, channels2WellPoint[channely], out xoffset, out yoffset);
-                tipCoordinate.Y = tipCoordinate.Y + yoffset;
+                var targetY = y + yoffset;
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
 
                 var xTask = Task.Run(() => collisionAvoidanceManager.CheckCollisionRiskWithRetry(liquidDevice, gripperDevice, Model.Enums.ArmType.Liquid, tipCoordinate.X + xoffset, liquidDevice.XAxis, gripperDevice.XAxis));
-                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, tipCoordinate.Y - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
+                var yTask = Task.Run(() => { collisionAvoidanceManager.ThrowIfBusinessInvalid(); return liquidDevice.YTogAxis(allChannelY, targetY - AppSession.Instance[0].CanContext.LiquidTipOffset * offsetId, (short)AppSession.Instance[0].CanContext.LiquidYSpeed); });
                 await Task.WhenAll(xTask, yTask);
                 var xResult = xTask.Result;
                 var yResult = yTask.Result;
@@ -464,7 +436,21 @@ namespace AE.MatX.Service.DeviceService
                 //{
                 //    return MethodResult<bool>.Fail("Z 移动错误");
                 //}
-                isSuccess = ZAxisWithSafeRetract(channelz, (float)tipCoordinate.Z2, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
+                var channel = TipChannels.ToList()[count];
+                float zOffset = 0f;
+                if (AppSession.Instance[0].TipsClassInfo.TryGetValue(channel, out var tipInfo))
+                {
+                    zOffset = tipInfo.TipTypeEnum switch
+                    {
+                        TipTypeEnum.Fifty => 0.2f,
+                        TipTypeEnum.Thousand => -37.3f,
+                        _ => 0f
+                    };
+                }
+                if (!tipCoordinate.Z2.HasValue || !float.IsFinite(tipCoordinate.Z2.Value)
+                    || !float.IsFinite(tipCoordinate.Z2.Value + zOffset))
+                    return MethodResult<bool>.Fail($"区域 {labWare} 通道 {channel} 的Z2下探坐标无效");
+                isSuccess = ZAxisWithSafeRetract(channelz, tipCoordinate.Z2.Value + zOffset, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
                 if (isSuccess.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
                     /* 未到位Z轴已回撤至安全高度，跳过当前动作剩余步骤 */
@@ -499,10 +485,9 @@ namespace AE.MatX.Service.DeviceService
                 {
                     return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
                 }
-                tipCoordinate.Y = y;
                 count++;
             }
-            DisLabWareOffset[labWare]++;
+            if (count > 0) DisLabWareOffset[stateKey]++;
             return MethodResult<bool>.Success();
         }
         /// <summary>
@@ -632,8 +617,20 @@ namespace AE.MatX.Service.DeviceService
         {
 
             var tipCoordinate = GetCoordinate(tipTypes);
-            float tipCoordinateY = GetCoordinate(tipTypes).Y;
-            float tipCoordinateX = GetCoordinate(tipTypes).X;
+            float tipCoordinateY = tipCoordinate.Y;
+            float tipCoordinateX = tipCoordinate.X;
+            var stateKey = AppSession.Instance[0].WorkTableLayout.ResolveStateKey(tipTypes);
+            if (!float.IsFinite(tipCoordinate.Z1)
+                || !tipCoordinate.Z2.HasValue || !float.IsFinite(tipCoordinate.Z2.Value)
+                || !tipCoordinate.Z3.HasValue || !float.IsFinite(tipCoordinate.Z3.Value))
+                return MethodResult<bool>.Fail($"区域 {tipTypes} 的取头Z1/Z2/Z3坐标无效");
+            if (TipChannels.Count > 0)
+            {
+                TipPoint.TryAdd(stateKey, 1);
+                GetSubAreaXYFromPoint(tipTypes, TipPoint[stateKey], out _, out _);
+                for (int index = 1; index < TipChannels.Count; index++)
+                    GetSubAreaXYFromPoint(tipTypes, checked(TipPoint[stateKey] + index), out _, out _);
+            }
             var y = tipCoordinateY;
             var x = tipCoordinateX;
 
@@ -678,7 +675,7 @@ namespace AE.MatX.Service.DeviceService
                 float xoffset;
                 float yoffset;
                 MethodResult<bool> isGetTip;
-                GetSubAreaXYFromPoint(tipTypes, TipPoint[tipTypes], out xoffset, out yoffset);
+                GetSubAreaXYFromPoint(tipTypes, TipPoint[stateKey], out xoffset, out yoffset);
                 tipCoordinateX = x + xoffset;
                 tipCoordinateY = y + yoffset;
                 var offsetId = channely - AppSession.Instance[0].CanContext.LiquidCanIdY[0];
@@ -730,8 +727,12 @@ namespace AE.MatX.Service.DeviceService
                     {
                         break;
                     }
-                    TipPoint[tipTypes]++;
-                    GetSubAreaXYFromPoint(tipTypes, TipPoint[tipTypes], out xoffset, out yoffset);
+                    // 重试横移及孔位耗尽检查前，先确认所有Z轴已回到安全高度。
+                    isSuccess = ZTogAxisWithSafeRetract(allChannelZ, AppSession.Instance[0].CanContext.LiquidZSafe, (short)AppSession.Instance[0].CanContext.LiquidZSpeed);
+                    if (!isSuccess.IsSuccessful || isSuccess.Code == MotionErrorCodes.RetractedToSafeHeight)
+                        return isSuccess;
+                    TipPoint[stateKey]++;
+                    GetSubAreaXYFromPoint(tipTypes, TipPoint[stateKey], out xoffset, out yoffset);
 
                     if (!(tipCoordinateX == x + xoffset))
                     {
@@ -795,7 +796,7 @@ namespace AE.MatX.Service.DeviceService
                 {
                     return MethodResult<bool>.Fail("Z 移动错误" + $",{isSuccess.Msg}", isSuccess.Code);
                 }
-                TipPoint[tipTypes]++;
+                TipPoint[stateKey]++;
                 count++;
             }
 
@@ -1663,56 +1664,21 @@ namespace AE.MatX.Service.DeviceService
         }
 
         /// <summary>
-        /// 获取实验器皿坐标
-        /// </summary>
-        /// <param name="subAreaName">子项区域名称</param>
-        /// <param name="coordinate">坐标</param>
-        private PipettingCoordinateEntity GetLabwareCoordinate(string subAreaName, PipettingCoordinateEntity coordinate)
-        {
-
-            int column = 0;
-            int row = 0;
-            foreach (var plate in AppSession.Instance[0].PlateModels)
-            {
-                column++;
-                for (int i = 0; i < plate.LabwareModels.Count; i++)
-                {
-                    if(subAreaName== plate.LabwareModels[i].Type)
-                    {
-                        row = plate.LabwareModels[i].Position;
-                        break;
-                    }
-                }
-            }
-            coordinate.X = coordinate.X + 150 * (column-1);
-            coordinate.Y = coordinate.Y + 95 * row;
-            return coordinate;
-        }
-        /// <summary>
         /// 获取坐标
         /// </summary>
         /// <param name="subAreaName">子项区域名称</param>
         private PipettingCoordinateEntity GetCoordinate(string subAreaName)
         {
-            SubAreasEntity areasEntity = AppSession.Instance[0].LiquidContext.SubAreas.FirstOrDefault(info => info.SubAreaName == subAreaName);
-            if (areasEntity != null)
-            {
-                PipettingCoordinateEntity coordinate = AppSession.Instance[0].LiquidContext.Coordinates.FirstOrDefault(info => info.SubAreaId == areasEntity.SubAreaId);
-                if (coordinate != null)
-                {
-                    //return GetLabwareCoordinate(subAreaName, coordinate);
-                    return coordinate;
-                }
-                else
-                {
-
-                    throw new Exception("未找到该区域坐标信息");
-                }
-            }
-            else
-            {
-                throw new Exception("未找到该区域信息");
-            }
+            var session = AppSession.Instance[0];
+            var coordinate = session.WorkTableLayout.ResolveCoordinate(subAreaName,
+                session.LiquidContext.SubAreas, session.LiquidContext.Coordinates);
+            var context = session.CanContext;
+            if (!float.IsFinite(context.LiquidMaxXAxis) || context.LiquidMaxXAxis <= 0
+                || !float.IsFinite(context.LiquidMaxYAxis) || context.LiquidMaxYAxis <= 0)
+                throw new InvalidOperationException("移液XY最大行程配置无效，禁止定位");
+            if (coordinate.X > context.LiquidMaxXAxis || coordinate.Y > context.LiquidMaxYAxis)
+                throw new InvalidOperationException($"区域 {subAreaName} 的布局坐标超出移液XY最大行程");
+            return coordinate;
         }
         /// <summary>
         /// 获取子项区域平面坐标来源点
@@ -1723,13 +1689,21 @@ namespace AE.MatX.Service.DeviceService
         /// <param name="yOffset">纵向偏移量</param>
         private void GetSubAreaXYFromPoint(string subAreaName, int point, out float xOffset, out float yOffset)
         {
-            SubAreasEntity areasEntity = AppSession.Instance[0].LiquidContext.SubAreas.FirstOrDefault(info => info.SubAreaName == subAreaName);
+            var areaName = AppSession.Instance[0].WorkTableLayout.ResolveAreaName(subAreaName);
+            SubAreasEntity areasEntity = AppSession.Instance[0].LiquidContext.SubAreas.FirstOrDefault(info => info.SubAreaName == areaName);
             if (areasEntity != null)
             {
                 SubAreaParameterEntity subAreaParameter = AppSession.Instance[0].LiquidContext.SubAreaParameters.FirstOrDefault(info => info.SubAreaId == areasEntity.SubAreaId);
                 if (subAreaParameter != null)
                 {
+                    if (subAreaParameter.RowsCount <= 0 || subAreaParameter.ColumnCount <= 0)
+                        throw new InvalidOperationException($"区域 {areaName} 的行数和列数必须大于0");
+                    long totalPoints = (long)subAreaParameter.RowsCount * subAreaParameter.ColumnCount;
+                    if (point < 1 || point > totalPoints)
+                        throw new ArgumentOutOfRangeException(nameof(point), point, $"区域 {areaName} 的孔号必须在1到{totalPoints}之间");
                     subAreaParameter.GetXYFromPoint(point, out xOffset, out yOffset);
+                    if (!float.IsFinite(xOffset) || !float.IsFinite(yOffset))
+                        throw new InvalidOperationException($"区域 {areaName} 的孔位偏移无效");
                 }
                 else
                 {

@@ -112,6 +112,14 @@ namespace AE.MatX.Service.DataService
             s7SendDBParam=new S7SendDBParam();
             PositionDataInit();
             PLCs7DataUpdate();
+            try
+            {
+                LoadWorkTableLayout();
+            }
+            catch (Exception ex)
+            {
+                MyLogHelper.Error($"工作台布局加载失败，禁止耗材定位：{ex.Message}");
+            }
         }
 
         /// <summary>
@@ -281,12 +289,45 @@ namespace AE.MatX.Service.DataService
         /// <param name="entity">实体</param>
         public bool UpdateWorkTable(WorkTableEntites entity)
         {
-            var subArea = workTable.GetList(s => s.Id == entity.Id).FirstOrDefault() ?? new WorkTableEntites();
-            if (subArea.ToJson() != entity.ToJson())
+            var context = AppSession.Instance[0];
+            lock (context.WorkTableSyncRoot)
             {
-                MyLogHelper.Info($"区域参数改变，原参数：{subArea.ToJson()}，修改为：{entity.ToJson()}");
+                if (context.SystemStatus is not (SystemStatus.None or SystemStatus.Stop) || context.WorkTableActiveOperations != 0) return false;
+                var plates = entity.WorkTableData.JsonToObject<System.Collections.ObjectModel.ObservableCollection<PlateModel>>();
+                WorkTableLayoutSnapshot.PrepareLegacyLayout(plates);
+                var snapshot = new WorkTableLayoutSnapshot(plates);
+                entity.WorkTableData = plates.ToJson();
+                var previous = GetWorkTableData(entity.WorkbenchType);
+                if (previous != null) entity.Id = previous.Id;
+                bool success = previous == null ? workTable.Insert(entity) : workTable.Update(entity);
+                if (!success) return false;
+
+                if (entity.WorkbenchType == ScriptType.SmallGlass)
+                {
+                    context.PlateModels = plates;
+                    context.WorkTableLayout = snapshot;
+                }
+                return true;
             }
-            return workTable.Update(entity);
+        }
+
+        public void LoadWorkTableLayout()
+        {
+            var context = AppSession.Instance[0];
+            lock (context.WorkTableSyncRoot)
+            {
+                if (context.SystemStatus is not (SystemStatus.None or SystemStatus.Stop) || context.WorkTableActiveOperations != 0)
+                    throw new InvalidOperationException("运行或暂停期间不能重新加载台面");
+                var entity = GetWorkTableData(ScriptType.SmallGlass);
+                if (entity == null || string.IsNullOrWhiteSpace(entity.WorkTableData))
+                    throw new InvalidOperationException("未配置工作台布局");
+                var plates = entity.WorkTableData.JsonToObject<System.Collections.ObjectModel.ObservableCollection<PlateModel>>();
+
+                WorkTableLayoutSnapshot.PrepareLegacyLayout(plates);
+                var snapshot = new WorkTableLayoutSnapshot(plates);
+                context.PlateModels = plates;
+                context.WorkTableLayout = snapshot;
+            }
         }
         /// <summary>
         /// 添加工作表格数据
@@ -295,10 +336,11 @@ namespace AE.MatX.Service.DataService
         /// <param name="workTableData">工作表格数据</param>
         public bool AddWorkTableData(ScriptType workbenchType, string workTableData)
         {
-            WorkTableEntites workTableEntites = new WorkTableEntites();
-            workTableEntites.WorkbenchType = workbenchType;
-            workTableEntites.WorkTableData = workTableData;
-            return workTable.Insert(workTableEntites);
+            return UpdateWorkTable(new WorkTableEntites
+            {
+                WorkbenchType = workbenchType,
+                WorkTableData = workTableData
+            });
         }
         /// <summary>
         /// 设置位置

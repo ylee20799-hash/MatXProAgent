@@ -22,6 +22,8 @@ namespace WindowBusiness.Model.LabWareDropHelerModel
     /// </summary>
     public class LabwareModel : BindableBase
     {
+        public string LabwareInstanceId { get; set; }
+
         /// <summary>
         /// 保存类型
         /// </summary>
