@@ -46,6 +46,9 @@ namespace AE.MatX.Startup.ViewModel
     /// </summary>
     public class ScriptEditViewModel : VariableManageViewModel
     {
+        private readonly HashSet<string> nodeVariableNames = new(StringComparer.Ordinal);
+        private bool isSynchronizingVariableNodes;
+
         /// <summary>
         /// 保存对话框服务
         /// </summary>
@@ -124,37 +127,150 @@ namespace AE.MatX.Startup.ViewModel
                     }
                 }
             };
-            DelegateCenterUI.RefreshVariableModel = () =>
-            {
-                IList<VariableModel> variableModels = TreeHelper<TreeNodeBase>.GetVariableModels(TreeNodes);
-                foreach (var variableModel in VariableModels.ToList())
-                {
-                    if (!variableModels.Select(v => v.Name).Contains(variableModel.Name))
-                    {
-                        VariableModels.Remove(variableModel);
-                        AppSession.Instance[0].ScriptContext.VariableNames.Remove(variableModel.Name);
-                        AppSession.Instance[0].ScriptContext.GlobalVariableNames.Remove(variableModel.Name);
-                    }
-                }
-                foreach (var variableModel in variableModels)
-                {
-                    if (!VariableModels.Select(v => v.Name).Contains(variableModel.Name))
-                    {
-                        VariableModels.Add(variableModel);
-                        if (!AppSession.Instance[0].ScriptContext.VariableNames.Contains(variableModel.Name))
-                        {
-                            AppSession.Instance[0].ScriptContext.VariableNames.Add(variableModel.Name);
-                        }
-                        if (!AppSession.Instance[0].ScriptContext.GlobalVariableNames.Contains(variableModel.Name))
-                        {
-                            AppSession.Instance[0].ScriptContext.GlobalVariableNames.Add(variableModel.Name);
-                        }
-                    }
-                }
-
-            };
             DelegateInit();
             //AppSession.Instance[0].ScriptContext.CurrentScripUid = Uid;
+        }
+
+        /// <summary>
+        /// Keeps the right-side variable table and the workflow variable fields in sync.
+        /// Variables entered directly in the table are retained even if no node declares them.
+        /// </summary>
+        private void RefreshVariableModelsFromTree()
+        {
+            if (isSynchronizingVariableNodes || Uid != AppSession.Instance[0].CurrentScripUid)
+            {
+                return;
+            }
+
+            var context = AppSession.Instance[0].ScriptContext;
+            var nodeVariables = TreeHelper<TreeNodeBase>.GetVariableModels(TreeNodes)
+                .Where(variable => !string.IsNullOrWhiteSpace(variable.Name))
+                .GroupBy(variable => variable.Name, StringComparer.Ordinal)
+                .Select(group => group.First())
+                .ToList();
+            var currentNodeNames = nodeVariables
+                .Select(variable => variable.Name)
+                .ToHashSet(StringComparer.Ordinal);
+
+            foreach (var removedName in nodeVariableNames.Except(currentNodeNames, StringComparer.Ordinal).ToList())
+            {
+                var removedModel = VariableModels.FirstOrDefault(variable => variable.Name == removedName);
+                if (removedModel != null)
+                {
+                    VariableModels.Remove(removedModel);
+                }
+
+                context.VariableNames.Remove(removedName);
+                context.GlobalVariableNames.Remove(removedName);
+            }
+
+            foreach (var nodeVariable in nodeVariables)
+            {
+                var model = VariableModels.FirstOrDefault(variable => variable.Name == nodeVariable.Name);
+                if (model == null)
+                {
+                    VariableModels.Add((nodeVariable.Clone() as VariableModel).ChangeUid());
+                }
+                else
+                {
+                    model.Type = nodeVariable.Type;
+                    model.Value = nodeVariable.Value;
+                }
+
+                if (!context.VariableNames.Contains(nodeVariable.Name))
+                {
+                    context.VariableNames.Add(nodeVariable.Name);
+                }
+                if (!context.GlobalVariableNames.Contains(nodeVariable.Name))
+                {
+                    context.GlobalVariableNames.Add(nodeVariable.Name);
+                }
+            }
+
+            foreach (var variable in VariableModels.Where(variable => !string.IsNullOrWhiteSpace(variable.Name)))
+            {
+                if (!context.VariableNames.Contains(variable.Name))
+                {
+                    context.VariableNames.Add(variable.Name);
+                }
+                if (!context.GlobalVariableNames.Contains(variable.Name))
+                {
+                    context.GlobalVariableNames.Add(variable.Name);
+                }
+            }
+
+            nodeVariableNames.Clear();
+            nodeVariableNames.UnionWith(currentNodeNames);
+        }
+
+        /// <summary>
+        /// Propagates a table edit to all workflow nodes that declare the same variable.
+        /// </summary>
+        protected override void OnVariableEdited(string oldName, VariableModel updatedVariable)
+        {
+            SynchronizeWorkflowVariable(oldName, updatedVariable.Name, updatedVariable.Value, clear: false);
+        }
+
+        /// <summary>
+        /// Clears matching workflow fields before removing the variable from the table.
+        /// </summary>
+        protected override void OnVariableDeleting(VariableModel variable)
+        {
+            SynchronizeWorkflowVariable(variable.Name, string.Empty, string.Empty, clear: true);
+        }
+
+        private void SynchronizeWorkflowVariable(string oldName, string newName, string newValue, bool clear)
+        {
+            isSynchronizingVariableNodes = true;
+            try
+            {
+                UpdateWorkflowNodes(TreeNodes, oldName, newName, newValue, clear);
+            }
+            finally
+            {
+                isSynchronizingVariableNodes = false;
+            }
+
+            RefreshVariableModelsFromTree();
+        }
+
+        private static void UpdateWorkflowNodes(
+            ObservableCollection<TreeNodeBase> nodes,
+            string oldName,
+            string newName,
+            string newValue,
+            bool clear)
+        {
+            foreach (var node in nodes)
+            {
+                switch (node)
+                {
+                    case LoopModel loop when loop.VariableName == oldName:
+                        loop.VariableName = clear ? string.Empty : newName;
+                        if (clear)
+                        {
+                            loop.Iterations = string.Empty;
+                        }
+                        else
+                        {
+                            loop.Iterations = newValue;
+                        }
+                        break;
+                    case SetVariableModel setVariable when setVariable.VariableName == oldName:
+                        setVariable.VariableName = clear ? string.Empty : newName;
+                        setVariable.VariableValue = clear ? string.Empty : newValue;
+                        break;
+                    case UserInputModel userInput when userInput.InPutName == oldName:
+                        userInput.InPutName = clear ? string.Empty : newName;
+                        userInput.InPutValue = clear ? string.Empty : newValue;
+                        break;
+                }
+
+                if (node.Children.Any())
+                {
+                    UpdateWorkflowNodes(node.Children, oldName, newName, newValue, clear);
+                }
+            }
         }
         #region 属性
 
@@ -1004,6 +1120,7 @@ namespace AE.MatX.Startup.ViewModel
         private void NodeCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             RefreshNodeNumbers();
+            RefreshVariableModelsFromTree();
         }
 
         /// <summary>
@@ -1109,6 +1226,7 @@ namespace AE.MatX.Startup.ViewModel
             {
                 VariableModels =
                     new ObservableCollection<VariableModel>(info.VariableContent.JsonToObject<List<VariableModel>>());
+                RefreshVariableModelsFromTree();
             }
         }
         /// <summary>
@@ -1391,6 +1509,7 @@ namespace AE.MatX.Startup.ViewModel
             if (DelegateCenterUI.GetVariable == null || !DelegateCenterUI.GetVariable.GetInvocationList().Contains(GetVariable))
             {
                 DelegateCenterUI.GetVariable += GetVariable;
+                DelegateCenterUI.RefreshVariableModel += RefreshVariableModelsFromTree;
                 DelegateCenterUI.VariableSaveCallback += VariableSaveCallback;
                 DelegateCenterUI.VariableLoad += VariableLoad;
                 DelegateCenterUI.ScriptSaveCallback += ScriptSaveCallback;
@@ -1413,6 +1532,7 @@ namespace AE.MatX.Startup.ViewModel
         private void UnDelegate()
         {
             DelegateCenterUI.GetVariable -= GetVariable;
+            DelegateCenterUI.RefreshVariableModel -= RefreshVariableModelsFromTree;
             DelegateCenterUI.VariableSaveCallback -= VariableSaveCallback;
             DelegateCenterUI.VariableLoad -= VariableLoad;
             DelegateCenterUI.ScriptSaveCallback -= ScriptSaveCallback;

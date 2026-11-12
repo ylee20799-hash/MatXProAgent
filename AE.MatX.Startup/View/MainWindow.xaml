@@ -199,97 +199,97 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="If"
                                             DataContext="{StaticResource IfViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="◇" />
+                                            Tag="{StaticResource UserIconIf}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Else"
                                             DataContext="{StaticResource ElseViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↳" />
+                                            Tag="{StaticResource UserIconElse}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Group"
                                             DataContext="{StaticResource GroupViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▣" />
+                                            Tag="{StaticResource UserIconGroup}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Loop"
                                             DataContext="{StaticResource LoopViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↻" />
+                                            Tag="{StaticResource UserIconLoop}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="User Input"
                                             DataContext="{StaticResource UserInputViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▤" />
+                                            Tag="{StaticResource UserIconInput}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Set Variable"
                                             DataContext="{StaticResource SetVariableViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="ƒ" />
+                                            Tag="{StaticResource UserIconSetVariable}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Start Timer"
                                             DataContext="{StaticResource StartTimerViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="◷" />
+                                            Tag="{StaticResource UserIconStartTimer}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Wait For Timer"
                                             DataContext="{StaticResource WaitForTimerViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="◴" />
+                                            Tag="{StaticResource UserIconWaitTimer}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Wait"
                                             DataContext="{StaticResource WaitViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="⌛" />
+                                            Tag="{StaticResource UserIconWait}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Start Application"
                                             DataContext="{StaticResource StartApplicationViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▶" />
+                                            Tag="{StaticResource UserIconStartApplication}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Subroutine"
                                             DataContext="{StaticResource SubroutineViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▤" />
+                                            Tag="{StaticResource UserIconSubroutine}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="SubroutineExecute"
                                             DataContext="{StaticResource SubroutineExecuteViewModel}"
-                                            Foreground="#527CC6"
+                                            Foreground="#7E8792"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▣" />
+                                            Tag="{StaticResource UserIconSubroutineExecute}" />
                                     </StackPanel>
                                 </Expander>
 
@@ -304,33 +304,33 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Transfer"
                                             DataContext="{StaticResource TransferViewModel}"
-                                            Foreground="#168D7D"
+                                            Foreground="#25A18E"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="⇄" />
+                                            Tag="{StaticResource UserIconTransfer}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Move Arm"
                                             DataContext="{StaticResource GRAMoveArmViewModel}"
-                                            Foreground="#168D7D"
+                                            Foreground="#25A18E"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↔" />
+                                            Tag="{StaticResource UserIconGripMoveArm}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Get Fingers"
                                             DataContext="{StaticResource GetFingersViewModel}"
-                                            Foreground="#168D7D"
+                                            Foreground="#25A18E"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▥" />
+                                            Tag="{StaticResource UserIconGetFingers}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Drop Fingers"
                                             DataContext="{StaticResource DropFingersViewModel}"
-                                            Foreground="#168D7D"
+                                            Foreground="#25A18E"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="⊖" />
+                                            Tag="{StaticResource UserIconDropFingers}" />
                                     </StackPanel>
                                 </Expander>
 
@@ -345,49 +345,49 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Get Tips"
                                             DataContext="{StaticResource GetTipsViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="△" />
+                                            Tag="{StaticResource UserIconGetTips}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Drop Tips"
                                             DataContext="{StaticResource DropTipsViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▽" />
+                                            Tag="{StaticResource UserIconDropTips}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Aspirate"
                                             DataContext="{StaticResource AspirateViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↑" />
+                                            Tag="{StaticResource UserIconAspirate}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Dispense"
                                             DataContext="{StaticResource DispenseViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↓" />
+                                            Tag="{StaticResource UserIconDispense}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Mix"
                                             DataContext="{StaticResource MixViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↻" />
+                                            Tag="{StaticResource UserIconMix}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Move Arm"
                                             DataContext="{StaticResource PGAMoveArmViewModel}"
-                                            Foreground="#B8791F"
+                                            Foreground="#E89B38"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↔" />
+                                            Tag="{StaticResource UserIconPipetteMove}" />
                                     </StackPanel>
                                 </Expander>
 
@@ -402,73 +402,73 @@
                                             dd:DragDrop.IsDragSource="True"
                                             Content="SpinCoatStart"
                                             DataContext="{StaticResource SpinCoatStartViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▣" />
+                                            Tag="{StaticResource UserIconSpinCoatStart}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Light"
                                             DataContext="{StaticResource AmbientLightViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="☼" />
+                                            Tag="{StaticResource UserIconLight}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Camera"
                                             DataContext="{StaticResource CameraViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▣" />
+                                            Tag="{StaticResource UserIconCamera}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Shaker"
                                             DataContext="{StaticResource ShakerViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↔" />
+                                            Tag="{StaticResource UserIconShaker}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Sealing film"
                                             DataContext="{StaticResource SealingFilmSettingViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▰" />
+                                            Tag="{StaticResource UserIconSealingFilm}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Air Blow"
                                             DataContext="{StaticResource AirBlowingViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="≋" />
+                                            Tag="{StaticResource UserIconAirBlow}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Side Blow"
                                             DataContext="{StaticResource SideBlowningViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="↤" />
+                                            Tag="{StaticResource UserIconSideBlow}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="Vacuum_pump"
                                             DataContext="{StaticResource VacuumPumpViewModel}"
-                                            Foreground="#7861C7"
+                                            Foreground="#8467C7"
                                             Style="{StaticResource NavigationButtonStyle}"
-                                            Tag="▣" />
+                                            Tag="{StaticResource UserIconVacuumPump}" />
                                         <Button
                                             dd:DragDrop.DragHandler="{Binding}"
                                             dd:DragDrop.IsDragSource="True"
                                             Content="VCD"
                                             DataContext="{StaticResource VacuumFlashViewModel}"
-                                            Foreground="#7861C7"
-                                            Style="{StaticResource DeviceNavigationButtonStyle}"
-                                            Tag="{StaticResource DeviceSettingsIcon8}" />
+                                            Foreground="#8467C7"
+                                            Style="{StaticResource NavigationButtonStyle}"
+                                            Tag="{StaticResource UserIconVcd}" />
                                     </StackPanel>
                                 </Expander>
                             </StackPanel>

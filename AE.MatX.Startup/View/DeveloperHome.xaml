@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="AE.MatX.Startup.View.DeveloperHome"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -379,7 +379,7 @@
             <!--  侧边导航栏Expander样式  -->
             <Style x:Key="UserCommandsExpanderStyle" TargetType="Expander">
                 <Setter Property="Foreground" Value="{StaticResource NavigationSelectedColor}" />
-                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="Margin" Value="5,3" />
                 <Setter Property="FontFamily" Value="{StaticResource BoldFontFamily}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Template">
@@ -388,7 +388,7 @@
                             <Border>
                                 <Grid>
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="22" />
+                                        <RowDefinition Height="48" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
@@ -396,9 +396,9 @@
                                         x:Name="Title"
                                         Grid.Row="0"
                                         Panel.ZIndex="2"
-                                        Background="#FFD16A"
+                                        Background="{StaticResource NavigationUserCommandsColor}"
                                         CornerRadius="{StaticResource UpCornerRadius}"
-                                        >
+                                        Effect="{StaticResource NavigationShadow}">
                                         <ToggleButton
                                             x:Name="HeaderSite"
                                             Grid.Row="0"
@@ -417,7 +417,7 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsExpanded" Value="True">
                                     <!--<Setter TargetName="HeaderSite" Property="Foreground" Value="{StaticResource NavigationUnselectedColor}" />-->
-                                    <Setter TargetName="Title" Property="Background" Value="#FFD16A" />
+                                    <Setter TargetName="Title" Property="Background" Value="{StaticResource NavigationUCCollapseColor}" />
                                     <Setter TargetName="ExpandSite" Property="Visibility" Value="Collapsed" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -677,8 +677,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='IfTitle'}"
                                                 DataContext="{StaticResource IfViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◇">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconIf}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -701,8 +701,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='ElseTitle'}"
                                                 DataContext="{StaticResource ElseViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↳">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconElse}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -724,8 +724,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='GroupTitle'}"
                                                 DataContext="{StaticResource GroupViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▣">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconGroup}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -747,8 +747,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='LoopTitle'}"
                                                 DataContext="{StaticResource LoopViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↻">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconLoop}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -770,8 +770,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='UserInputTitle'}"
                                                 DataContext="{StaticResource UserInputViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▤">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconInput}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -793,8 +793,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SetVariableTitle'}"
                                                 DataContext="{StaticResource SetVariableViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="ƒ">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSetVariable}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -816,8 +816,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='StartTimerTitle'}"
                                                 DataContext="{StaticResource StartTimerViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◷">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconStartTimer}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -839,8 +839,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='WaitForTimerTitle'}"
                                                 DataContext="{StaticResource WaitForTimerViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◴">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconWaitTimer}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -862,8 +862,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='WaitTitle'}"
                                                 DataContext="{StaticResource WaitViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="⌛">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconWait}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -885,8 +885,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='StartApplicationTitle'}"
                                                 DataContext="{StaticResource StartApplicationViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▶">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconStartApplication}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -908,8 +908,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SubRoutineTitle'}"
                                                 DataContext="{StaticResource SubroutineViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▤">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSubroutine}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -931,8 +931,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SubRoutineExecuteTitle'}"
                                                 DataContext="{StaticResource SubroutineExecuteViewModel}"
-                                                Foreground="#527CC6" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▷">
+                                                Foreground="#7E8792" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSubroutineExecute}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -963,8 +963,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='TransferTitle'}"
                                                 DataContext="{StaticResource TransferViewModel}"
-                                                Foreground="#168D7D" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="⇄">
+                                                Foreground="#25A18E" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconTransfer}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -986,8 +986,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='MoveArmTitle'}"
                                                 DataContext="{StaticResource GRAMoveArmViewModel}"
-                                                Foreground="#168D7D" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↔">
+                                                Foreground="#25A18E" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconGripMoveArm}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1009,8 +1009,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='GetFingerTitle'}"
                                                 DataContext="{StaticResource GetFingersViewModel}"
-                                                Foreground="#168D7D" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▥">
+                                                Foreground="#25A18E" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconGetFingers}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1032,8 +1032,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='DropFingersTitle'}"
                                                 DataContext="{StaticResource DropFingersViewModel}"
-                                                Foreground="#168D7D" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="⊖">
+                                                Foreground="#25A18E" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconDropFingers}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1064,8 +1064,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='GetTipTitle'}"
                                                 DataContext="{StaticResource GetTipsViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="△">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconGetTips}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1087,8 +1087,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='DropTipTitle'}"
                                                 DataContext="{StaticResource DropTipsViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="▽">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconDropTips}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1110,8 +1110,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='AspirateTitle'}"
                                                 DataContext="{StaticResource AspirateViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↑">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconAspirate}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1133,8 +1133,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='DispenseTitle'}"
                                                 DataContext="{StaticResource DispenseViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↓">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconDispense}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1156,8 +1156,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='MixTitle'}"
                                                 DataContext="{StaticResource MixViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↻">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconMix}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1179,8 +1179,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='MoveArmTitle'}"
                                                 DataContext="{StaticResource PGAMoveArmViewModel}"
-                                                Foreground="#B8791F" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="↔">
+                                                Foreground="#E89B38" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconPipetteMove}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1211,8 +1211,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SpinCoatStartTitle'}"
                                                 DataContext="{StaticResource SpinCoatStartViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSpinCoatStart}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1234,8 +1234,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='LightTitle'}"
                                                 DataContext="{StaticResource AmbientLightViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconLight}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1257,8 +1257,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='CameraTitle'}"
                                                 DataContext="{StaticResource CameraViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconCamera}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1280,8 +1280,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='ShakerTitle'}"
                                                 DataContext="{StaticResource ShakerViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconShaker}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1303,8 +1303,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SealingFilmTitle'}"
                                                 DataContext="{StaticResource SealingFilmSettingViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSealingFilm}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1326,8 +1326,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='AirBlowTitle'}"
                                                 DataContext="{StaticResource AirBlowingViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconAirBlow}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1349,8 +1349,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='SideBlowTitle'}"
                                                 DataContext="{StaticResource SideBlowningViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconSideBlow}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1372,8 +1372,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='VacuumPumpTitle'}"
                                                 DataContext="{StaticResource VacuumPumpViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconVacuumPump}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1395,8 +1395,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='VCDTitle'}"
                                                 DataContext="{StaticResource VacuumFlashViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconVcd}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>
@@ -1418,8 +1418,8 @@
                                             <Label
                                                 Content="{Binding Converter={StaticResource Localization}, ConverterParameter='HotPlateTitle'}"
                                                 DataContext="{StaticResource HotPlateDeviceViewModel}"
-                                                Foreground="#7861C7" Style="{StaticResource NavigationLabelStyle}"
-                                                Tag="◉">
+                                                Foreground="#8467C7" Style="{StaticResource NavigationLabelStyle}"
+                                                Tag="{StaticResource UserIconHotPlate}">
                                                 <ig:DragDropManager.DragSource>
                                                     <ig:DragSource DragChannels="ChannelA" IsDraggable="True">
                                                         <hc:Interaction.Triggers>

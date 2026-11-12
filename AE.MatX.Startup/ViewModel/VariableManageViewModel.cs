@@ -162,6 +162,7 @@ namespace AE.MatX.Startup.ViewModel
                             VariableModel model = VariableModels.FirstOrDefault(info => info.Uid == VariableInfo.Uid);
                             if (model is not null)
                             {
+                                string oldName = model.Name;
                                 if (model.Name != VariableInfo.Name)
                                 {
                                     if (VariableModels.Select(v => v.Name).Contains(VariableInfo.Name))
@@ -183,6 +184,7 @@ namespace AE.MatX.Startup.ViewModel
                                 model.Value = VariableInfo.Value;
                                 model.Type = VariableInfo.Type;
                                 model.Remark = VariableInfo.Remark;
+                                OnVariableEdited(oldName, model);
                             }
                             else
                             {
@@ -208,6 +210,7 @@ namespace AE.MatX.Startup.ViewModel
                 MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (result == MessageBoxResult.Yes)
             {
+                OnVariableDeleting(obj);
                 VariableModels.Remove(obj);
                 AppSession.Instance[0].ScriptContext.VariableNames.Remove(obj.Name);
                 AppSession.Instance[0].ScriptContext.GlobalVariableNames.Remove(obj.Name);
@@ -225,6 +228,20 @@ namespace AE.MatX.Startup.ViewModel
                 VariableOperation = VariableOperation.Edit;
                 VariableInfo = obj.Clone() as VariableModel;
             }
+        }
+
+        /// <summary>
+        /// Allows the script editor to propagate variable edits to the workflow nodes.
+        /// </summary>
+        protected virtual void OnVariableEdited(string oldName, VariableModel updatedVariable)
+        {
+        }
+
+        /// <summary>
+        /// Allows the script editor to propagate variable deletion to the workflow nodes.
+        /// </summary>
+        protected virtual void OnVariableDeleting(VariableModel variable)
+        {
         }
 
         /// <summary>
