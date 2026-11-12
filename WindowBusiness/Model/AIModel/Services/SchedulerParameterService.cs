@@ -204,8 +204,8 @@ namespace WindowBusiness.Model.AIModel.Services
             var orderedParameters = processParameters.OrderBy(x => x.Key).Select(x => x.Value).ToList();
             schedulerModel.ind_liquid_volume = BuildMatrix(orderedParameters.Select(x => x.FirstAspirate?.Volume ?? 0).ToList());
             schedulerModel.ind_liquid_volume_II = BuildMatrix(orderedParameters.Select(x => x.SecondAspirate?.Volume ?? 0).ToList());
-            schedulerModel.anneal_bool = orderedParameters.Any(x => HasAnnealValue(x.FristAnnealing) || HasAnnealValue(x.SecondAnnealing));
-            schedulerModel.anneal_twice = orderedParameters.Any(x => HasAnnealValue(x.SecondAnnealing));
+            schedulerModel.anneal_bool = orderedParameters.Any(x => x.FirstAnnealingEnabled || x.SecondAnnealingEnabled);
+            schedulerModel.anneal_twice = orderedParameters.Any(x => x.SecondAnnealingEnabled);
             schedulerModel.antisolvent = orderedParameters.Any(x => HasAntisolventValue(x));
             schedulerModel.dynamic_coating_bool = orderedParameters.Any(x => x.DispenseTime > 0);
             schedulerModel.ind_antisolvent_at_coat_time = BuildMatrix(orderedParameters
@@ -260,9 +260,9 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="processParameters">处理流程参数</param>
         private static void UpdateVcdTiming(SchedulerParameterModel schedulerModel, Dictionary<int, ProcessParameters> processParameters)
         {
-            var orderedVacuumFlash = processParameters.OrderBy(x => x.Key).Select(x => x.Value.VacuumFlash).ToList();
+            var orderedVacuumFlash = processParameters.OrderBy(x => x.Key).Select(x => x.Value.VcdEnabled ? x.Value.VacuumFlash : null).ToList();
             var vcdTimes = orderedVacuumFlash.Select(CalculateScheduledVcdTime).ToList();
-            bool hasAnyVcd = orderedVacuumFlash.Any(HasVacuumFlashValue);
+            bool hasAnyVcd = processParameters.Values.Any(x => x.VcdEnabled);
             bool isUniform = AreVacuumFlashUniform(orderedVacuumFlash);
 
             schedulerModel.VCD_bool = hasAnyVcd;
@@ -278,12 +278,12 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="processParameters">处理流程参数</param>
         private static void UpdateAnnealTiming(SchedulerParameterModel schedulerModel, Dictionary<int, ProcessParameters> processParameters)
         {
-            var orderedFirstAnneal = processParameters.OrderBy(x => x.Key).Select(x => x.Value.FristAnnealing).ToList();
-            var orderedSecondAnneal = processParameters.OrderBy(x => x.Key).Select(x => x.Value.SecondAnnealing).ToList();
+            var orderedFirstAnneal = processParameters.OrderBy(x => x.Key).Select(x => x.Value.FirstAnnealingEnabled ? x.Value.FristAnnealing : null).ToList();
+            var orderedSecondAnneal = processParameters.OrderBy(x => x.Key).Select(x => x.Value.SecondAnnealingEnabled ? x.Value.SecondAnnealing : null).ToList();
             var firstAnnealTimes = orderedFirstAnneal.Select(x => x?.AnnealTime ?? 0).ToList();
             var secondAnnealTimes = orderedSecondAnneal.Select(x => x?.AnnealTime ?? 0).ToList();
-            bool hasAnyFirstAnneal = orderedFirstAnneal.Any(HasAnnealValue);
-            bool hasAnySecondAnneal = orderedSecondAnneal.Any(HasAnnealValue);
+            bool hasAnyFirstAnneal = processParameters.Values.Any(x => x.FirstAnnealingEnabled);
+            bool hasAnySecondAnneal = processParameters.Values.Any(x => x.SecondAnnealingEnabled);
             bool isFirstAnnealUniform = AreAnnealUniform(orderedFirstAnneal);
             bool isSecondAnnealUniform = AreAnnealUniform(orderedSecondAnneal);
 
@@ -336,7 +336,7 @@ namespace WindowBusiness.Model.AIModel.Services
         /// <param name="processParameters">处理流程参数</param>
         private static void UpdateVcdSequences(SchedulerParameterModel schedulerModel, Dictionary<int, ProcessParameters> processParameters)
         {
-            schedulerModel.VacuumFlashBySequence = new Queue<VacuumFlashModel>(processParameters.OrderBy(x => x.Key).Select(x => CloneVacuumFlash(x.Value.VacuumFlash)));
+            schedulerModel.VacuumFlashBySequence = new Queue<VacuumFlashModel>(processParameters.OrderBy(x => x.Key).Where(x => x.Value.VcdEnabled).Select(x => CloneVacuumFlash(x.Value.VacuumFlash)));
         }
 
         /// <summary>
@@ -364,15 +364,6 @@ namespace WindowBusiness.Model.AIModel.Services
         }
 
         /// <summary>
-        /// 判断是否包含真空闪蒸值
-        /// </summary>
-        /// <param name="vacuumFlash">真空闪蒸</param>
-        private static bool HasVacuumFlashValue(VacuumFlashModel vacuumFlash)
-        {
-            return vacuumFlash != null && (vacuumFlash.Time > 0 || vacuumFlash.Pressure > 0 || vacuumFlash.Temperature > 0);
-        }
-
-        /// <summary>
         /// 是否真空闪蒸一致
         /// </summary>
         /// <param name="vacuumFlashModels">真空闪蒸模型</param>
@@ -394,15 +385,6 @@ namespace WindowBusiness.Model.AIModel.Services
             }
 
             return true;
-        }
-
-        /// <summary>
-        /// 判断是否包含退火值
-        /// </summary>
-        /// <param name="anneal">退火</param>
-        private static bool HasAnnealValue(HotPlateModel anneal)
-        {
-            return anneal != null && (anneal.AnnealTime > 0 || anneal.Temperature > 0);
         }
 
         /// <summary>

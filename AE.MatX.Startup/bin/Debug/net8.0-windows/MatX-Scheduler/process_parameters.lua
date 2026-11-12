@@ -16,7 +16,7 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
         cooling_bool = false, --  冷台，default false ???
         VCD_bool = true,
         anneal_bool = true,
-        anneal_twice = true,
+        anneal_twice = false,
 
 
         glass_skip = false,              --   default false -- only available while coat and/or anneal
@@ -38,8 +38,8 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
         coater_in_use = 1,
         VCD_in_use = 1,
 
-        num_of_glass = 8, -- actual number of glasses need to handle
-        carrier_level = 1, -- level of carriers
+        num_of_glass = 32, -- actual number of glasses need to handle
+        carrier_level = 4, -- level of carriers
 
         pip_in_use = 8,
         tip_style_ul = 200,   -- could be 50, 200, or 1000
@@ -56,9 +56,9 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
+            { 110, 110, 110, 110, 110, 110, 110, 110 },
+            { 110, 110, 110, 110, 110, 110, 110, 110 },
+            { 110, 110, 110, 110, 110, 110, 110, 110 },
             { 110, 110, 110, 110, 110, 110, 110, 110 }
         },
         ind_liquid_volume_II = {
@@ -70,9 +70,9 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
+            { 200, 200, 200, 200, 200, 200, 200, 200 },
+            { 200, 200, 200, 200, 200, 200, 200, 200 },
+            { 200, 200, 200, 200, 200, 200, 200, 200 },
             { 200, 200, 200, 200, 200, 200, 200, 200 }
         },
 
@@ -105,9 +105,9 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
+            { 12, 12, 12, 12, 12, 12, 12, 12 },
+            { 12, 12, 12, 12, 12, 12, 12, 12 },
+            { 12, 12, 12, 12, 12, 12, 12, 12 },
             { 12, 12, 12, 12, 12, 12, 12, 12 }
         },
 
@@ -120,10 +120,10 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 60, 60, 60, 60, 60, 60, 60, 60 }
+            { 30, 30, 30, 30, 30, 30, 30, 30 },
+            { 30, 30, 30, 30, 30, 30, 30, 30 },
+            { 30, 30, 30, 30, 30, 30, 30, 30 },
+            { 30, 30, 30, 30, 30, 30, 30, 30 }
         },
 
         ind_anneal_time = {
@@ -135,9 +135,9 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 0, 0, 0, 0, 0, 0, 0, 0 },
+            { 120, 120, 120, 120, 120, 120, 120, 120 },
+            { 120, 120, 120, 120, 120, 120, 120, 120 },
+            { 120, 120, 120, 120, 120, 120, 120, 120 },
             { 120, 120, 120, 120, 120, 120, 120, 120 }
         },
 
@@ -153,7 +153,7 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
             { 0, 0, 0, 0, 0, 0, 0, 0 },
-            { 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200 }
+            { 0, 0, 0, 0, 0, 0, 0, 0 }
         },
 
         ind_antisolvent_at_coat_time = {
