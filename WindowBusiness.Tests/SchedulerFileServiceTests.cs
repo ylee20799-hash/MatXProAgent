@@ -12,6 +12,192 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace WindowBusiness.Tests
 {
     [TestClass]
+    public class SchedulerEnabledFlagTests
+    {
+        [DataTestMethod]
+        [DataRow("N", "N", "N", 20)]
+        [DataRow("Y", "N", "N", 20)]
+        [DataRow("N", "Y", "N", 20)]
+        [DataRow("N", "N", "Y", 20)]
+        [DataRow("Y", "Y", "N", 20)]
+        [DataRow("Y", "N", "Y", 20)]
+        [DataRow("N", "Y", "Y", 20)]
+        [DataRow("Y", "Y", "Y", 20)]
+        [DataRow("Y", "Y", "Y", 0)]
+        public void ParsedFlags_ControlTimingAndActualLuaBools(string vcd, string first, string second, int time)
+        {
+            var parameters = Parse(Sample(1, vcd, first, second, time));
+            var original = parameters[1];
+            var vacuum = original.VacuumFlash;
+            var firstAnneal = original.FristAnnealing;
+            var secondAnneal = original.SecondAnnealing;
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(parameters);
+            Assert.AreEqual(vcd == "Y", original.VcdEnabled);
+            Assert.AreEqual(first == "Y", original.FirstAnnealingEnabled);
+            Assert.AreEqual(second == "Y", original.SecondAnnealingEnabled);
+            var model = new SchedulerParameterModel();
+            new SchedulerParameterService().SetSchedulerParameters(parameters, model);
+            AssertBools(model, vcd == "Y", first == "Y" || second == "Y", second == "Y");
+            int vt = vcd == "Y" && time > 0 ? time + 10 : 0;
+            int ft = first == "Y" ? time : 0;
+            int st = second == "Y" ? time : 0;
+            Assert.AreEqual(vt.ToString(), model.VCD_time);
+            Assert.AreEqual(ft.ToString(), model.anneal_time);
+            Assert.AreEqual(st.ToString(), model.anneal_time_II);
+            Assert.IsFalse(model.VCD_ind);
+            Assert.IsFalse(model.anneal_ind);
+            Assert.IsFalse(model.anneal_ind_II);
+            AssertMatrix(model.ind_VCD_time, vt);
+            AssertMatrix(model.ind_anneal_time, ft);
+            AssertMatrix(model.ind_anneal_time_II, st);
+            Assert.AreEqual(vcd == "Y" ? 1 : 0, model.VacuumFlashBySequence.Count);
+            if (vcd == "Y")
+            {
+                var clone = model.VacuumFlashBySequence.Peek();
+                Assert.AreNotSame(vacuum, clone);
+                Assert.AreEqual(vacuum.Time, clone.Time);
+                Assert.AreEqual(vacuum.Pressure, clone.Pressure);
+                Assert.AreEqual(vacuum.Temperature, clone.Temperature);
+                clone.Time = 999;
+            }
+            Assert.AreSame(vacuum, original.VacuumFlash);
+            Assert.AreSame(firstAnneal, original.FristAnnealing);
+            Assert.AreSame(secondAnneal, original.SecondAnnealing);
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(parameters));
+        }
+
+        [TestMethod]
+        public void MixedFlags_KeepMatrixPositionsAndOnlyEnabledVcdEventsInQueue()
+        {
+            var parameters = Parse(Enumerable.Range(1, 10).Reverse().Select(i =>
+                Sample(i, i == 2 || i == 9 ? "Y" : "N", i == 3 ? "Y" : "N",
+                    i == 10 ? "Y" : "N", i * 10)).ToArray());
+            string before = Newtonsoft.Json.JsonConvert.SerializeObject(parameters);
+            var model = new SchedulerParameterModel();
+            new SchedulerParameterService().SetSchedulerParameters(parameters, model);
+            AssertBools(model, true, true, true);
+            Assert.IsTrue(model.VCD_ind);
+            Assert.IsTrue(model.anneal_ind);
+            Assert.IsTrue(model.anneal_ind_II);
+            Assert.AreEqual("0", model.VCD_time);
+            Assert.AreEqual("0", model.anneal_time);
+            Assert.AreEqual("0", model.anneal_time_II);
+            AssertMatrix(model.ind_VCD_time, 0, 30, 0, 0, 0, 0, 0, 0, 100, 0);
+            AssertMatrix(model.ind_anneal_time, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0);
+            AssertMatrix(model.ind_anneal_time_II, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100);
+            CollectionAssert.AreEqual(new[] { 20, 90 }, model.VacuumFlashBySequence.Select(x => x.Time).ToArray());
+            var consume = typeof(AiController).GetMethod("ResolveVacuumFlash", BindingFlags.Static | BindingFlags.NonPublic)!;
+            foreach (int sampleNumber in new[] { 2, 9 })
+            {
+                var result = (WindowBusiness.Model.DeviceCommandsModel.VacuumFlashModel)consume.Invoke(null, new object[] { model })!;
+                Assert.AreEqual(sampleNumber * 10, result.Time);
+                Assert.AreEqual(sampleNumber * 10 + 1, result.Pressure);
+                Assert.AreNotSame<object>(parameters[sampleNumber].VacuumFlash, result);
+                result.Time = 999;
+            }
+            Assert.AreEqual(0, model.VacuumFlashBySequence.Count);
+            Assert.IsNull(consume.Invoke(null, new object[] { model }));
+            Assert.AreEqual(before, Newtonsoft.Json.JsonConvert.SerializeObject(parameters));
+        }
+
+        [TestMethod]
+        public void DisabledValues_DoNotAffectUniformityOrTiming()
+        {
+            var parameters = Parse(Sample(1, "N", "N", "N", 10), Sample(2, "N", "N", "N", 90));
+            var model = new SchedulerParameterModel();
+            new SchedulerParameterService().SetSchedulerParameters(parameters, model);
+            AssertBools(model, false, false, false);
+            Assert.IsFalse(model.VCD_ind);
+            Assert.IsFalse(model.anneal_ind);
+            Assert.IsFalse(model.anneal_ind_II);
+            Assert.AreEqual("0", model.VCD_time);
+            Assert.AreEqual("0", model.anneal_time);
+            Assert.AreEqual("0", model.anneal_time_II);
+            AssertMatrix(model.ind_VCD_time, 0, 0);
+            AssertMatrix(model.ind_anneal_time, 0, 0);
+            AssertMatrix(model.ind_anneal_time_II, 0, 0);
+            Assert.AreEqual(0, model.VacuumFlashBySequence.Count);
+        }
+
+        private static DetailedProcessParameterReader.SampleProcessData Sample(int number, string vcd, string first, string second, int time) => new()
+        {
+            SampleNumber = number,
+            Steps = new()
+            {
+                new DetailedProcessParameterReader.StepData
+                {
+                    StepName = "Process_Parameters",
+                    Parameters = new()
+                    {
+                        ["VcdEnabled"] = vcd, ["FirstAnnealingEnabled"] = first, ["SecondAnnealingEnabled"] = second,
+                        ["VCD"] = $"{time}_{(time == 0 ? 0 : time + 1)}_{(time == 0 ? 0 : time + 2)}",
+                        ["Frist_Annealing0"] = time.ToString(), ["Frist_Annealing1"] = (time == 0 ? 0 : 100).ToString(),
+                        ["Second_Annealing0"] = time.ToString(), ["Second_Annealing1"] = (time == 0 ? 0 : 150).ToString()
+                    }
+                }
+            }
+        };
+
+        private static Dictionary<int, ProcessParameters> Parse(params DetailedProcessParameterReader.SampleProcessData[] samples)
+        {
+            IExcelDataParserService parser = new ExcelDataParserService();
+            var parameters = new Dictionary<int, ProcessParameters>();
+            parser.ParseProcessParameters(samples.ToList(), parameters);
+            return parameters;
+        }
+
+        private static void AssertMatrix(List<List<int>> actual, params int[] values)
+        {
+            int rows = (values.Length + 7) / 8;
+            Assert.AreEqual(rows, actual.Count);
+            Assert.IsTrue(actual.All(row => row.Count == 8));
+            CollectionAssert.AreEqual(values.Concat(Enumerable.Repeat(0, rows * 8 - values.Length)).ToArray(),
+                actual.SelectMany(row => row).ToArray());
+        }
+
+        private static void AssertBools(SchedulerParameterModel model, bool vcd, bool anneal, bool twice)
+        {
+            const string template = """
+                device_configure_parameters = {
+                    num_of_glass = 1,
+                    carrier_level = 1,
+                    tip_style_ul = 200,
+                    liquid_zone = 1,
+                    tip_style_ul_II = 200,
+                    liquid_zone_II = 1,
+                    ind_liquid_volume = {{0}},
+                    ind_liquid_volume_II = {{0}}
+                }
+                basic_assignments = {
+                    anneal_bool = false,
+                    anneal_twice = false,
+                    antisolvent = false,
+                    dynamic_coating_bool = false,
+                    VCD_bool = false
+                }
+                process_temporal_parameters = {
+                    ind_wait_time = {{0}},
+                    ind_coat_time = {{0}},
+                    ind_VCD_time = {{0}},
+                    ind_anneal_time = {{0}},
+                    ind_anneal_time_II = {{0}},
+                    ind_antisolvent_at_coat_time = {{0}}
+                }
+                """;
+            var apply = typeof(SchedulerFileService).GetMethod("ApplyLuaParameters", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            string lua = (string)apply.Invoke(new SchedulerFileService(), new object[] { template, model, 0 })!;
+            foreach (var expected in new[] { ("VCD_bool", vcd), ("anneal_bool", anneal), ("anneal_twice", twice) })
+            {
+                string pattern = $@"\b{expected.Item1}\s*=\s*{expected.Item2.ToString().ToLowerInvariant()}\b";
+                Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(lua, pattern), lua);
+            }
+            Assert.AreEqual(vcd, model.VCD_bool);
+            Assert.AreEqual(anneal, model.anneal_bool);
+            Assert.AreEqual(twice, model.anneal_twice);
+        }
+    }
+
+    [TestClass]
     public class SchedulerFileServiceTests
     {
         [TestMethod]
