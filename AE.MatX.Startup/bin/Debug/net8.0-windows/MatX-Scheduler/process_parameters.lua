@@ -14,7 +14,7 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
         annealer_1_first = true,       --   default true, define when anneal_twice is true.
 
         cooling_bool = false, --  冷台，default false ???
-        VCD_bool = true,
+        VCD_bool = false,
         anneal_bool = true,
         anneal_twice = false,
 
@@ -44,7 +44,7 @@ Prepare_zone_in_use = 5,  -- max 5， need to use Rolling_Schedulling and use tr
         pip_in_use = 8,
         tip_style_ul = 200,   -- could be 50, 200, or 1000
         liquid_zone = 2,      -- could be 1, 2, or 3
-        tip_style_ul_II = 200, -- could be 50, 200, or 1000
+        tip_style_ul_II = 50, -- could be 50, 200, or 1000
         liquid_zone_II = 3,   -- could be 1, 2, or 3
 
         ind_liquid_volume = {

@@ -170,19 +170,19 @@ namespace AE.MatX.HardWare.PlcDevice
                     //PlcServer.SiemensPlCS7.Send("DB31.DBW1092.0", 11);
                     //PlcServer.SiemensPlCS7.Send("DB31.DBW1098.0", 12);
                     PlcServer.SiemensPlCS7.Send("DB31.DBW1076", (short)speed[0]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1082.0", (short)speed[1]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1088.0", (short)speed[2]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1094.0", (short)speed[3]);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1082.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1088.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1094.0", 0);
 
                     PlcServer.SiemensPlCS7.Send("DB31.DBW1078.0", (short)times[0]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1084.0", (short)times[1]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1090.0", (short)times[2]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1096.0", (short)times[3]);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1084.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1090.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1096.0", 0);
 
                     PlcServer.SiemensPlCS7.Send("DB31.DBW1080.0", (short)acc[0]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1086.0", (short)acc[1]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1092.0", (short)acc[2]);
-                    PlcServer.SiemensPlCS7.Send("DB31.DBW1098.0", (short)acc[3]);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1086.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1092.0", 0);
+                    PlcServer.SiemensPlCS7.Send("DB31.DBW1098.0", 0);
 
                     PlcServer.SiemensPlCS7.Send("DB31.DBX1056.1", true);
                     if (!CheckBool("DB31.DBX1056.1", true))

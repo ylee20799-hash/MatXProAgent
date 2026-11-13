@@ -202,6 +202,15 @@ namespace AE.MatX.Service.DeviceService
                 startresult = gripperDevice.GAxis(startCoordinate.G2, (short)AppSession.Instance[0].CanContext.GripperGSpeed);
                 if (!startresult.IsSuccessful)
                     return MethodResult<bool>.Fail("G轴移动失败" + $",{startresult.Msg}");
+                startresult = ZAxisWithSafeRetract(startCoordinate.Z-20, 50);
+                if (startresult.Code == MotionErrorCodes.RetractedToSafeHeight)
+                {
+                    /* 未到位Z轴已回撤至安全位置，跳过当前动作剩余步骤 */
+                    return startresult;
+                }
+                if (!startresult.IsSuccessful)
+                    return MethodResult<bool>.Fail("Z轴移动失败" + $",{startresult.Msg}", startresult.Code);
+                collisionAvoidanceManager.ThrowIfBusinessInvalid();
                 startresult = ZAxisWithSafeRetract(AppSession.Instance[0].CanContext.GripperZSafe, (short)AppSession.Instance[0].CanContext.GripperZSpeed);
                 if (startresult.Code == MotionErrorCodes.RetractedToSafeHeight)
                 {
