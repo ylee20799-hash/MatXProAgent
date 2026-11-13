@@ -2,6 +2,7 @@
 using AE.MatX.Startup.Helper;
 using AE.MatX.Model;
 using System.Windows;
+using System.Windows.Media;
 using Microsoft.Win32;
 using System.Diagnostics;
 using AE.MatX.Model.Enums;
@@ -60,6 +61,7 @@ namespace AE.MatX.Startup.ViewModel
             ImportCommand = new DelegateCommand(ImportExcel);
             ResolutionCommand = new DelegateCommand(Resolution);
             RunCommand = new DelegateCommand(Run);
+            StartPauseCommand = new DelegateCommand(ToggleStartPause);
             InitCommand = new AsyncDelegateCommand(InitDevice);
             PauseCommand = new DelegateCommand(PauseScript);
             ContinueCommand = new DelegateCommand(ContinueScript);
@@ -299,6 +301,11 @@ namespace AE.MatX.Startup.ViewModel
                     RaisePropertyChanged(nameof(PauseOrContinueCommand));
                     RaisePropertyChanged(nameof(PauseOrContinueIcon));
                     RaisePropertyChanged(nameof(PauseOrContinueToolTip));
+                    RaisePropertyChanged(nameof(StartPauseText));
+                    RaisePropertyChanged(nameof(StartPauseIcon));
+                    RaisePropertyChanged(nameof(StartPauseToolTip));
+                    //RaisePropertyChanged(nameof(StartPauseBackground));
+                    RaisePropertyChanged(nameof(CanStartPause));
                 }
             }
         }
@@ -331,6 +338,11 @@ namespace AE.MatX.Startup.ViewModel
         public ICommand PauseOrContinueCommand => IsPaused ? ContinueCommand : PauseCommand;
         public string PauseOrContinueIcon => IsPaused ? "/Resources/Images/Run.png" : "/Resources/Images/Pause.png";
         public string PauseOrContinueToolTip => IsPaused ? "Continue" : "Pause";
+        public string StartPauseText => ExecutionStatus == SystemStatus.Runing ? "暂停" : "启动";
+        public string StartPauseToolTip => StartPauseText;
+        public string StartPauseIcon => ExecutionStatus == SystemStatus.Runing ? "/Resources/Images/Pause.png" : "/Resources/Images/Run.png";
+        //public Brush StartPauseBackground => ExecutionStatus == SystemStatus.Runing ? Brushes.Yellow : Brushes.Transparent;
+        public bool CanStartPause => CanRun || CanPause || CanContinue;
 
         /// <summary>
         /// 保存电子表格路径
@@ -430,6 +442,7 @@ namespace AE.MatX.Startup.ViewModel
         /// 获取或设置运行命令
         /// </summary>
         public ICommand RunCommand { get; set; }
+        public ICommand StartPauseCommand { get; set; }
         /// <summary>
         /// 获取或设置初始化命令
         /// </summary>
@@ -535,12 +548,22 @@ namespace AE.MatX.Startup.ViewModel
 
         private void OnNodeExecuting(string uid)
         {
-            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+
+            try
             {
-                if (!isSubscribed) return;
-                StatusMessage = "正在执行节点：" + uid;
-                if (IsSolutionMode) SolutionStatus = StatusMessage;
-            }));
+                dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (!isSubscribed || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+                    StatusMessage = "正在执行节点：" + uid;
+                    if (IsSolutionMode) SolutionStatus = StatusMessage;
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+                // Dispatcher may shut down between the state check and BeginInvoke.
+            }
         }
 
         private void OnExecutionFinished(bool success, string message)
@@ -762,6 +785,14 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 暂停脚本
         /// </summary>
+        private void ToggleStartPause()
+        {
+            var status = registerService.GetSystemStatus();
+            if (status == SystemStatus.Runing) PauseScript();
+            else if (status == SystemStatus.Pause) ContinueScript();
+            else if (status is SystemStatus.None or SystemStatus.Stop) Run();
+        }
+
         private void PauseScript()
         {
             if (registerService.GetSystemStatus() is SystemStatus.Runing)

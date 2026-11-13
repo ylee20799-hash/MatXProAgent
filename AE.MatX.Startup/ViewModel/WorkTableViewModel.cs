@@ -177,15 +177,18 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="args">事件参数</param>
         private void DeleteLabware(LabwareModel args)
         {
-            if (!CanEditWorkTable() || args == null)
+            if (args == null || !IsTipBox(args.Type)
+                || !TryFindLabware(args, out int plateIndex, out int labwareIndex) || plateIndex != 0)
             {
                 return;
             }
+            if (!CanEditWorkTable()) return;
 
-            if (TryFindLabware(args, out int plateIndex, out int labwareIndex))
+            Plates[plateIndex].LabwareModels[labwareIndex] = new LabwareModel
             {
-                Plates[plateIndex].LabwareModels[labwareIndex] = new LabwareModel { Type = "Default", Position = labwareIndex };
-            }
+                Type = "Default",
+                Position = labwareIndex
+            };
         }
 
         /// <summary>
@@ -253,7 +256,7 @@ namespace AE.MatX.Startup.ViewModel
                     .Where(item => WorkTableLayoutSnapshot.IsMovable(item.Type)).Select(item => item.Type)
                     .Concat(runtimePlates.Where(plate => plate.CalibrationReferences != null)
                         .SelectMany(plate => plate.CalibrationReferences.Keys))
-                    .Distinct(StringComparer.Ordinal).OrderBy(type => type, StringComparer.Ordinal).ToList();
+                    .Concat(new[] { "50µL", "200µL", "1000µL" }).Distinct(StringComparer.Ordinal).OrderBy(type => type, StringComparer.Ordinal).ToList();
                 var dialog = new Window
                 {
                     Title = "修正标定参考",
@@ -405,37 +408,36 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="args">事件参数</param>
         private void LawareFromSideDrop(DropEventArgs args)
         {
-            if (!CanEditWorkTable())
-            {
-                return;
-            }
-
-            if (args?.DragSource is not Border dragSource || args.DropTarget is not Border dropTarget
-                || dropTarget.DataContext is not LabwareModel target || target.Type != "Default"
+            if (!CanEditWorkTable()) return;
+            if (args?.DragSource is not FrameworkElement dragSource
+                || ResolveDropLabware(args, args.DropTarget) is not LabwareModel target || target.Type != "Default"
                 || !TryFindLabware(target, out int plateIndex, out int labwareIndex))
             {
+                MessageBox.Show("没有识别到活动板上的空槽，请对准活动板1的空槽松开。",
+                    "无法放置枪头盒", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            if (dragSource.ToolTip is not string type || !WorkTableLayoutSnapshot.IsMovable(type))
+            if (plateIndex != 0 || target.Type != "Default")
             {
-                MessageBox.Show("不支持的耗材类型。", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("只能把枪头盒放到活动板1的空槽；活动板2和已有耗材固定。",
+                    "无法放置枪头盒", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
-            if (Plates.FirstOrDefault()?.CalibrationReferences?.ContainsKey(type) != true)
+            if (FindTipType(dragSource) is not string type || !IsTipBox(type))
             {
-                MessageBox.Show("该耗材没有已确认的原标定参考槽位，不能推测位置或添加。", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("只能从侧栏拖入 50µL、200µL 或 1000µL 枪头盒。",
+                    "无法放置枪头盒", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (Plates.Any(plate => plate?.LabwareModels?.Any(item => item?.Type == type) == true))
+            if (Plates[0].CalibrationReferences?.ContainsKey(type) != true)
             {
-                MessageBox.Show("当前流程按类型引用耗材，请移动已有耗材", "无法添加耗材", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"枪头盒 {type} 还没有原标定参考槽位。请先点击“修正标定参考”为该类型指定槽位，再保存并拖入。",
+                    "无法放置枪头盒", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            Plates[plateIndex].LabwareModels[labwareIndex] = new LabwareModel
+            Plates[0].LabwareModels[labwareIndex] = new LabwareModel
             {
                 Type = type,
                 Position = labwareIndex,
@@ -453,11 +455,12 @@ namespace AE.MatX.Startup.ViewModel
                 return;
             }
 
-            if (args?.DragSource is not Border dragSource || args.DropTarget is not Border dropTarget
-                || dragSource.DataContext is not LabwareModel source || dropTarget.DataContext is not LabwareModel target
-                || ReferenceEquals(source, target) || !WorkTableLayoutSnapshot.IsMovable(source.Type) || target.Type != "Default"
-                || !TryFindLabware(source, out int sourcePlateIndex, out int sourceIndex)
-                || !TryFindLabware(target, out int targetPlateIndex, out int targetIndex))
+            if (args?.DragSource is not FrameworkElement dragSource
+                || args.DropTarget is not UIElement dropTarget
+                || dragSource.DataContext is not LabwareModel source || ResolveDropLabware(args, dropTarget) is not LabwareModel target
+                || ReferenceEquals(source, target) || !IsTipBox(source.Type) || target.Type != "Default"
+                || !TryFindLabware(source, out int sourcePlateIndex, out int sourceIndex) || sourcePlateIndex != 0
+                || !TryFindLabware(target, out int targetPlateIndex, out int targetIndex) || targetPlateIndex != 0)
             {
                 return;
             }
@@ -500,6 +503,57 @@ namespace AE.MatX.Startup.ViewModel
         #endregion
 
         #region 辅助函数
+
+        private static LabwareModel ResolveDropLabware(DropEventArgs args, UIElement dropTarget)
+        {
+            var labware = FindLabwareContext(dropTarget);
+            if (labware != null) return labware;
+
+            if (dropTarget != null && dropTarget.InputHitTest(Mouse.GetPosition(dropTarget)) is DependencyObject hit)
+            {
+                labware = FindLabwareContext(hit);
+                if (labware != null) return labware;
+            }
+
+            if (args?.DropTargetElements != null)
+            {
+                foreach (var element in args.DropTargetElements)
+                {
+                    labware = FindLabwareContext(element);
+                    if (labware != null) return labware;
+                }
+            }
+
+            return null;
+        }
+
+        private static LabwareModel FindLabwareContext(DependencyObject element)
+        {
+            while (element != null)
+            {
+                if (element is FrameworkElement frameworkElement && frameworkElement.DataContext is LabwareModel labware)
+                    return labware;
+                element = VisualTreeHelper.GetParent(element);
+            }
+            return null;
+        }
+
+        private static string FindTipType(DependencyObject element)
+        {
+            while (element != null)
+            {
+                if (element is FrameworkElement frameworkElement)
+                {
+                    if (frameworkElement.ToolTip is string type && IsTipBox(type)) return type;
+                    if (frameworkElement.Name is "FiftyTipBox" or "TwoHunTipBox" or "OneThTipBox")
+                        return frameworkElement.Name switch { "FiftyTipBox" => "50µL", "TwoHunTipBox" => "200µL", _ => "1000µL" };
+                }
+                element = VisualTreeHelper.GetParent(element);
+            }
+            return null;
+        }
+
+        private static bool IsTipBox(string type) => type is "50µL" or "200µL" or "1000µL";
 
         private bool CanEditWorkTable()
         {

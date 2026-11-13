@@ -710,39 +710,25 @@
             VerticalAlignment="Bottom"
             Orientation="Horizontal">
 
-            <!--  Run  -->
+            <!--  Start / Pause  -->
 
             <StackPanel Margin="20">
                 <ToggleButton
                     Width="40"
                     Height="40"
-                    Click="ToggleButton_Click"
-                    Command="{Binding RunCommand}"
-                    IsEnabled="{Binding CanRun}"
+                    Command="{Binding StartPauseCommand}"
+
+                    IsEnabled="{Binding CanStartPause}"
                     Cursor="Hand"
-                    Content="启动"
-                    Tag="/Resources/Images/Run.png"
+                    Tag="{Binding StartPauseIcon}"
+
                     Template="{StaticResource CircleImgToggleTemplate}"
-                    ToolTipService.ToolTip="启动" />
-                <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" Text="启动" />
+                    Background="{Binding StartPauseBackground}"
+                    ToolTipService.ToolTip="{Binding StartPauseToolTip}" />
             </StackPanel>
 
 
-            <!--  Pause  -->
 
-            <ToggleButton
-                Width="40"
-                Height="40"
-                Margin="20"
-                Command="{Binding PauseOrContinueCommand}"
-                IsEnabled="{Binding CanPauseOrContinue}"
-                Cursor="Hand"
-                Tag="{Binding PauseOrContinueIcon}"
-                Template="{StaticResource CircleImgToggleTemplate}"
-                ToolTipService.ToolTip="{Binding PauseOrContinueToolTip}" />
-
-
-            <!--  Stop  -->
 
             <ToggleButton
                 Width="40"
@@ -753,7 +739,13 @@
                 Cursor="Hand"
                 Tag="/Resources/Images/Stop.png"
                 Template="{StaticResource CircleImgToggleTemplate}"
+                Background="{Binding StartPauseBackground}"
                 ToolTipService.ToolTip="Stop" />
+
+
+
+
+
         </StackPanel>
 
         <Grid Grid.Row="2" Grid.ColumnSpan="3">

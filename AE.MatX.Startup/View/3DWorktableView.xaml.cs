@@ -220,16 +220,32 @@ namespace AE.MatX.Startup.View
         private bool _isPanelOpen = false;
 
         /// <summary>
+        /// 保存是否因拖拽开始而暂时禁止鼠标进入自动展开
+        /// </summary>
+        private bool _suppressPanelAutoShow;
+
+        /// <summary>
         /// 鼠标进入左侧面板时显示滑出面板
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void LeftPanel_MouseEnter(object sender, MouseEventArgs e)
         {
-            if (!_isPanelOpen)
+            // 收起动画会让左侧按钮从鼠标下扫过，此时不能再次自动弹出面板。
+            if (!_isPanelOpen && !_suppressPanelAutoShow)
             {
                 ShowSlidePanel();
             }
+        }
+
+        /// <summary>
+        /// 鼠标离开左侧面板时恢复自动展开
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void LeftPanel_MouseLeave(object sender, MouseEventArgs e)
+        {
+            _suppressPanelAutoShow = false;
         }
 
         /// <summary>
@@ -239,9 +255,9 @@ namespace AE.MatX.Startup.View
         {
             var draggableContainers = new[]
             {
-                NinetySixWell,
-                SixWell,
-                TwelveWell,
+                //NinetySixWell,
+                //SixWell,
+                //TwelveWell,
                 FiftyTipBox,
                 TwoHunTipBox,
                 OneThTipBox
@@ -259,6 +275,11 @@ namespace AE.MatX.Startup.View
         /// <param name="e"></param>
         private void Container_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            // 拖动期间禁止面板因鼠标扫过左侧按钮而自动展开，直到鼠标离开左侧边缘。
+            if (_isPanelOpen)
+            {
+                _suppressPanelAutoShow = true;
+            }
             HideSlidePanel();
         }
         /// <summary>

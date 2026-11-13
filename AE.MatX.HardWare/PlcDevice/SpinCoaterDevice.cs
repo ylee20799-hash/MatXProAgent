@@ -154,6 +154,7 @@ namespace AE.MatX.HardWare.PlcDevice
             {
                 if (spinCoaterId == 1)
                 {
+                    Thread.Sleep(300000);
                     //PlcServer.SiemensPlCS7.Send("DB31.DBW1076", 1);
                     //PlcServer.SiemensPlCS7.Send("DB31.DBW1082.0", 2);
                     //PlcServer.SiemensPlCS7.Send("DB31.DBW1088.0", 3);

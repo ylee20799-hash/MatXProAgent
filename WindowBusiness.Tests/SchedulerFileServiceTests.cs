@@ -473,6 +473,40 @@ namespace WindowBusiness.Tests
                 new AE.MatX.Model.Models.WorkTableLayoutSnapshot(plates));
         }
 
+        [DataTestMethod]
+        [DataRow("50µL", 0, true)]
+        [DataRow("200µL", 0, true)]
+        [DataRow("1000µL", 0, true)]
+        [DataRow("200µL", 1, false)]
+        [DataRow("4ml 96-well Microplate", 0, false)]
+        [DataRow("6-well Reagent Rack", 0, false)]
+        [DataRow("12-well Reagent Rack", 0, false)]
+        public void WorkTable_DeleteOnlyAllowsFirstLaneTipBoxes(string type, int lane, bool allowed)
+        {
+            var previous = WorkTableTestLayout();
+            previous[lane].LabwareModels[0] = new()
+            {
+                Type = type, Position = 0, LabwareInstanceId = "deleted-instance"
+            };
+            var updated = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AE.MatX.Model.Models.PlateModel>>(
+                Newtonsoft.Json.JsonConvert.SerializeObject(previous))!;
+            updated[lane].LabwareModels[0] = new() { Type = "Default", Position = 0 };
+            var validate = typeof(AE.MatX.Service.DataService.DataCenter).GetMethod(
+                "EnsureFixedWorkTableItemsUnchanged", BindingFlags.Static | BindingFlags.NonPublic)!;
+
+            if (allowed)
+            {
+                validate.Invoke(null, new object[] { previous, updated });
+                Assert.AreEqual(previous[lane].LabwareModels.Count, updated[lane].LabwareModels.Count);
+            }
+            else
+            {
+                var error = Assert.ThrowsException<TargetInvocationException>(() =>
+                    validate.Invoke(null, new object[] { previous, updated }));
+                Assert.IsInstanceOfType<InvalidOperationException>(error.InnerException);
+            }
+        }
+
         private static List<AE.MatX.Model.Models.PlateModel> WorkTableTestLayout()
         {
             return new()

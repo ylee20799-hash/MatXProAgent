@@ -273,7 +273,7 @@
 
         <DataTemplate x:Key="FiftyTipBoxTemplate">
             <Grid>
-                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50ul">
+                <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50µL">
                     <Border.ContextMenu>
                         <ContextMenu>
                             <MenuItem
@@ -479,7 +479,7 @@
                         </ContextMenu>
                     </Border.ContextMenu>
                     <ig:DragDropManager.DragSource>
-                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                             <hc:Interaction.Triggers>
                                 <hc:EventTrigger EventName="Drop">
                                     <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -545,7 +545,7 @@
                         </ContextMenu>
                     </Border.ContextMenu>
                     <ig:DragDropManager.DragSource>
-                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                             <hc:Interaction.Triggers>
                                 <hc:EventTrigger EventName="Drop">
                                     <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -612,7 +612,7 @@
                         </ContextMenu>
                     </Border.ContextMenu>
                     <ig:DragDropManager.DragSource>
-                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                             <hc:Interaction.Triggers>
                                 <hc:EventTrigger EventName="Drop">
                                     <hc:EventToCommand Command="{Binding Data.DropInWorkTableCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -863,10 +863,10 @@
 
 
                                             <!--  可拖拽的控件项  -->
-                                            <Grid x:Name="NinetySixWell">
+                                            <!--<Grid x:Name="NinetySixWell">
                                                 <Border Style="{StaticResource PlateBoxStyle}" ToolTip="4ml 96-well Microplate">
                                                     <ig:DragDropManager.DragSource>
-                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                                                             <hc:Interaction.Triggers>
                                                                 <hc:EventTrigger EventName="Drop">
                                                                     <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -909,7 +909,7 @@
                                                     Style="{StaticResource PlateBoxStyle}"
                                                     ToolTip="6-well Reagent Rack">
                                                     <ig:DragDropManager.DragSource>
-                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                                                             <hc:Interaction.Triggers>
                                                                 <hc:EventTrigger EventName="Drop">
                                                                     <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -949,7 +949,7 @@
                                             <Grid x:Name="TwelveWell">
                                                 <Border Style="{StaticResource PlateBoxStyle}" ToolTip="12-well Reagent Rack">
                                                     <ig:DragDropManager.DragSource>
-                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
+                                                        <ig:DragSource DragChannels="ChannelD" IsDraggable="False">
                                                             <hc:Interaction.Triggers>
                                                                 <hc:EventTrigger EventName="Drop">
                                                                     <hc:EventToCommand Command="{Binding Data.DropFromSideCommand, Source={StaticResource MainVMProxy}}" PassEventArgsToCommand="True" />
@@ -986,7 +986,7 @@
                                                         Style="{StaticResource PlateTextStyle}"
                                                         Text="12Well" />
 
-                                                </Grid>
+                                                </Grid>-->
                                                 <Grid x:Name="FiftyTipBox">
                                                     <Border Style="{StaticResource PlateBoxStyle}" ToolTip="50µL">
                                                         <ig:DragDropManager.DragSource>
@@ -1028,8 +1028,8 @@
                                                         Text="50µL" />
 
                                                 </Grid>
-                                                <Grid x:Name="TwoHunTipBox" ToolTip="200µL">
-                                                    <Border Style="{StaticResource PlateBoxStyle}">
+                                                <Grid x:Name="TwoHunTipBox">
+                                                    <Border Style="{StaticResource PlateBoxStyle}" ToolTip="200µL">
                                                         <ig:DragDropManager.DragSource>
                                                             <ig:DragSource DragChannels="ChannelD" IsDraggable="True">
                                                                 <hc:Interaction.Triggers>
@@ -1131,7 +1131,8 @@
                                     Content="›"
                                     Effect="{StaticResource NavigationShadow}"
                                     FontSize="24"
-                                    MouseEnter="LeftPanel_MouseEnter">
+                                    MouseEnter="LeftPanel_MouseEnter"
+                                    MouseLeave="LeftPanel_MouseLeave">
                                     <Button.RenderTransform>
                                         <TranslateTransform x:Name="LeftPanelTranslateTransform" />
                                     </Button.RenderTransform>

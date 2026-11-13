@@ -676,24 +676,15 @@
 
     <!--  圆形图片按钮模板  -->
     <ControlTemplate x:Key="CircleImgToggleTemplate" TargetType="ToggleButton">
-        <Grid>
+        <Grid Background="{TemplateBinding Background}">
             <Image
                 x:Name="img"
-                Width="60"
-                Height="60"
-                Margin="-2,-2.5,-15,-10"
+                Width="40"
+                Height="40"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
                 Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
-        <Border
-                x:Name="mask"
-                Background="#80000000"
-                CornerRadius="20"
-                Opacity="0" />
         </Grid>
-        <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="mask" Property="Opacity" Value="1" />
-            </Trigger>
-        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <!--  DataGrad样式  -->

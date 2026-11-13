@@ -296,8 +296,14 @@ namespace AE.MatX.Service.DataService
                 var plates = entity.WorkTableData.JsonToObject<System.Collections.ObjectModel.ObservableCollection<PlateModel>>();
                 WorkTableLayoutSnapshot.PrepareLegacyLayout(plates);
                 var snapshot = new WorkTableLayoutSnapshot(plates);
-                entity.WorkTableData = plates.ToJson();
                 var previous = GetWorkTableData(entity.WorkbenchType);
+                if (entity.WorkbenchType == ScriptType.SmallGlass && previous != null)
+                {
+                    var oldPlates = previous.WorkTableData.JsonToObject<System.Collections.ObjectModel.ObservableCollection<PlateModel>>();
+                    if (oldPlates != null && oldPlates.Count > 0 && oldPlates[0].LayoutVersion == WorkTableLayoutSnapshot.CurrentVersion)
+                        EnsureFixedWorkTableItemsUnchanged(oldPlates, plates);
+                }
+                entity.WorkTableData = plates.ToJson();
                 if (previous != null) entity.Id = previous.Id;
                 bool success = previous == null ? workTable.Insert(entity) : workTable.Update(entity);
                 if (!success) return false;
@@ -308,6 +314,34 @@ namespace AE.MatX.Service.DataService
                     context.WorkTableLayout = snapshot;
                 }
                 return true;
+            }
+        }
+
+        private static void EnsureFixedWorkTableItemsUnchanged(IList<PlateModel> previous, IList<PlateModel> updated)
+        {
+            if (previous == null || updated == null || previous.Count < 2 || updated.Count < 2)
+                throw new InvalidOperationException("固定台面布局不完整，不能保存。");
+            for (int lane = 0; lane < 2; lane++)
+            {
+                var oldSlots = previous[lane].LabwareModels;
+                var newSlots = updated[lane].LabwareModels;
+                if (oldSlots == null || newSlots == null || oldSlots.Count != newSlots.Count)
+                    throw new InvalidOperationException("不能更改工作台槽位数量。");
+                for (int position = 0; position < oldSlots.Count; position++)
+                {
+                    var oldItem = oldSlots[position];
+                    var newItem = newSlots[position];
+                    if (oldItem == null || newItem == null) throw new InvalidOperationException("工作台槽位无效。");
+                    bool canMove = lane == 0 && (oldItem.Type is "50µL" or "200µL" or "1000µL");
+                    bool isEmptySlotFilled = lane == 0 && oldItem.Type == "Default"
+                        && newItem.Type is "50µL" or "200µL" or "1000µL";
+                    if (isEmptySlotFilled) continue;
+                    if (!canMove && (oldItem.Type != newItem.Type || oldItem.LabwareInstanceId != newItem.LabwareInstanceId))
+                        throw new InvalidOperationException("活动板2及非枪头盒耗材固定，不能移动或替换。");
+                    if (canMove && newItem.Type != "Default" && (newItem.Type != oldItem.Type || newItem.LabwareInstanceId != oldItem.LabwareInstanceId)
+                        && updated[0].LabwareModels.All(item => item.LabwareInstanceId != oldItem.LabwareInstanceId))
+                        throw new InvalidOperationException("删除枪头盒后必须保留空槽，不能直接替换为其他耗材。");
+                }
             }
         }
 

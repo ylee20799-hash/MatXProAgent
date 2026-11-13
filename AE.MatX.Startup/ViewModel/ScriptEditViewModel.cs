@@ -84,6 +84,7 @@ namespace AE.MatX.Startup.ViewModel
             LoadedCommand = new DelegateCommand<UserControl>(Loaded);
             UnloadedCommand = new DelegateCommand(Unloaded);
             RunCommand = new DelegateCommand(RunScript);
+            StartPauseCommand = new DelegateCommand(ToggleStartPause);
             PauseCommand = new DelegateCommand(PauseScript);
             ContinueCommand = new DelegateCommand(ContinueScript);
             StopCommand = new DelegateCommand(StopScript);
@@ -411,6 +412,7 @@ namespace AE.MatX.Startup.ViewModel
                     RaisePropertyChanged(nameof(PauseOrContinueCommand));
                     RaisePropertyChanged(nameof(PauseOrContinueIcon));
                     RaisePropertyChanged(nameof(PauseOrContinueToolTip));
+                    RefreshStartPauseState();
                 }
             }
         }
@@ -427,6 +429,19 @@ namespace AE.MatX.Startup.ViewModel
         /// 获取或设置暂停或继续工具吸头
         /// </summary>
         public string PauseOrContinueToolTip => IsPaused ? "Continue" : "Pause";
+        public string StartPauseText => isScriptRunning && !IsPaused ? "暂停" : "启动";
+        public string StartPauseIcon => isScriptRunning && !IsPaused ? "/Resources/Images/Pause.png" : "/Resources/Images/Run.png";
+        //public Brush StartPauseBackground => isScriptRunning && !IsPaused ? Brushes.Yellow : Brushes.Transparent;
+        public bool CanStartPause => !isStartingScript || isScriptRunning;
+        private bool isStartingScript;
+        private bool isScriptRunning;
+        private void RefreshStartPauseState()
+        {
+            RaisePropertyChanged(nameof(StartPauseText));
+            RaisePropertyChanged(nameof(StartPauseIcon));
+            //RaisePropertyChanged(nameof(StartPauseBackground));
+            RaisePropertyChanged(nameof(CanStartPause));
+        }
 
         #endregion
 
@@ -456,6 +471,7 @@ namespace AE.MatX.Startup.ViewModel
         /// 获取或设置运行命令
         /// </summary>
         public ICommand RunCommand { get; set; }
+        public ICommand StartPauseCommand { get; set; }
         /// <summary>
         /// 获取或设置暂停命令
         /// </summary>
@@ -598,6 +614,20 @@ namespace AE.MatX.Startup.ViewModel
         /// <summary>
         /// 暂停脚本
         /// </summary>
+        private void ToggleStartPause()
+        {
+            var status = registerService.GetSystemStatus();
+            if (status == SystemStatus.Runing) PauseScript();
+            else if (status == SystemStatus.Pause) ContinueScript();
+            else if (status is SystemStatus.None or SystemStatus.Stop)
+            {
+                isStartingScript = true;
+                RefreshStartPauseState();
+                try { RunScript(); }
+                finally { isStartingScript = false; RefreshStartPauseState(); }
+            }
+        }
+
         private void PauseScript()
         {
             SystemStatus status = registerService.GetSystemStatus();
@@ -685,6 +715,11 @@ namespace AE.MatX.Startup.ViewModel
             registerService.PauseExecutionCallback += PauseExecutionCallback;
             registerService.ExecutionOverCallback += RegisterServiceOnExecutionOverCallback;
             registerService.ContinueExecutionCallback += ContinueOnExecutionOverCallback;
+            var status = registerService.GetSystemStatus();
+            isScriptRunning = (status is SystemStatus.Runing or SystemStatus.Pause)
+                && Uid == AppSession.Instance[0].CurrentScripUid;
+            IsPaused = isScriptRunning && status == SystemStatus.Pause;
+            RefreshStartPauseState();
         }
 
         /// <summary>
@@ -693,6 +728,8 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="status">状态</param>
         private void StartExecutionCallback(SystemStatus status)
         {
+            isScriptRunning = Uid == AppSession.Instance[0].CurrentScripUid;
+            RefreshStartPauseState();
             IsVariableEnable = false;
             IsPaused = false;
             IsCheckedRun = false;
@@ -705,6 +742,9 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="status">状态</param>
         private void StopExecutionCallback(SystemStatus status)
         {
+            isScriptRunning = false;
+            isStartingScript = false;
+            RefreshStartPauseState();
             IsVariableEnable = true;
             IsPaused = false;
             IsCheckedRun = true;
@@ -717,6 +757,8 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="status">状态</param>
         private void ContinueOnExecutionOverCallback(SystemStatus status)
         {
+            isScriptRunning = Uid == AppSession.Instance[0].CurrentScripUid;
+            RefreshStartPauseState();
             IsVariableEnable = false;
             IsPaused = false;
             IsCheckedRun = false;
@@ -730,6 +772,8 @@ namespace AE.MatX.Startup.ViewModel
         /// <param name="status">状态</param>
         private void PauseExecutionCallback(SystemStatus status)
         {
+            isScriptRunning = Uid == AppSession.Instance[0].CurrentScripUid;
+            RefreshStartPauseState();
             IsVariableEnable = false;
             IsPaused = true;
             IsCheckedRun = false;
@@ -1278,6 +1322,11 @@ namespace AE.MatX.Startup.ViewModel
                 return;
             }
 
+            isScriptRunning = false;
+            isStartingScript = false;
+            RefreshStartPauseState();
+            IsVariableEnable = true;
+            IsPaused = false;
             IsCheckedRun = true;
             IsCheckedStop = false;
             IsCheckedPause = false;
